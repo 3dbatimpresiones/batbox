@@ -10,6 +10,7 @@ import { SectionHead } from '../components/ui.jsx';
 import { ContentCard, Grid, NewsRow, ToolCard } from '../components/Cards.jsx';
 import ClubPitch, { Benefits } from '../components/ClubPitch.jsx';
 import GroupCard from '../components/GroupCard.jsx';
+import ClubLinks from '../components/ClubLinks.jsx';
 
 // El contenido exclusivo viene de Supabase: su enlace/video solo llega a
 // miembros aprobados (RLS). Los ítems de ejemplo siguen siendo locales.
@@ -70,6 +71,7 @@ export default function Club() {
       </section>
 
       <GroupCard />
+      <ClubLinks />
 
       <section className="block">
         <SectionHead label="HERRAMIENTAS EXCLUSIVAS" title="Tus herramientas PRO" />

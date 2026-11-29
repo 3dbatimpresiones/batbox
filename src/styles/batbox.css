@@ -1065,3 +1065,8 @@
 
 .pp-link { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .pp-link select { max-width: 280px; }
+
+/* Telegram y Discord del Makers Club */
+.club-links { display: grid; gap: 12px; margin-top: 12px; }
+.cl-telegram .gc-ico { color: #29a9eb; }
+.cl-discord .gc-ico { color: #8b9cff; }
