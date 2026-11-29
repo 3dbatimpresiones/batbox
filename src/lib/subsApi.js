@@ -131,6 +131,15 @@ export async function deleteManualPayment(id) {
 }
 
 // Trae de Mercado Pago todas las suscripciones del plan y sus cobros.
+// PayPal (Edge Function pp-sync, migración 091). ids: suscripciones "I-…" para sumar a mano.
+export async function syncPayPal(ids = []) {
+  const { data, error } = await sb.functions.invoke('pp-sync', { body: { action: 'sync', ids } });
+  if (!error) return data;
+  let text = data?.error;
+  if (error.context?.json) { try { text = (await error.context.json()).error || text; } catch { /* sin cuerpo */ } }
+  throw new Error(text || error.message);
+}
+
 export async function syncMercadoPago() {
   const { data, error } = await sb.functions.invoke('mp-webhook', { body: { action: 'sync' } });
   if (!error) return data;

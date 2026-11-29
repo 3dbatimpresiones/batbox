@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { sb } from '../lib/supabase.js';
 import {
   PAY_STATUS, SUB_STATUS, adminSubscriptions, daysLeft, deleteManualPayment, downloadCsv, fmtDate, linkSubscription,
-  manualPayment, money, SIM_DB, SIM_SUBS, SIM_MEMBERS, syncMercadoPago, unlinkSubscription, memberFromSubscription, updateMember, adminTrials,
+  manualPayment, money, SIM_DB, SIM_SUBS, SIM_MEMBERS, syncMercadoPago, syncPayPal, unlinkSubscription, memberFromSubscription, updateMember, adminTrials,
 } from '../lib/subsApi.js';
 import Icon from '../components/Icon.jsx';
 import { Confirm, Empty, SearchInput } from '../components/ui.jsx';
@@ -94,6 +94,23 @@ export default function AdminSubs() {
     finally { setBusy(false); }
   };
 
+  const [ppSyncing, setPpSyncing] = useState(false);
+  const syncPP = async () => {
+    if (SIM_DB) { notify('ok', 'Simulación: 3 suscripciones de PayPal'); return; }
+    const extra = (window.prompt('Opcional: si alguna suscripción de PayPal no aparece, pegá su ID (empieza con I-, separados por coma). Si no, dejalo vacío.', '') || '')
+      .split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+    setPpSyncing(true);
+    try {
+      const r = await syncPayPal(extra);
+      const other = Object.entries(r.other_plans || {});
+      notify('ok', `PayPal: ${r.subs} suscripciones del Makers Club y ${r.pays} cobros`
+        + (r.tx_search ? '' : ' · Ojo: la app de PayPal no tiene activado «Transaction search», solo se revisaron las suscripciones ya conocidas o pegadas a mano')
+        + (other.length ? ` · ${other.reduce((n, [, c]) => n + c, 0)} de otros planes ignoradas` : ''));
+      await load();
+    } catch (e) { notify('err', e.message); await load(); }
+    finally { setPpSyncing(false); }
+  };
+
   const sync = async () => {
     if (SIM_DB) { notify('ok', 'Simulación: 12 suscripciones y 30 cobros traídos'); return; }
     setSyncing(true);
@@ -170,8 +187,8 @@ export default function AdminSubs() {
   const exportPayments = () => {
     const byId = Object.fromEntries(members.map((m) => [m.id, m]));
     downloadCsv(['Fecha', 'Número de operación', 'Miembro', 'Correo', 'Monto', 'Estado', 'Origen', 'Meses', 'Nota'],
-      club.payments.map((p) => [p.paid_at?.slice(0, 10), p.source === 'manual' ? '' : p.id, byId[p.member_id] ? fullName(byId[p.member_id]) : 'Sin unir',
-        byId[p.member_id]?.email || p.payer_email, p.amount, PAY_STATUS[p.status]?.label || p.status, p.source === 'manual' ? 'Manual' : 'Mercado Pago', p.months, p.notes]),
+      club.payments.map((p) => [p.paid_at?.slice(0, 10), p.source === 'manual' ? '' : p.source === 'paypal' ? p.id.replace(/^pp-/, '') : p.id, byId[p.member_id] ? fullName(byId[p.member_id]) : 'Sin unir',
+        byId[p.member_id]?.email || p.payer_email, p.amount, PAY_STATUS[p.status]?.label || p.status, p.source === 'manual' ? 'Manual' : p.source === 'paypal' ? 'PayPal' : 'Mercado Pago', p.months, p.notes]),
       `makers-club-pagos-${today()}.csv`);
   };
 
@@ -186,12 +203,13 @@ export default function AdminSubs() {
         <div className="sb-info">
           <span className={'sb-dot ' + (!ev ? 'off' : ev.ok ? 'on' : 'bad')} />
           <span>
-            {ev ? <>Último aviso de Mercado Pago: <b>{ago(ev.at)}</b>{!ev.ok && <> · <span className="t-err">con error: {ev.detail}</span></>}</>
+            {ev ? <>Último aviso de {String(ev.topic || '').startsWith('paypal') ? 'PayPal' : 'Mercado Pago'}: <b>{ago(ev.at)}</b>{!ev.ok && <> · <span className="t-err">con error: {ev.detail}</span></>}</>
               : 'Todavía no llegó ningún aviso de Mercado Pago.'}
           </span>
         </div>
         <div className="sb-actions">
           <button className="btn ghost" onClick={sync} disabled={syncing}><Icon name="refresh" size={16} /> {syncing ? 'Trayendo…' : 'Traer de Mercado Pago'}</button>
+          <button className="btn ghost" onClick={syncPP} disabled={ppSyncing}><Icon name="refresh" size={16} /> {ppSyncing ? 'Trayendo…' : 'Traer de PayPal'}</button>
           {view === 'club' && <>
             <button className="btn ghost" onClick={exportMembers}><Icon name="clipboard" size={16} /> Exportar suscriptores</button>
             <button className="btn ghost" onClick={exportPayments}><Icon name="clipboard" size={16} /> Exportar pagos</button>
@@ -256,7 +274,7 @@ export default function AdminSubs() {
             </button>
           </div>
         </div>
-        {filter === 'pend' && <p className="ed-hint">Dejaron sus datos pero todavía no hay un pago registrado. Si te pagaron por <b>PayPal</b> (o transferencia), abrí su ficha y tocá <b>Registrar pago</b>: queda aprobado con su vencimiento. Los de Mercado Pago se aprueban solos cuando llega el pago.</p>}
+        {filter === 'pend' && <p className="ed-hint">Dejaron sus datos pero todavía no hay un pago registrado. Si te pagaron por <b>PayPal</b> (o transferencia), abrí su ficha y tocá <b>Registrar pago</b>: queda aprobado con su vencimiento. Los de Mercado Pago y PayPal se aprueban solos cuando llega el pago (PayPal se revisa una vez por día o con «Traer de PayPal»).</p>}
         {filter === 'none' && <p className="ed-hint">Miembros aprobados que no tienen ningún pago registrado (por ejemplo, los que cargaste a mano antes). Abrí su ficha para registrar un pago manual o unir su suscripción.</p>}
       </div>
 
@@ -377,7 +395,7 @@ function SubDetail({ r, busy, onClose, onManual, onDelete, onUnlink, onSaveData 
                   <span className="pr-date">{fmtDate(p.paid_at)}</span>
                   <span className="pr-amt">{money(p.amount)}</span>
                   <span className={'chip ' + ps.cls}>{ps.label}</span>
-                  <small className="pr-op">{p.source === 'manual' ? `Manual · ${p.months} ${p.months === 1 ? 'mes' : 'meses'}${p.notes ? ' · ' + p.notes : ''}` : `Op. ${p.id}`}</small>
+                  <small className="pr-op">{p.source === 'manual' ? `Manual · ${p.months} ${p.months === 1 ? 'mes' : 'meses'}${p.notes ? ' · ' + p.notes : ''}` : p.source === 'paypal' ? `PayPal · ${p.id.replace(/^pp-/, '')}` : `Op. ${p.id}`}</small>
                   {p.source === 'manual' && <button className="icon-btn" title="Borrar este pago manual" disabled={busy} onClick={() => setToDel(p)}><Icon name="trash" size={15} /></button>}
                 </div>
               );
