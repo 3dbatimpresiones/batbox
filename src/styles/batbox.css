@@ -1062,3 +1062,6 @@
 .pp-claim { display: grid; gap: 8px; text-align: left; width: 100%; }
 .pp-claim p { margin: 0; font-size: 14px; color: var(--muted, #94a3b8); }
 .gate-group { width: 100%; margin-top: 10px; text-align: left; }
+
+.pp-link { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.pp-link select { max-width: 280px; }

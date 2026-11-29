@@ -130,9 +130,15 @@ export default function AdminSubs() {
   const [club, ads] = useMemo(() => {
     const isAd = (x) => x.product === 'publicidad';
     const subs = data?.subscriptions || [], pays = data?.payments || [];
-    return [{ subscriptions: subs.filter((x) => !isAd(x)), payments: pays.filter((x) => !isAd(x)) },
+    // PayPal (USD) tiene su propia pestaña: no se mezcla con Mercado Pago (pesos).
+    const isPP = (x) => String(x.id).startsWith('I-');
+    return [{ subscriptions: subs.filter((x) => !isAd(x) && !isPP(x)), payments: pays.filter((x) => !isAd(x) && x.source !== 'paypal') },
       { subscriptions: subs.filter(isAd), payments: pays.filter(isAd) }];
   }, [data]);
+  const paypal = useMemo(() => ({
+    subscriptions: (data?.subscriptions || []).filter((x) => String(x.id).startsWith('I-')),
+    payments: (data?.payments || []).filter((x) => x.source === 'paypal'),
+  }), [data]);
 
   // Une cada miembro con su suscripción y sus pagos.
   const rows = useMemo(() => {
@@ -218,11 +224,14 @@ export default function AdminSubs() {
       </div>
 
       <div className="view-toggle subs-views">
-        <button className={'seg' + (view === 'club' ? ' active' : '')} onClick={() => setView('club')}>Makers Club · {club.subscriptions.length}</button>
+        <button className={'seg' + (view === 'club' ? ' active' : '')} onClick={() => setView('club')}>Makers Club · Mercado Pago · {club.subscriptions.length}</button>
+        <button className={'seg' + (view === 'paypal' ? ' active' : '')} onClick={() => setView('paypal')}>Makers Club · PayPal · {paypal.subscriptions.length}</button>
         <button className={'seg' + (view === 'ads' ? ' active' : '')} onClick={() => setView('ads')}>Espacio publicitario · {ads.subscriptions.length}</button>
       </div>
 
       {view === 'ads' && <AdsView subs={ads.subscriptions} payments={ads.payments} />}
+      {view === 'paypal' && <PayPalView subs={paypal.subscriptions} payments={paypal.payments} members={members} busy={busy}
+        onLink={(sid, mid) => run(() => linkSubscription(sid, mid), 'Suscripción de PayPal unida')} />}
       {view === 'club' && trials && <TrialsCard trials={trials} />}
       {view === 'club' && <>
 
@@ -553,6 +562,96 @@ function LooseSubs({ subs, members, payments, busy, onLink, onLinkMany, onAddMan
 // ---------------------------------------------------------------------
 // ESPACIO PUBLICITARIO VENDEDORES: solo estadística (no da acceso a nada).
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+// MAKERS CLUB · PAYPAL: en dólares y pasado a pesos con la cotización del día (dolarapi.com).
+// ---------------------------------------------------------------------
+const USD = (v) => (v == null ? '—' : 'US$ ' + Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const RATES = [['oficial', 'Oficial'], ['blue', 'Blue'], ['bolsa', 'MEP'], ['tarjeta', 'Tarjeta']];
+function useDolar(casa) {
+  const [r, setR] = useState(null);
+  useEffect(() => {
+    let on = true; setR(null);
+    fetch('https://dolarapi.com/v1/dolares/' + casa).then((x) => x.json())
+      .then((d) => { if (on) setR(d && d.venta ? { venta: Number(d.venta), at: d.fechaActualizacion } : { error: true }); })
+      .catch(() => { if (on) setR({ error: true }); });
+    return () => { on = false; };
+  }, [casa]);
+  return r;
+}
+function PayPalView({ subs, payments, members, busy, onLink }) {
+  const [casa, setCasa] = useState(() => { try { return localStorage.getItem('bb-pp-casa') || 'oficial'; } catch { return 'oficial'; } });
+  const [pickFor, setPickFor] = useState({});
+  const rate = useDolar(casa);
+  const ars = (usd) => (rate?.venta && usd != null ? money(Number(usd) * rate.venta) : '—');
+  const byId = useMemo(() => Object.fromEntries(members.map((m) => [m.id, m])), [members]);
+  const sorted = useMemo(() => [...members].sort((a, b) => fullName(a).localeCompare(fullName(b), 'es')), [members]);
+  const ok = payments.filter((p) => p.status === 'approved');
+  const thisYm = ym(new Date());
+  const monthUsd = ok.filter((p) => p.paid_at && ym(new Date(p.paid_at)) === thisYm).reduce((a, p) => a + Number(p.amount || 0), 0);
+  const totalUsd = ok.reduce((a, p) => a + Number(p.amount || 0), 0);
+  const active = subs.filter((s) => s.status === 'authorized');
+  const monthlyUsd = active.reduce((a, s) => a + Number(s.amount || 0), 0);
+  const pick = (v) => { setCasa(v); try { localStorage.setItem('bb-pp-casa', v); } catch { /* sin almacenamiento */ } };
+  return (
+    <div>
+      <div className="filters card">
+        <div className="filter-row">
+          <span className="ed-hint" style={{ margin: 0 }}>Cotización para pasar a pesos:</span>
+          <div className="view-toggle">{RATES.map(([v, l]) => <button key={v} className={'seg' + (casa === v ? ' active' : '')} onClick={() => pick(v)}>{l}</button>)}</div>
+          <b>{rate?.venta ? 'US$ 1 = ' + money(rate.venta) : rate?.error ? 'No se pudo traer la cotización' : 'Cargando…'}</b>
+        </div>
+        {rate?.at && <p className="ed-hint">Dólar {RATES.find((x) => x[0] === casa)[1]} (venta), actualizado {new Date(rate.at).toLocaleString('es-AR')}. Fuente: dolarapi.com.</p>}
+      </div>
+      <div className="member-stats subs-stats">
+        <div className="mstat static"><b className="c-cyan">{active.length}</b><span>Suscripciones activas</span></div>
+        <div className="mstat static"><b className="c-ok">{USD(monthlyUsd)}</b><span>Por mes · {ars(monthlyUsd)}</span></div>
+        <div className="mstat static"><b className="c-ok">{USD(monthUsd)}</b><span>Cobrado este mes · {ars(monthUsd)}</span></div>
+        <div className="mstat static"><b>{USD(totalUsd)}</b><span>Total cobrado · {ars(totalUsd)}</span></div>
+      </div>
+      {!subs.length ? <Empty icon="star" title="Todavía no hay suscripciones de PayPal" text="Tocá «Traer de PayPal» arriba." />
+        : (
+          <div className="admin-list">
+            {subs.map((s) => {
+              const st = SUB_STATUS[s.status] || { label: s.status, cls: 'muted' };
+              const mine = ok.filter((p) => p.subscription_id === s.id).sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
+              const sum = mine.reduce((a, p) => a + Number(p.amount || 0), 0);
+              const m = byId[s.member_id];
+              return (
+                <div key={s.id} className="member-row sub-row">
+                  <span className="avatar">{(s.payer_name || s.payer_email || '?')[0].toUpperCase()}</span>
+                  <span className="mr-main">
+                    <strong>{m ? fullName(m) : (s.payer_name || s.payer_email)}</strong>
+                    <small>{s.payer_email} · {s.id} · desde {fmtDate(s.date_created)}</small>
+                    <small>{USD(s.amount)} por mes · {ars(s.amount)}</small>
+                    <small className="mr-social">
+                      {mine[0] && <span>Último cobro {fmtDate(mine[0].paid_at)} · {USD(mine[0].amount)}</span>}
+                      {mine.length > 0 && <span>{mine.length} {mine.length === 1 ? 'cobro' : 'cobros'} · {USD(sum)} · {ars(sum)}</span>}
+                    </small>
+                    {!m && (
+                      <span className="pp-link">
+                        <span className="chip warn">Sin unir a un miembro</span>
+                        <select value={pickFor[s.id] || ''} onChange={(e) => setPickFor({ ...pickFor, [s.id]: e.target.value })}>
+                          <option value="">Elegí el miembro…</option>
+                          {sorted.map((x) => <option key={x.id} value={x.id}>{fullName(x)} · {x.email}</option>)}
+                        </select>
+                        <button className="btn primary small" disabled={busy || !pickFor[s.id]} onClick={() => onLink(s.id, pickFor[s.id])}>Unir</button>
+                      </span>
+                    )}
+                  </span>
+                  <span className="mr-side">
+                    <span className={'chip ' + st.cls}>{st.label}</span>
+                    {s.status === 'authorized' && s.next_payment_date && <small>Próximo cobro {fmtDate(s.next_payment_date)}</small>}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      <p className="ed-hint">Al unir una suscripción a su miembro, el vencimiento se calcula solo con los cobros de PayPal (igual que con Mercado Pago).</p>
+    </div>
+  );
+}
+
 function AdsView({ subs, payments }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('authorized');
