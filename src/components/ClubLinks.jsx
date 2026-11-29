@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { sb } from '../lib/supabase.js';
 import BrandIcon from './BrandIcon.jsx';
-import Icon from './Icon.jsx';
 
 // Grupo de Telegram y Discord del Makers Club (migración 093): solo miembros con acceso
 // (no en prueba gratis). Los links los da la base, no están en el código público.
@@ -18,8 +17,8 @@ export default function ClubLinks() {
   }, [isTrial, simulated]);
   if (isTrial || !links || (!links.telegram && !links.discord)) return null;
   const items = [
-    links.telegram && { k: 'telegram', href: links.telegram, label: 'GRUPO DE TELEGRAM DEL MAKERS CLUB', title: 'Sumate al grupo de Telegram', text: 'El grupo exclusivo del Makers Club también en Telegram.', btn: 'Unirme en Telegram' },
-    links.discord && { k: 'discord', href: links.discord, label: 'DISCORD DEL MAKERS CLUB', title: 'Entrá al Discord', text: 'Canales por tema, ayuda entre makers y novedades.', btn: 'Entrar al Discord' },
+    links.telegram && { k: 'telegram', href: links.telegram, label: 'GRUPO DE TELEGRAM DEL MAKERS CLUB', title: 'Grupo de Telegram exclusivo para miembros', text: 'El grupo exclusivo del Makers Club también en Telegram.', btn: 'Unirme en Telegram' },
+    links.discord && { k: 'discord', href: links.discord, label: 'DISCORD DEL MAKERS CLUB', title: 'Discord exclusivo para miembros', text: 'Canales por tema, ayuda entre makers y novedades.', btn: 'Entrar al Discord' },
   ].filter(Boolean);
   return (
     <div className="club-links">
@@ -31,7 +30,7 @@ export default function ClubLinks() {
             <strong>{it.title}</strong>
             <p>{it.text}</p>
           </div>
-          <a className="btn primary gc-btn" href={it.href} target="_blank" rel="noopener noreferrer"><Icon name="external" size={16} /> {it.btn}</a>
+          <a className={'btn gc-btn brand-btn bb-' + it.k} href={it.href} target="_blank" rel="noopener noreferrer"><BrandIcon name={it.k} size={18} /> {it.btn}</a>
         </section>
       ))}
     </div>

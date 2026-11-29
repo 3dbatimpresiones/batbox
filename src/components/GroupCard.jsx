@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { CLUB_PRICE_TEXT } from '../config.js';
 import { mySubscription, whatsappGroup } from '../lib/subsApi.js';
 import Icon from './Icon.jsx';
+import BrandIcon from './BrandIcon.jsx';
 
 // Grupo de WhatsApp del Makers Club (migración 025): solo para los que pagan.
 // El link lo da la base; los de prueba gratis no lo reciben.
@@ -50,10 +51,10 @@ export default function GroupCard() {
 
   return (
     <section className="card group-card">
-      <span className="gc-ico"><Icon name="message" size={22} /></span>
+      <span className="gc-ico cl-whatsapp"><BrandIcon name="whatsapp" size={22} /></span>
       <div className="gc-body">
         <div className="section-label">GRUPO DE WHATSAPP DEL MAKERS CLUB</div>
-        <strong>Sumate al grupo exclusivo</strong>
+        <strong>Grupo de WhatsApp exclusivo para miembros</strong>
         <p>
           {noPhone
             ? <>Primero cargá tu celular en <a href="#/acceso">Mis datos</a>: es el número que vamos a buscar cuando pidas entrar.</>
@@ -61,8 +62,8 @@ export default function GroupCard() {
         </p>
         {error && <p className="af-msg err"><Icon name="alert" size={15} /> {error}</p>}
       </div>
-      <button className="btn primary gc-btn" onClick={join} disabled={busy || noPhone || phone === undefined}>
-        <Icon name="message" size={16} /> {busy ? 'Abriendo…' : 'Unirme al grupo'}
+      <button className="btn gc-btn brand-btn bb-whatsapp" onClick={join} disabled={busy || noPhone || phone === undefined}>
+        <BrandIcon name="whatsapp" size={18} /> {busy ? 'Abriendo…' : 'Unirme al grupo'}
       </button>
     </section>
   );

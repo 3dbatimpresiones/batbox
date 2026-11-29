@@ -1070,3 +1070,13 @@
 .club-links { display: grid; gap: 12px; margin-top: 12px; }
 .cl-telegram .gc-ico { color: #29a9eb; }
 .cl-discord .gc-ico { color: #8b9cff; }
+
+/* Botones con color y logo de cada red */
+.brand-btn { color: #fff; border: 0; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+.brand-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.bb-whatsapp { background: #25D366; color: #0b2e17; }
+.bb-telegram { background: #229ED9; }
+.bb-discord { background: #5865F2; }
+.cl-whatsapp, .gc-ico.cl-whatsapp { color: #25D366; }
+.cl-telegram .gc-ico { color: #229ED9; }
+.cl-discord .gc-ico { color: #5865F2; }
