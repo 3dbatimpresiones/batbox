@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { sb } from '../lib/supabase.js';
 import BrandIcon from './BrandIcon.jsx';
 
-// Grupo de Telegram y Discord del Makers Club (migración 093): solo miembros con acceso
+// Grupo de Telegram del Makers Club (migración 093): solo miembros con acceso
 // (no en prueba gratis). Los links los da la base, no están en el código público.
 const SIM = { telegram: 'https://t.me/', discord: 'https://discord.gg/' };
 
@@ -15,10 +15,9 @@ export default function ClubLinks() {
     if (simulated) { setLinks(SIM); return; }
     sb.rpc('bb_club_links').then(({ data }) => setLinks(data || null), () => setLinks(null));
   }, [isTrial, simulated]);
-  if (isTrial || !links || (!links.telegram && !links.discord)) return null;
+  if (isTrial || !links || !links.telegram) return null;
   const items = [
     links.telegram && { k: 'telegram', href: links.telegram, label: 'GRUPO DE TELEGRAM DEL MAKERS CLUB', title: 'Grupo de Telegram exclusivo para miembros', text: 'El grupo exclusivo del Makers Club también en Telegram.', btn: 'Unirme en Telegram' },
-    links.discord && { k: 'discord', href: links.discord, label: 'DISCORD DEL MAKERS CLUB', title: 'Discord exclusivo para miembros', text: 'Canales por tema, ayuda entre makers y novedades.', btn: 'Entrar al Discord' },
   ].filter(Boolean);
   return (
     <div className="club-links">
