@@ -16,6 +16,9 @@ const SUB_KEYS = NAV.filter((n) => n.sub).map((n) => n.key);
 
 // Oculta del menú los módulos de comunidad apagados o sin acceso.
 // La Biblioteca 3D se ve como "Próximamente" hasta que se prende el interruptor "biblioteca" (los admins ya la usan).
+// ¿Ya es del Makers Club (aceptado y pagando)? Cambia el botón de la corona.
+function useClubIn() { const { isMember, isTrial } = useAuth(); return isMember && !isTrial; }
+
 function useRafflesLive() {
   const { access, isAdmin, user } = useAuth();
   const who = access === 'loading' ? '' : `${user?.id || 'anon'}:${isAdmin ? 'a' : 'u'}`;
@@ -70,6 +73,7 @@ function AccountButton() {
       <span className="avatar">{initial}<span className={'status-dot s-' + access} /></span>
       {user && featured === user.id && <FeatIso size={30} />}
       <span className={'acct-name' + (user && featured === user.id ? ' feat-name' : '')}>{displayName.split('@')[0]}</span>
+      {access === 'pending' && <span className="acct-pending" title="Tu solicitud al Makers Club está pendiente de aprobación">Solicitud pendiente de aprobación</span>}
     </a>
   );
 }
@@ -78,6 +82,7 @@ export function Header({ route }) {
   const section = route.parts[0] ?? '';
   const nav = useNav();
   const rifaLive = useRafflesLive();
+  const clubIn = useClubIn();
   return (
     <header className="bb-top">
       <div className="bb-top-in">
@@ -94,7 +99,7 @@ export function Header({ route }) {
               {n.key === 'club' && <Icon name="crown" size={15} />}
               {n.rifas && <Icon name="trophy" size={15} />}
               {n.key === 'juego' && <Icon name="gamepad" size={15} />}
-              {n.short}<Soon n={n} />
+              {n.key === 'club' ? (clubIn ? 'Panel Makers Club' : 'Unite a Makers Club') : n.short}<Soon n={n} />
             </a>
           ))}
         </nav>
@@ -117,6 +122,7 @@ export function BottomNav({ route }) {
   const { canEdit, isAdmin } = useAuth();
   const nav = useNav();
   const rifaLive = useRafflesLive();
+  const clubIn = useClubIn();
   useEffect(() => setOpen(false), [route.path]);
 
   const main = nav.filter((n) => MOBILE_MAIN.includes(n.key));
@@ -130,7 +136,7 @@ export function BottomNav({ route }) {
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             {more.map((n) => (
               <a key={n.key} href={'#' + n.to} className={'sheet-link' + (section === n.key ? ' active' : '') + (n.rifas && rifaLive ? ' rifa-live' : '')}>
-                <Icon name={n.icon} /> {n.label}<Soon n={n} />
+                <Icon name={n.icon} /> {n.key === 'club' ? (clubIn ? 'Panel Makers Club' : 'Unite a Makers Club') : n.label}<Soon n={n} />
               </a>
             ))}
             <a href="#/buscar" className="sheet-link"><Icon name="search" /> Buscar</a>

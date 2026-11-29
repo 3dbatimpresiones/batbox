@@ -3,12 +3,14 @@ import { CLUB_PRICE_TEXT, LINKS, TRIAL_DAYS } from '../config.js';
 import Icon from './Icon.jsx';
 import AccessForm from './AccessForm.jsx';
 import { useState } from 'react';
+import GroupCard from './GroupCard.jsx';
+import { claimPayPal } from '../lib/subsApi.js';
 
 // Mensajes por estado, alineados con los del Cotizador PRO.
 const STATUS = {
   pending: {
     icon: 'clock', tone: 'warn', title: 'Solicitud pendiente',
-    text: 'Tu solicitud ya está guardada. Se activa sola apenas llegue tu pago de Mercado Pago. Si tu cuenta de Mercado Pago usa otro correo, activala con el número de operación.',
+    text: 'Tu solicitud ya está guardada y está pendiente de aprobación. Se activa sola apenas llegue tu pago de Mercado Pago (Argentina) o de PayPal (otros países). Si pagaste con otro correo, activala abajo con el número de operación de Mercado Pago o con el ID de tu suscripción de PayPal.',
   },
   rejected: {
     icon: 'x', tone: 'err', title: 'Solicitud rechazada',
@@ -20,9 +22,34 @@ const STATUS = {
   },
   expired: {
     icon: 'clock', tone: 'muted', title: 'Membresía vencida',
-    text: 'Tu membresía del Makers Club 3DBAT está vencida. Renová la suscripción en Mercado Pago y se reactiva sola cuando llegue el pago.',
+    text: 'Tu membresía del Makers Club 3DBAT está vencida. Renová la suscripción en Mercado Pago o PayPal y se reactiva sola cuando llegue el pago.',
   },
 };
+
+// Pagó por PayPal: pega el ID de la suscripción (I-…) que figura en el mail de PayPal y se une a su cuenta.
+function PayPalClaim({ onDone }) {
+  const [id, setId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const send = async (e) => {
+    e.preventDefault(); setMsg(null); setBusy(true);
+    try {
+      const r = await claimPayPal(id);
+      if (r.found) { setMsg({ ok: true, t: '¡Listo! Encontramos tu suscripción de PayPal. Actualizando tu acceso…' }); setTimeout(onDone, 1200); }
+      else setMsg({ t: 'No encontramos esa suscripción en el plan del Makers Club. Revisá el ID (empieza con «I-»). Si no lo encontrás, igual vemos tu pago y te aprobamos a mano.' });
+    } catch (err) { setMsg({ t: err.message }); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form className="pp-claim" onSubmit={send}>
+      <strong>Pagué con PayPal</strong>
+      <p>Pegá el <b>ID de tu suscripción</b>: está en el correo que te mandó PayPal al suscribirte y en PayPal → Configuración → Pagos → Pagos automáticos. Empieza con <b>I-</b> (ej. I-AB12CD34EF56).</p>
+      <div className="pink-input"><input value={id} onChange={(e) => setId(e.target.value.toUpperCase())} placeholder="I-…" maxLength={40} autoComplete="off" /></div>
+      <button className="btn primary wide" disabled={busy || !/^I-[A-Z0-9]{6,}$/.test(id.trim())}>{busy ? 'Buscando en PayPal…' : 'Activar con PayPal'}</button>
+      {msg && <p className={'af-msg' + (msg.ok ? ' ok' : ' err')}>{msg.t}</p>}
+    </form>
+  );
+}
 
 // Mientras no tenga Makers Club, puede usar la versión gratuita.
 function FreeHint() {
@@ -84,6 +111,7 @@ function JoinPreview({ onSignIn, onBack }) {
 export default function AccessPanel({ intro, benefitsLink = true, full = false }) {
   const { access, email, signIn, signOut, recheck, error } = useAuth();
   const [open, setOpen] = useState(false);
+  const [pp, setPp] = useState(false);
   // "Quiero unirme": primero se muestra la solicitud (paso 1 = ingresar con Google).
   // También se abre sola con #/acceso?unirme (botones de Inicio y Comunidad).
   const [join, setJoin] = useState(() => /[?&]unirme\b/.test(window.location.hash));
@@ -149,18 +177,24 @@ export default function AccessPanel({ intro, benefitsLink = true, full = false }
     const canPay = access === 'pending' || access === 'expired';
     return (
       <Gate icon={s.icon} tone={s.tone} title={s.title} text={s.text} email={email} wide={canPay && open}>
-        {canPay && !open && <>
+        {canPay && pp && <PayPalClaim onDone={() => { setPp(false); recheck(); }} />}
+        {canPay && pp && <button className="btn text wide" onClick={() => setPp(false)}>Volver</button>}
+        {canPay && !open && !pp && <>
           {access === 'expired' && (
             <a className="btn primary wide" href={LINKS.mpSubscribe} target="_blank" rel="noopener noreferrer">
               <Icon name="crown" size={18} /> Renovar en Mercado Pago <Icon name="external" size={14} />
             </a>
           )}
           <button className={'btn wide ' + (access === 'pending' ? 'primary' : 'ghost')} onClick={() => setOpen(true)}>
-            {access === 'pending' ? 'Ya pagué · activar con el número de operación' : 'Ya renové · activar con el número de operación'}
+            {access === 'pending' ? 'Ya pagué con Mercado Pago · activar con el número de operación' : 'Ya renové con Mercado Pago · activar con el número de operación'}
+          </button>
+          <button className="btn ghost wide" onClick={() => setPp(true)}>
+            {access === 'pending' ? 'Ya pagué con PayPal · activar con el ID de PayPal' : 'Ya renové con PayPal · activar con el ID de PayPal'}
           </button>
           <button className="btn ghost wide" onClick={recheck}><Icon name="refresh" size={18} /> Volver a comprobar</button>
           {access === 'pending' && <FreeHint />}
         </>}
+        {access === 'pending' && !open && !pp && <div className="gate-group"><GroupCard /></div>}
         {canPay && open && <AccessForm mode={access === 'expired' ? 'renew' : 'pending'} />}
         {!canPay && <a className="btn ghost wide" href="#/community">Contactar a la administración</a>}
         <button className="btn text wide" onClick={signOut}>Cerrar sesión</button>
