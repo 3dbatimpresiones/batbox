@@ -21,7 +21,7 @@ export const LINKS = {
   cotizadorFree: 'https://3dbatimpresiones.github.io/cotizador-3dbat-free/',
   carretesVacios: 'https://3dbatimpresiones.github.io/dbcarretesvacios/',
   // Suscripción mensual al Makers Club (plan de Mercado Pago) y dónde la gestiona cada persona.
-  mpSubscribe: 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=2c9380848b8b1e59018b8ba9505d0065',
+  mpSubscribe: 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=ab57413e051548499d7f4dea5e7827b9',
   mpManage: 'https://www.mercadopago.com.ar/subscriptions',
   // Para quien está fuera de Argentina (se aprueba a mano al ver el pago). Precio: PAYPAL_PRICE_TEXT.
   paypalSubscribe: 'https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-3YW5408561955474SNAH7JZI',
