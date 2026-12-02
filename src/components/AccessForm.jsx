@@ -1,3 +1,4 @@
+import BrandIcon from './BrandIcon.jsx';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { CLUB_PRICE_TEXT, LINKS, PAYPAL_PRICE_TEXT } from '../config.js';
@@ -87,8 +88,8 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
             <a className="btn primary" href={LINKS.mpSubscribe} target="_blank" rel="noopener noreferrer">
               <Icon name="crown" size={16} /> {mode === 'renew' ? 'Renovar en Mercado Pago' : 'Suscribirme con Mercado Pago'} <Icon name="external" size={14} />
             </a>{' '}
-            <a className="btn" href={LINKS.paypalSubscribe} target="_blank" rel="noopener noreferrer">
-              {mode === 'renew' ? 'Renovar en PayPal' : 'Suscribirme con PayPal'} <Icon name="external" size={14} />
+            <a className="btn brand-btn bb-paypal" href={LINKS.paypalSubscribe} target="_blank" rel="noopener noreferrer">
+              <BrandIcon name="paypal" size={16} /> {mode === 'renew' ? 'Renovar en PayPal' : 'Suscribirme con PayPal'} <Icon name="external" size={14} />
             </a>
           </div>
         </div>

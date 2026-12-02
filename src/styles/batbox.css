@@ -1075,6 +1075,7 @@
 .brand-btn { color: #fff; border: 0; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
 .brand-btn:hover:not(:disabled) { filter: brightness(1.1); }
 .bb-whatsapp { background: #25D366; color: #0b2e17; }
+.bb-paypal { background: #FFC439; color: #003087; }
 .bb-telegram { background: #229ED9; }
 .bb-discord { background: #5865F2; }
 .cl-whatsapp, .gc-ico.cl-whatsapp { color: #25D366; }
