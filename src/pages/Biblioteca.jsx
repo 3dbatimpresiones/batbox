@@ -202,7 +202,7 @@ function PrinterPicker({ value, onPick }) {
     <div className="lib-picker">
       <input type="search" value={open ? q : label} placeholder="Escribí tu impresora (ej. A1 mini, Ender 3, U1)…" aria-label="Buscar tu impresora"
         onFocus={() => { setOpen(true); setQ(''); }} onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); choose(list[0]); e.currentTarget.blur(); } if (e.key === 'Escape') e.currentTarget.blur(); }} />
+        onClick={() => { if (!open) { setOpen(true); setQ(''); } }} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); choose(list[0]); e.currentTarget.blur(); } if (e.key === 'Escape') e.currentTarget.blur(); }} />
       {open && (
         <ul className="lib-picker-list" role="listbox">
           {list.length ? list.map((p) => (
