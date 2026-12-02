@@ -188,6 +188,33 @@ function withPurge(meta) {
 // Catálogo de impresoras de OrcaSlicer / Bambu Studio (el mismo de «Descargar para mi máquina»).
 const PRINTER_GROUPS = printerProfiles.reduce((a, p) => { (a[p.manufacturer] ||= []).push(p); return a; }, {});
 const PRINTER_KEY = 'bb-lib-maquina';
+// Buscador de impresoras: se escribe la marca o el modelo y se filtra la lista (441 modelos).
+const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function PrinterPicker({ value, onPick }) {
+  const cur = findProfile(value);
+  const label = cur ? `${cur.manufacturer} ${cur.model}` : '';
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const list = open ? printerProfiles.filter((p) => { const t = norm(`${p.manufacturer} ${p.model}`); return words.every((w) => t.includes(w)); }).slice(0, 60) : [];
+  const choose = (p) => { onPick(p.id); setQ(''); setOpen(false); };
+  return (
+    <div className="lib-picker">
+      <input type="search" value={open ? q : label} placeholder="Escribí tu impresora (ej. A1 mini, Ender 3, U1)…" aria-label="Buscar tu impresora"
+        onFocus={() => { setOpen(true); setQ(''); }} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); choose(list[0]); e.currentTarget.blur(); } if (e.key === 'Escape') e.currentTarget.blur(); }} />
+      {open && (
+        <ul className="lib-picker-list" role="listbox">
+          {list.length ? list.map((p) => (
+            <li key={p.id} role="option" aria-selected={p.id === value}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(p)}>
+                <b>{p.manufacturer}</b> {p.model} <small>{p.buildVolume.join('×')} mm</small></button></li>))
+            : <li className="lib-picker-empty">No encontramos esa impresora.</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
 const readPrinter = () => { try { return localStorage.getItem(PRINTER_KEY) || ''; } catch { return ''; } };
 const desc = (a) => [...a].sort((x, y) => y - x);
 const fits = (d, bed) => { const a = desc(d), b = desc(bed); return a.every((x, i) => x <= b[i]); };
@@ -211,10 +238,7 @@ function FitCheck({ meta }) {
     <div className={'lib-fit' + (pr ? (worst ? ' bad' : ' ok') : '')}>
       <div className="lib-fit-row">
         <strong>¿Me entra en mi impresora?</strong>
-        <select value={id} onChange={pick} aria-label="Tu impresora">
-          <option value="">Elegí tu impresora…</option>
-          {Object.entries(PRINTER_GROUPS).map(([g, list]) => <optgroup key={g} label={g}>{list.map((p) => <option key={p.id} value={p.id}>{p.model} ({p.buildVolume.join('×')})</option>)}</optgroup>)}
-        </select>
+        <PrinterPicker value={id} onPick={(v) => pick({ target: { value: v } })} />
       </div>
       {pr && !worst && <p>✅ <b>Entra</b> en tu {pr[1]}. {pieces.length > 1 ? `La pieza más grande mide ${dimTxt(pieces[0])}.` : `Mide ${dimTxt(pieces[0])}.`}</p>}
       {pr && worst && <>
@@ -240,7 +264,6 @@ function MachineDownload({ m, part, disabled, onDone }) {
   const [msg, setMsg] = useState(null);
   useEffect(() => { import('../lib/bat3mf/index.ts').then(setMods).catch(() => setMods(false)); }, []);
   if (mods === false) return null;
-  const groups = mods ? mods.printerProfiles.reduce((a, p) => { (a[p.manufacturer] ||= []).push(p); return a; }, {}) : {};
   const pick = (e) => { setId(e.target.value); setMsg(null); try { localStorage.setItem(MACHINE_KEY, e.target.value); } catch { /* sin almacenamiento */ } window.dispatchEvent(new Event('bb-maquina')); };
   const run = async () => {
     const profile = mods.findProfile(id); if (!profile) return;
@@ -265,10 +288,7 @@ function MachineDownload({ m, part, disabled, onDone }) {
     <div className="lib-machine">
       <div className="lib-fit-row">
         <strong>Descargar para mi máquina</strong>
-        <select value={id} onChange={pick} disabled={!mods} aria-label="Tu máquina">
-          <option value="">{mods ? 'Elegí tu impresora…' : 'Cargando…'}</option>
-          {Object.entries(groups).map(([g, list]) => <optgroup key={g} label={g}>{list.map((p) => <option key={p.id} value={p.id}>{p.model}</option>)}</optgroup>)}
-        </select>
+        <PrinterPicker value={id} onPick={(v) => pick({ target: { value: v } })} />
         <button type="button" className="btn primary" disabled={!id || busy || disabled} onClick={run}>
           {busy ? <><span className="spinner" /> Adaptando… (puede tardar hasta un minuto)</> : <><Icon name="download" size={16} /> Descargar adaptado</>}</button>
       </div>

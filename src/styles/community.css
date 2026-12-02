@@ -733,3 +733,10 @@
 .lib-machine { margin-top: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(19,29,71,.6); display: grid; gap: 6px; }
 .lib-machine select { min-width: 0; max-width: 100%; flex: 1 1 200px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(13,19,52,.9); color: #fff; font: inherit; }
 .lib-machine p { margin: 0; }
+.lib-picker { position: relative; flex: 1 1 240px; min-width: 0; }
+.lib-picker input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(13,19,52,.9); color: #fff; font: inherit; }
+.lib-picker-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; border-radius: 12px; border: 1px solid var(--line); background: #0d1334; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.lib-picker-list button { width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.lib-picker-list button:hover, .lib-picker-list li[aria-selected="true"] button { background: rgba(94,224,230,.14); }
+.lib-picker-list small { color: var(--muted); margin-left: 6px; }
+.lib-picker-empty { padding: 8px 10px; color: var(--muted); }
