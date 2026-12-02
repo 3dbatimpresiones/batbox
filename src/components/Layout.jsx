@@ -40,7 +40,8 @@ function useNav() {
   const flags = useCommunityFlags();
   return NAV.filter((n) => !n.rifas || !RIFAS_ADMIN_ONLY || isAdmin)
     .filter((n) => !n.flag || ((isMember || n.public) && flags?.[n.flag]))
-    .map((n) => (n.key === 'biblioteca' && !isAdmin && !flags?.biblioteca ? { ...n, soon: true } : n));
+    // Hasta el lanzamiento la Biblioteca 3D no aparece en el menú (solo admins).
+    .filter((n) => n.key !== 'biblioteca' || isAdmin || !!flags?.biblioteca);
 }
 const Soon = ({ n }) => (n.soon ? <span className="nav-soon">Pronto</span> : null);
 
