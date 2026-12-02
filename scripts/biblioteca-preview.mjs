@@ -118,6 +118,41 @@ export function printFrom(files) {
   }
   return out;
 }
+// Parámetros del perfil que guarda Bambu/Orca en cada 3MF (Metadata/project_settings.config, JSON),
+// esté laminado o no. Devuelve [{ file, printer, process, nozzle, layer, walls, infill, pattern,
+// supports, support_type, brim, materials, temp, bed, plate }] (uno por 3MF que lo traiga).
+const BED_KEY = { 'Textured PEI Plate': 'textured_plate_temp', 'High Temp Plate': 'eng_plate_temp', 'Engineering Plate': 'eng_plate_temp', 'Cool Plate': 'cool_plate_temp', 'Hot Plate': 'hot_plate_temp', 'Smooth PEI Plate': 'hot_plate_temp' };
+export function settingsFrom(files) {
+  const out = [];
+  for (const f of files.filter((x) => x.e === '3mf')) {
+    let inner; try { inner = unzipSync(f.data, { filter: (e) => /project_settings\.config$/i.test(e.name) }); } catch { continue; }
+    const key = Object.keys(inner)[0]; if (!key) continue;
+    let c; try { c = JSON.parse(new TextDecoder().decode(inner[key])); } catch { continue; }
+    const one = (k) => { const v = Array.isArray(c[k]) ? c[k][0] : c[k]; return v == null || v === '' ? null : String(v); };
+    const num = (k) => { const v = parseFloat(one(k)); return Number.isFinite(v) ? v : null; };
+    const plate = one('curr_bed_type');
+    const s = {
+      file: f.name,
+      printer: one('printer_model') || one('printer_settings_id'),
+      process: one('print_settings_id'),
+      nozzle: num('nozzle_diameter'),
+      layer: num('layer_height'),
+      walls: num('wall_loops'),
+      infill: one('sparse_infill_density'),
+      pattern: one('sparse_infill_pattern'),
+      supports: one('enable_support') == null ? null : one('enable_support') === '1' || one('enable_support') === 'true',
+      support_type: one('support_type'),
+      brim: one('brim_type'),
+      materials: [...new Set((Array.isArray(c.filament_type) ? c.filament_type : [c.filament_type]).filter(Boolean).map(String))].slice(0, 6),
+      temp: num('nozzle_temperature'),
+      bed: num(BED_KEY[plate] || 'hot_plate_temp'),
+      plate,
+    };
+    if (s.layer || s.infill || s.materials.length) out.push(s);
+  }
+  return out;
+}
+
 export async function printInfo(zipBuf) { return printFrom(await collect(zipBuf)); }
 
 export async function buildPreview(zipBuf, { bodyColor = null } = {}) {
@@ -125,14 +160,16 @@ export async function buildPreview(zipBuf, { bodyColor = null } = {}) {
   const print = printFrom(files);
   const { objects, palette, mode } = loadObjects(files, bodyColor);
   const est = estimate(objects), swatches = mode === '3mf' ? usedColors(objects, palette) : [];
-  return { ...(await meshPreview(objects, palette, mode)), print, est, swatches };
+  return { ...(await meshPreview(objects, palette, mode)), print, est, swatches, settings: settingsFrom(files) };
 }
 
 // Datos livianos (sin armar la vista 3D): impresión real, estimación y colores del 3MF.
 export async function modelData(zipBuf) {
   const files = await collect(zipBuf);
   const { objects, palette, mode } = loadObjects(files, null);
-  return { print: printFrom(files), est: estimate(objects), swatches: mode === '3mf' ? usedColors(objects, palette) : [] };
+  return { print: printFrom(files), est: estimate(objects), swatches: mode === '3mf' ? usedColors(objects, palette) : [], settings: settingsFrom(files) };
+}
+export async function settingsInfo(zipBuf) { return settingsFrom(await collect(zipBuf));
 }
 
 // Colores del 3MF que de verdad usan las piezas, del más usado al menos usado.

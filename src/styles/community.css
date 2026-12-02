@@ -694,3 +694,7 @@
 .lib-count-box small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
 .lib-count-now { font-size: 22px; font-weight: 800; color: #fff; }
 .nav-count { font-variant-numeric: tabular-nums; }
+.lib-settings { margin-top: 14px; display: grid; gap: 8px; }
+.lib-settings-h { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: 15px; }
+.lib-settings-file { display: grid; gap: 6px; }
+.lib-settings-name { color: var(--cyan, #5ee0e6); font-weight: 700; overflow-wrap: anywhere; }

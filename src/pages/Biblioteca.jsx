@@ -62,6 +62,50 @@ function Countdown({ at }) {
   );
 }
 
+// Parámetros de impresión del perfil guardado en cada 3MF (preview_meta.settings, Bambu/Orca).
+const PATTERN = { gyroid: 'Giroide', grid: 'Rejilla', cubic: 'Cúbico', honeycomb: 'Panal', '3dhoneycomb': 'Panal 3D', line: 'Líneas', rectilinear: 'Rectilíneo', alignedrectilinear: 'Rectilíneo alineado', triangles: 'Triángulos', tri_hexagon: 'Tri-hexagonal', adaptivecubic: 'Cúbico adaptativo', supportcubic: 'Cúbico de soporte', lightning: 'Rayo', concentric: 'Concéntrico', crosshatch: 'Entramado', zigzag: 'Zigzag' };
+const BRIM = { no_brim: 'Sin borde', auto_brim: 'Automático', outer_only: 'Solo exterior', inner_only: 'Solo interior', outer_and_inner: 'Exterior e interior', brim_ears: 'Orejas' };
+const PLATE = { 'Textured PEI Plate': 'PEI texturada', 'Cool Plate': 'Cool Plate', 'Engineering Plate': 'Engineering', 'High Temp Plate': 'High Temp', 'Smooth PEI Plate': 'PEI lisa', 'Hot Plate': 'PEI lisa' };
+const mm = (v) => String(v).replace('.', ',') + ' mm';
+function PrintSettings({ settings, est }) {
+  if (!settings.length) {
+    return (
+      <div className="lib-settings">
+        <strong className="lib-settings-h"><Icon name="alert" size={15} /> Recomendación general</strong>
+        <dl className="ga-specs">
+          <div><dt>Material</dt><dd>PLA</dd></div>
+          <div><dt>Altura de capa</dt><dd>0,20 mm</dd></div>
+          <div><dt>Relleno</dt><dd>15 % Giroide</dd></div>
+          <div><dt>Paredes</dt><dd>2 a 3</dd></div>
+        </dl>
+        <small className="cm-date">Este archivo no trae el perfil del autor. Son valores de partida para la mayoría de las piezas: si tiene voladizos de más de 45°, activá soportes en tu laminador.</small>
+      </div>
+    );
+  }
+  return (
+    <div className="lib-settings">
+      <strong className="lib-settings-h"><Icon name="wrench" size={15} /> Parámetros de impresión sugeridos</strong>
+      {settings.map((s) => (
+        <div key={s.file} className="lib-settings-file">
+          {settings.length > 1 && <small className="lib-settings-name">{s.file}</small>}
+          <dl className="ga-specs">
+            {s.materials?.length > 0 && <div><dt>Material</dt><dd>{s.materials.join(' · ')}</dd></div>}
+            {s.layer && <div><dt>Altura de capa</dt><dd>{mm(s.layer)}</dd></div>}
+            {s.infill && <div><dt>Relleno</dt><dd>{s.infill.replace('%', ' %')}{s.pattern ? ' ' + (PATTERN[s.pattern] || s.pattern) : ''}</dd></div>}
+            {s.walls && <div><dt>Paredes</dt><dd>{s.walls}</dd></div>}
+            {s.supports != null && <div><dt>Soportes</dt><dd>{s.supports ? 'Sí' + (/tree/.test(s.support_type || '') ? ' (árbol)' : '') : 'No'}</dd></div>}
+            {s.brim && <div><dt>Borde (brim)</dt><dd>{BRIM[s.brim] || s.brim}</dd></div>}
+            {s.temp && <div><dt>Boquilla</dt><dd>{s.temp} °C{s.nozzle ? ' · ' + mm(s.nozzle) : ''}</dd></div>}
+            {s.bed != null && <div><dt>Cama</dt><dd>{s.bed} °C{s.plate ? ' · ' + (PLATE[s.plate] || s.plate) : ''}</dd></div>}
+            {s.printer && <div><dt>Impresora del autor</dt><dd>{s.printer}</dd></div>}
+          </dl>
+        </div>
+      ))}
+      <small className="cm-date">Según el perfil que guardó el autor en el 3MF. Si tu impresora o filamento son distintos, ajustá temperaturas y velocidad.</small>
+    </div>
+  );
+}
+
 function GoTo({ to }) {
   useEffect(() => { window.location.replace('#' + to); }, [to]);
   return null;
@@ -796,6 +840,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         </dl>
         {print.length === 1 && <small className="cm-date">Tiempo y filamento según el laminador del autor; pueden variar con tu impresora y perfil.</small>}
         {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez). Puede variar con tu perfil.</small>}
+        <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
         {m.parts?.length > 0 && (
           <div className="ga-files"><h3>Qué trae el {single ? 'ZIP' : 'archivo'}</h3>
