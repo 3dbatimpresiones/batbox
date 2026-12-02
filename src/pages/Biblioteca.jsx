@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { LINKS } from '../config.js';
 import * as lib from '../lib/libraryApi.js';
 import { createPortal } from 'react-dom';
 import { gallerySave, imageUrl, loadFlags, removeImages, uploadImage, useCommunityFlags } from '../lib/communityApi.js';
@@ -162,7 +163,7 @@ function CostEstimate({ print, est }) {
         <label>Extra al público %<input type="number" min="0" step="5" inputMode="numeric" value={raw.pub} onChange={set('pub')} /></label>
         <label>IVA %<input type="number" min="0" step="1" inputMode="numeric" value={raw.tax} onChange={set('tax')} /></label>
       </div>
-      <small className="cm-date"><b>Es solo una referencia:</b> se calcula igual que el Cotizador 3DBAT (material, luz, fallas, mantenimiento, ganancia e IVA), sin postprocesado ni diseño. Cada uno pone sus valores: no es un precio fijo. Para cotizar en serio usá el <a href="#/tools">Cotizador</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
+      <small className="cm-date"><b>Es solo una referencia:</b> se calcula igual que el Cotizador 3DBAT (material, luz, fallas, mantenimiento, ganancia e IVA), sin postprocesado ni diseño. Cada uno pone sus valores: no es un precio fijo. Para cotizar en serio usá el <a className="lib-cost-link" href={LINKS.cotizadorPro} target="_blank" rel="noopener noreferrer">Cotizador PRO</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
     </div>
   );
 }

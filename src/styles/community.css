@@ -703,3 +703,4 @@
 .lib-cost-cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
 .lib-cost-cfg label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
 .lib-cost-cfg input, .lib-cost-pick { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(19,29,71,.6); color: #fff; font: inherit; }
+.lib-cost-link { color: var(--pink, #ff5fa2); font-weight: 800; text-decoration: underline; }
