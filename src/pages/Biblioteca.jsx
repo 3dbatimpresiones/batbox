@@ -71,7 +71,7 @@ function ComingSoon({ at }) {
       <div className="lib-soon-msg">
         <span className="lib-soon-kicker">PRÓXIMAMENTE</span>
         <h1>Se viene algo grande acá.</h1>
-        {at ? <><p>Abre hoy a las {new Date(at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })} hs (Argentina).</p><Countdown at={at} /></> : <p>Muy pronto.</p>}
+        {at ? <><p>Abre hoy a las {new Date(at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Argentina/Buenos_Aires' })} hs (Argentina).</p><Countdown at={at} /></> : <p>Muy pronto.</p>}
       </div>
     </div>
   );
