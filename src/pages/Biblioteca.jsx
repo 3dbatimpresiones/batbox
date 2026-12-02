@@ -916,7 +916,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         {print.length === 1 && <small className="cm-date">Tiempo y filamento según el laminador del autor; pueden variar con tu impresora y perfil.</small>}
         {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez){est.purge ? `, más ≈ ${est.purge.grams} g de purga por ≈ ${est.purge.changes} cambios de color (pieza pintada; ${est.base} g de pieza)` : ''}. Puede variar con tu perfil.</small>}
         <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
-        <CostEstimate print={print} est={est} />
+        {/* Costo y precio de referencia: oculto hasta pulirlo (CostEstimate queda en el código). */}
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
         {m.parts?.length > 0 && (
           <div className="ga-files"><h3>Qué trae el {single ? 'ZIP' : 'archivo'}</h3>
