@@ -1029,6 +1029,42 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         </div>
         <h1 className="fo-title">{m.name}</h1>
         {m.rating_count > 0 && <span className="lib-rating"><Stars value={m.rating} size={16} /> <small>{m.rating} de 5 ({m.rating_count} valoraci{m.rating_count === 1 ? 'ón' : 'ones'})</small></span>}
+        <div className="lib-actions">
+          <button type="button" className="btn primary" disabled={busy !== false || blocked} onClick={() => download()}>
+            <Icon name="box" size={16} /> {busy === true ? 'Preparando…' : 'Descargar modelo completo'}</button>
+          <button type="button" className={'cm-act lib-act-fav' + (m.is_favorite ? ' on' : '')} onClick={fav} aria-pressed={m.is_favorite}>
+            <Icon name="heart" size={16} /> {m.is_favorite ? 'En favoritos' : 'Guardar en favoritos'}{favBurst}</button>
+          <CollectionPicker m={m} />
+          <ShareButton m={m} />
+        </div>
+        {open3mf >= 0 && (
+          <div className="lib-actions lib-open">
+            <button type="button" className="btn brand-btn bb-bambu" disabled={busy !== false || blocked} onClick={() => download(open3mf, mobile ? 'handy' : 'studio')}
+              title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir el 3MF directo en Bambu Studio'}>
+              <BambuMark /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
+            {!mobile && <button type="button" className="btn brand-btn bb-orca" disabled={busy !== false || blocked} onClick={() => download(open3mf, 'orca')}
+              title="Abrir el 3MF directo en OrcaSlicer"><OrcaMark /> Abrir en OrcaSlicer</button>}
+            {n3mf > 1 && <small className="cm-date">Abre el 3MF principal ({m.parts[open3mf].name}).</small>}
+          </div>
+        )}
+        <QuotaNote q={quota} />
+        {ok && <div className="cm-ok">{ok}</div>}
+        {error && <div className="feedback-error">{error}</div>}
+        {m.parts?.length > 0 && (
+          <div className="ga-files"><h3>Qué trae el {single ? 'ZIP' : 'archivo'}</h3>
+            {single && m.parts.some((p) => p.o != null) && <small className="cm-date">Podés bajar cada archivo por separado con «Descargar solo este archivo». Bajar varios archivos del mismo modelo cuenta como 1 sola descarga.</small>}
+            {m.parts.map((p, i) => (
+              <div key={i} className="ga-file"><Icon name="box" size={16} /><div><b>{p.name}</b>{p.size ? <small className="cm-date">{lib.formatBytes(p.size)}</small> : null}
+                {print.length > 1 && printOf(p.name) && <small className="lib-print">{printLine(printOf(p.name))}</small>}</div>
+                {single && p.o != null && (
+                  <button type="button" className="btn primary lib-part-dl" disabled={busy !== false} onClick={() => download(i)}
+                    aria-label={`Descargar solo ${p.name}`} title={`Descargar solo ${p.name}`}>
+                    {busy === i ? <span className="spinner" /> : <Icon name="download" size={16} />} Descargar solo este archivo</button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
         {m.description && <p className="cm-body">{m.description}</p>}
         <dl className="ga-specs">
           <div><dt>Archivo</dt><dd>{single ? "ZIP" : "RAR"}{m.size_bytes ? ' · ' + lib.formatBytes(m.size_bytes) : ''}</dd></div>
@@ -1054,43 +1090,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
         {/* Costo y precio de referencia: oculto hasta pulirlo (CostEstimate queda en el código). */}
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
-        {m.parts?.length > 0 && (
-          <div className="ga-files"><h3>Qué trae el {single ? 'ZIP' : 'archivo'}</h3>
-            {single && m.parts.some((p) => p.o != null) && <small className="cm-date">Podés bajar cada archivo por separado con «Descargar solo este archivo». Bajar varios archivos del mismo modelo cuenta como 1 sola descarga.</small>}
-            {m.parts.map((p, i) => (
-              <div key={i} className="ga-file"><Icon name="box" size={16} /><div><b>{p.name}</b>{p.size ? <small className="cm-date">{lib.formatBytes(p.size)}</small> : null}
-                {print.length > 1 && printOf(p.name) && <small className="lib-print">{printLine(printOf(p.name))}</small>}</div>
-                {single && p.o != null && (
-                  <button type="button" className="btn primary lib-part-dl" disabled={busy !== false} onClick={() => download(i)}
-                    aria-label={`Descargar solo ${p.name}`} title={`Descargar solo ${p.name}`}>
-                    {busy === i ? <span className="spinner" /> : <Icon name="download" size={16} />} Descargar solo este archivo</button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
         {m.tags?.length > 0 && <div className="chips">{m.tags.map((t) => <span key={t} className="chip muted">{lib.tagLabel(t)}</span>)}</div>}
-        <div className="lib-actions">
-          <button type="button" className="btn primary" disabled={busy !== false || blocked} onClick={() => download()}>
-            <Icon name="box" size={16} /> {busy === true ? 'Preparando…' : 'Descargar modelo completo'}</button>
-          <button type="button" className={'cm-act lib-act-fav' + (m.is_favorite ? ' on' : '')} onClick={fav} aria-pressed={m.is_favorite}>
-            <Icon name="heart" size={16} /> {m.is_favorite ? 'En favoritos' : 'Guardar en favoritos'}{favBurst}</button>
-          <CollectionPicker m={m} />
-          <ShareButton m={m} />
-        </div>
-        {open3mf >= 0 && (
-          <div className="lib-actions lib-open">
-            <button type="button" className="btn brand-btn bb-bambu" disabled={busy !== false || blocked} onClick={() => download(open3mf, mobile ? 'handy' : 'studio')}
-              title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir el 3MF directo en Bambu Studio'}>
-              <BambuMark /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
-            {!mobile && <button type="button" className="btn brand-btn bb-orca" disabled={busy !== false || blocked} onClick={() => download(open3mf, 'orca')}
-              title="Abrir el 3MF directo en OrcaSlicer"><OrcaMark /> Abrir en OrcaSlicer</button>}
-            {n3mf > 1 && <small className="cm-date">Abre el 3MF principal ({m.parts[open3mf].name}).</small>}
-          </div>
-        )}
-        <QuotaNote q={quota} />
-        {ok && <div className="cm-ok">{ok}</div>}
-        {error && <div className="feedback-error">{error}</div>}
         <small className="cm-date">Los modelos son para uso personal de los miembros del Makers Club. No los compartas ni los revendas.</small>
         <Makes m={m} isAdmin={isAdmin} />
         <Reviews m={m} isAdmin={isAdmin} onChange={reload} />
