@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { LINKS } from '../config.js';
+import { printerProfiles, findProfile } from '../lib/bat3mf/profiles.ts';
 import * as lib from '../lib/libraryApi.js';
 import { createPortal } from 'react-dom';
 import { gallerySave, imageUrl, loadFlags, removeImages, uploadImage, useCommunityFlags } from '../lib/communityApi.js';
@@ -184,28 +185,21 @@ function withPurge(meta) {
 // ¿Me entra en mi impresora? Cada uno elige su impresora una vez (queda en su navegador) y se compara
 // con la medida de cada pieza (preview_meta.pieces; si no hay, la del modelo si es una sola pieza).
 // Se permite girar la pieza: entra si sus medidas ordenadas caben en las de la cama ordenadas.
-const PRINTERS = [
-  ['a1', 'Bambu Lab A1', [256, 256, 256]], ['a1mini', 'Bambu Lab A1 mini', [180, 180, 180]],
-  ['p1s', 'Bambu Lab P1S / P1P', [256, 256, 256]], ['x1c', 'Bambu Lab X1 Carbon / X1E', [256, 256, 256]],
-  ['h2d', 'Bambu Lab H2D', [350, 320, 325]],
-  ['ender3', 'Creality Ender 3 / V2 / Pro', [220, 220, 250]], ['ender3s1', 'Creality Ender 3 S1', [220, 220, 270]],
-  ['ender3v3', 'Creality Ender 3 V3 SE / KE', [220, 220, 240]], ['k1', 'Creality K1 / K1C', [220, 220, 250]],
-  ['k1max', 'Creality K1 Max', [300, 300, 300]], ['cr10', 'Creality CR-10', [300, 300, 400]],
-  ['mk4', 'Prusa MK4 / MK3S', [250, 210, 220]], ['mini', 'Prusa MINI', [180, 180, 180]],
-  ['kobra2', 'Anycubic Kobra 2', [220, 220, 250]], ['neptune4', 'Elegoo Neptune 4 / 4 Pro', [225, 225, 265]],
-  ['neptune4max', 'Elegoo Neptune 4 Max', [420, 420, 480]],
-];
-const PRINTER_KEY = 'bb-lib-impresora';
+// Catálogo de impresoras de OrcaSlicer / Bambu Studio (el mismo de «Descargar para mi máquina»).
+const PRINTER_GROUPS = printerProfiles.reduce((a, p) => { (a[p.manufacturer] ||= []).push(p); return a; }, {});
+const PRINTER_KEY = 'bb-lib-maquina';
 const readPrinter = () => { try { return localStorage.getItem(PRINTER_KEY) || ''; } catch { return ''; } };
 const desc = (a) => [...a].sort((x, y) => y - x);
 const fits = (d, bed) => { const a = desc(d), b = desc(bed); return a.every((x, i) => x <= b[i]); };
 const dimTxt = (d) => d.map((x) => String(Math.round(x))).join(' × ') + ' mm';
 function FitCheck({ meta }) {
   const [id, setId] = useState(readPrinter);
+  useEffect(() => { const f = () => setId(readPrinter()); window.addEventListener('bb-maquina', f); return () => window.removeEventListener('bb-maquina', f); }, []);
   const pieces = meta?.pieces?.length ? meta.pieces : Number(meta?.parts) === 1 && meta?.size_mm ? [meta.size_mm] : [];
   if (!pieces.length) return null;
-  const pr = PRINTERS.find((x) => x[0] === id);
-  const pick = (e) => { setId(e.target.value); try { localStorage.setItem(PRINTER_KEY, e.target.value); } catch { /* sin almacenamiento */ } };
+  const pp = findProfile(id);
+  const pr = pp ? [pp.id, `${pp.manufacturer} ${pp.model}`, pp.buildVolume] : null;
+  const pick = (e) => { setId(e.target.value); try { localStorage.setItem(PRINTER_KEY, e.target.value); } catch { /* sin almacenamiento */ } window.dispatchEvent(new Event('bb-maquina')); };
   const big = pieces.filter((d) => pr && !fits(d, pr[2]));
   const worst = big[0];
   let tip = null;
@@ -219,7 +213,7 @@ function FitCheck({ meta }) {
         <strong>¿Me entra en mi impresora?</strong>
         <select value={id} onChange={pick} aria-label="Tu impresora">
           <option value="">Elegí tu impresora…</option>
-          {PRINTERS.map(([k, n, d]) => <option key={k} value={k}>{n} ({d.join('×')})</option>)}
+          {Object.entries(PRINTER_GROUPS).map(([g, list]) => <optgroup key={g} label={g}>{list.map((p) => <option key={p.id} value={p.id}>{p.model} ({p.buildVolume.join('×')})</option>)}</optgroup>)}
         </select>
       </div>
       {pr && !worst && <p>✅ <b>Entra</b> en tu {pr[1]}. {pieces.length > 1 ? `La pieza más grande mide ${dimTxt(pieces[0])}.` : `Mide ${dimTxt(pieces[0])}.`}</p>}
@@ -241,12 +235,13 @@ const MACHINE_KEY = 'bb-lib-maquina';
 function MachineDownload({ m, part, disabled, onDone }) {
   const [mods, setMods] = useState(null);
   const [id, setId] = useState(() => { try { return localStorage.getItem(MACHINE_KEY) || ''; } catch { return ''; } });
+  useEffect(() => { const f = () => setId((() => { try { return localStorage.getItem(MACHINE_KEY) || ''; } catch { return ''; } })()); window.addEventListener('bb-maquina', f); return () => window.removeEventListener('bb-maquina', f); }, []);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   useEffect(() => { import('../lib/bat3mf/index.ts').then(setMods).catch(() => setMods(false)); }, []);
   if (mods === false) return null;
   const groups = mods ? mods.printerProfiles.reduce((a, p) => { (a[p.manufacturer] ||= []).push(p); return a; }, {}) : {};
-  const pick = (e) => { setId(e.target.value); setMsg(null); try { localStorage.setItem(MACHINE_KEY, e.target.value); } catch { /* sin almacenamiento */ } };
+  const pick = (e) => { setId(e.target.value); setMsg(null); try { localStorage.setItem(MACHINE_KEY, e.target.value); } catch { /* sin almacenamiento */ } window.dispatchEvent(new Event('bb-maquina')); };
   const run = async () => {
     const profile = mods.findProfile(id); if (!profile) return;
     setBusy(true); setMsg(null);
