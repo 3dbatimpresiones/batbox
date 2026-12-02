@@ -72,7 +72,7 @@ export const isMobile = () => typeof navigator !== 'undefined' && (/Android|iPho
 export async function download(id, part = null, open = null) {
   const r = await rpc('bb_lib_download', part == null ? { p_model: id } : { p_model: id, p_part: part });
   const url = `${LIBRARY_DL_URL}/d/${r.token}` + (open ? '/' + encodeURIComponent(r.file_name || 'modelo.3mf') : '');
-  if (open === 'studio') { window.location.href = 'bambustudio://open?file=' + encodeURIComponent(url); return r; }
+  if (open === 'studio' || open === 'orca') { window.location.href = (open === 'orca' ? 'orcaslicer' : 'bambustudio') + '://open?file=' + encodeURIComponent(url); return r; }
   const a = document.createElement('a');
   a.href = url;
   a.rel = 'noopener';

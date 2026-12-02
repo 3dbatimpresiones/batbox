@@ -985,7 +985,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
     setBusy(part ?? true); setError(''); setOk('');
     try {
       const r = await lib.download(m.id, part, open);
-      const what = open === 'studio' ? `Abriendo ${r.file_name} en Bambu Studio (si no se abre, instalalo o actualizalo).`
+      const what = open === 'studio' || open === 'orca' ? `Abriendo ${r.file_name} en ${open === 'orca' ? 'OrcaSlicer' : 'Bambu Studio'} (si no se abre, instalalo o actualizalo).`
         : open === 'handy' ? `Descargando ${r.file_name}: abrilo desde tus descargas y elegí «Bambu Handy».`
         : part == null ? 'Descarga iniciada.' : `Descargando ${r.file_name}.`;
       setOk(r.remaining == null ? what : `${what} ${r.counted ? 'Contó como 1 descarga' : 'No suma: este modelo ya contó hoy'}. Te quedan ${r.remaining} en las próximas 24 h.`);
@@ -1061,6 +1061,10 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
                   <button type="button" className="btn brand-btn bb-bambu lib-part-dl" disabled={busy !== false} onClick={() => download(i, mobile ? 'handy' : 'studio')}
                     title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir este 3MF directo en Bambu Studio'}>
                     <Icon name="external" size={16} /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
+                )}
+                {single && p.o != null && !mobile && /\.3mf$/i.test(p.name) && (
+                  <button type="button" className="btn brand-btn bb-orca lib-part-dl" disabled={busy !== false} onClick={() => download(i, 'orca')}
+                    title="Abrir este 3MF directo en OrcaSlicer"><Icon name="external" size={16} /> Abrir en OrcaSlicer</button>
                 )}
               </div>
             ))}

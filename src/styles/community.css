@@ -729,3 +729,4 @@
 .lib-season-emoji { font-size: 34px; line-height: 1; }
 .lib-season-head h2 { margin: 0; color: #fff; font-size: clamp(20px, 4vw, 26px); }
 .lib-season-head small { color: var(--muted); }
+.bb-orca { background: #009688; color: #fff; }
