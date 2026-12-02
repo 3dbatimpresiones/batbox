@@ -160,7 +160,7 @@ export async function buildPreview(zipBuf, { bodyColor = null } = {}) {
   const print = printFrom(files);
   const { objects, palette, mode } = loadObjects(files, bodyColor);
   const est = estimate(objects), swatches = mode === '3mf' ? usedColors(objects, palette) : [];
-  return { ...(await meshPreview(objects, palette, mode)), print, est, swatches, settings: settingsFrom(files) };
+  return { ...(await meshPreview(objects, palette, mode)), print, est, swatches, settings: settingsFrom(files), pieces: pieceDims(objects) };
 }
 
 // Datos livianos (sin armar la vista 3D): impresión real, estimación y colores del 3MF.
@@ -169,7 +169,8 @@ export async function modelData(zipBuf) {
   const { objects, palette, mode } = loadObjects(files, null);
   return { print: printFrom(files), est: estimate(objects), swatches: mode === '3mf' ? usedColors(objects, palette) : [], settings: settingsFrom(files) };
 }
-export async function settingsInfo(zipBuf) { return settingsFrom(await collect(zipBuf));
+export async function settingsInfo(zipBuf) { return settingsFrom(await collect(zipBuf)); }
+export async function piecesInfo(zipBuf) { return pieceDims(loadObjects(await collect(zipBuf), null).objects);
 }
 
 // Colores del 3MF que de verdad usan las piezas, del más usado al menos usado.
@@ -183,6 +184,18 @@ function usedColors(objects, palette) {
 // Perfil típico: 2 perímetros (0,8 mm) + capas sup./inf., 15 % de relleno, PLA 1,24 g/cm³.
 // EST_TIME_S_PER_G se calibró con los modelos que sí traen tiempo y gramos reales.
 const WALL_MM = 0.8, INFILL = 0.15, DENSITY = 1.24, EST_GRAMS_K = 1.1, EST_TIME_S_PER_G = 130; // calibrado 2026-11-09 con 11 modelos reales
+// Medidas de cada pieza (caja X×Y×Z en mm), las 8 más grandes: sirven para "¿Me entra en mi impresora?".
+export function pieceDims(objects) {
+  const out = [];
+  for (const o of objects) {
+    const v = o.vert; if (!v || !v.length) continue;
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) { if (v[i + k] < min[k]) min[k] = v[i + k]; if (v[i + k] > max[k]) max[k] = v[i + k]; }
+    out.push(max.map((x, k) => Math.round((x - min[k]) * 10) / 10));
+  }
+  return out.sort((a, b) => Math.max(...b) - Math.max(...a)).slice(0, 8);
+}
+
 function estimate(objects) {
   let vol = 0, area = 0;
   for (const o of objects) {

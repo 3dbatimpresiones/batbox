@@ -20,8 +20,11 @@ export default {
     if (url.pathname === '/sync') return sync(req, env);
     if (req.method !== 'GET' && req.method !== 'HEAD') return text(405, 'Método no permitido.');
 
-    const m = url.pathname.match(/^\/d\/([^/]+)$/);
+    // /d/<token>/<archivo.3mf> también vale: Bambu Studio necesita ver el nombre del archivo en el link.
+    const m = url.pathname.match(/^\/d\/([^/]+)(?:\/[^/]*)?$/);
     if (!m || !UUID.test(m[1])) return text(404, 'Enlace de descarga inválido.');
+    // HEAD no canjea el permiso (algunos programas consultan antes de bajar).
+    if (req.method === 'HEAD') return new Response(null, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
 
     try {
       const grant = await redeem(env, m[1]);

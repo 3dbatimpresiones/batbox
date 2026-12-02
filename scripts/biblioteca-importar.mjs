@@ -218,6 +218,26 @@ if (process.argv.includes('--rehacer-ajustes') && (secretArg || process.env.SUPA
   process.exit(0);
 }
 
+// --rehacer-medidas: medidas de cada pieza (preview_meta.pieces) para "¿Me entra en mi impresora?".
+if (process.argv.includes('--rehacer-medidas') && (secretArg || process.env.SUPABASE_SECRET)) {
+  const { piecesInfo } = await import('./biblioteca-preview.mjs');
+  const k = (process.env.SUPABASE_SECRET || fs.readFileSync(secretArg, 'utf8')).replace(/^﻿/, '').trim();
+  const SBU = 'https://llciggitqtseosfklbjl.supabase.co/rest/v1', hk = { apikey: k, Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' };
+  const rows = await (await fetch(`${SBU}/bb_lib_models?select=id,name,storage_key,preview_meta&preview_meta=not.is.null`, { headers: hk })).json();
+  let ok = 0, bad = 0;
+  for (const r of rows.filter((x) => !('pieces' in x.preview_meta) && !x.preview_meta.error)) {
+    try {
+      const pieces = await piecesInfo(await download(r.storage_key));
+      const cur = await (await fetch(`${SBU}/bb_lib_models?select=preview_meta&id=eq.${r.id}`, { headers: hk })).json();
+      const res = await fetch(`${SBU}/bb_lib_models?id=eq.${r.id}`, { method: 'PATCH', headers: hk, body: JSON.stringify({ preview_meta: { ...(cur[0]?.preview_meta || r.preview_meta), pieces } }) });
+      if (!res.ok) throw new Error('supabase ' + res.status);
+      ok++; console.log(`medidas: ${r.name}: ${pieces.slice(0, 2).map((d) => d.join('×')).join(' | ')}`);
+    } catch (e) { bad++; console.log(`medidas: ${r.name}: no se pudo (${e.message})`); }
+  }
+  console.log(`Con medidas: ${ok} · errores: ${bad}`);
+  process.exit(0);
+}
+
 if (process.argv.includes('--rehacer-piezas') && (secretArg || process.env.SUPABASE_SECRET)) {
   const k = (process.env.SUPABASE_SECRET || fs.readFileSync(secretArg, 'utf8')).replace(/^﻿/, '').trim();
   const SBU = 'https://llciggitqtseosfklbjl.supabase.co/rest/v1', hk = { apikey: k, Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' };
@@ -468,7 +488,7 @@ if (PREVIEWS && (secretArg || process.env.SUPABASE_SECRET) && !process.argv.incl
       const name = `${m.slug}.v${PREVIEW_V}.glb`;
       const up = await fetch(`${SB}/storage/v1/object/bb-lib-previews/${encodeURIComponent(name)}`, { method: 'POST', headers: { ...h, 'Content-Type': 'model/gltf-binary', 'x-upsert': 'true', 'cache-control': 'max-age=31536000' }, body: p.glb });
       if (!up.ok) throw new Error('subida ' + up.status + ' ' + (await up.text()).slice(0, 120));
-      await patch(m.id, { preview_key: name, preview_meta: { mode: p.mode, size_mm: p.size, parts: p.parts, tris: p.tris, colors: p.colors, plates: p.plates, print: p.print, est: p.est, swatches: p.swatches, settings: p.settings, v: PREVIEW_V } });
+      await patch(m.id, { preview_key: name, preview_meta: { mode: p.mode, size_mm: p.size, parts: p.parts, tris: p.tris, colors: p.colors, plates: p.plates, print: p.print, est: p.est, swatches: p.swatches, settings: p.settings, pieces: p.pieces, v: PREVIEW_V } });
       if (m.oldKey && m.oldKey !== name) await fetch(`${SB}/storage/v1/object/bb-lib-previews`, { method: 'DELETE', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [m.oldKey] }) }).catch(() => {});
       made++; console.log(`3D ${m.slug}: ${p.mode} · ${p.parts} piezas · ${p.colors} colores · ${p.plates} cama(s) · ${(p.glb.length / 1048576).toFixed(2)} MB`);
     } catch (e) {

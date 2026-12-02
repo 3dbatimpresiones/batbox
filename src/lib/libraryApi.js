@@ -40,7 +40,7 @@ export const deleteReview = (id, user = null) => rpc('bb_lib_review_delete', { p
 
 // "Lo imprimí": fotos de impresiones de los miembros (las fotos van al bucket de comunidad).
 export const makes = (id) => rpc('bb_lib_makes_list', { p_model: id });
-export const saveMake = (id, media, caption, galleryPost = null) => rpc('bb_lib_make_save', { p_model: id, p_media: media, p_caption: caption || '', p_gallery: galleryPost });
+export const saveMake = (id, media, caption, galleryPost = null, filament = '') => rpc('bb_lib_make_save', { p_model: id, p_media: media, p_caption: caption || '', p_gallery: galleryPost, p_filament: filament || null });
 export const deleteMake = (id) => rpc('bb_lib_make_delete', { p_id: id });
 
 // Colecciones personales
@@ -66,10 +66,15 @@ export const formatDuration = (s) => { const h = Math.floor(s / 3600), m = Math.
 
 // Pide el permiso y arranca la descarga en el navegador (el archivo viene del puente, no de Supabase).
 // part = posición del archivo en m.parts para bajar solo ese archivo (066); sin part, el ZIP entero.
-export async function download(id, part = null) {
+// open = 'studio': abre el 3MF en Bambu Studio (protocolo bambustudio://open?file=<link>); el link
+// termina en el nombre del archivo para que Bambu Studio reconozca el .3mf.
+export const isMobile = () => typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')));
+export async function download(id, part = null, open = null) {
   const r = await rpc('bb_lib_download', part == null ? { p_model: id } : { p_model: id, p_part: part });
+  const url = `${LIBRARY_DL_URL}/d/${r.token}` + (open ? '/' + encodeURIComponent(r.file_name || 'modelo.3mf') : '');
+  if (open === 'studio') { window.location.href = 'bambustudio://open?file=' + encodeURIComponent(url); return r; }
   const a = document.createElement('a');
-  a.href = `${LIBRARY_DL_URL}/d/${r.token}`;
+  a.href = url;
   a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   return r;

@@ -181,6 +181,57 @@ function withPurge(meta) {
   return { ...est, base: est.grams, grams: est.grams + grams, time_s: est.time_s + changes * 50, purge: { changes, grams } };
 }
 
+// ¿Me entra en mi impresora? Cada uno elige su impresora una vez (queda en su navegador) y se compara
+// con la medida de cada pieza (preview_meta.pieces; si no hay, la del modelo si es una sola pieza).
+// Se permite girar la pieza: entra si sus medidas ordenadas caben en las de la cama ordenadas.
+const PRINTERS = [
+  ['a1', 'Bambu Lab A1', [256, 256, 256]], ['a1mini', 'Bambu Lab A1 mini', [180, 180, 180]],
+  ['p1s', 'Bambu Lab P1S / P1P', [256, 256, 256]], ['x1c', 'Bambu Lab X1 Carbon / X1E', [256, 256, 256]],
+  ['h2d', 'Bambu Lab H2D', [350, 320, 325]],
+  ['ender3', 'Creality Ender 3 / V2 / Pro', [220, 220, 250]], ['ender3s1', 'Creality Ender 3 S1', [220, 220, 270]],
+  ['ender3v3', 'Creality Ender 3 V3 SE / KE', [220, 220, 240]], ['k1', 'Creality K1 / K1C', [220, 220, 250]],
+  ['k1max', 'Creality K1 Max', [300, 300, 300]], ['cr10', 'Creality CR-10', [300, 300, 400]],
+  ['mk4', 'Prusa MK4 / MK3S', [250, 210, 220]], ['mini', 'Prusa MINI', [180, 180, 180]],
+  ['kobra2', 'Anycubic Kobra 2', [220, 220, 250]], ['neptune4', 'Elegoo Neptune 4 / 4 Pro', [225, 225, 265]],
+  ['neptune4max', 'Elegoo Neptune 4 Max', [420, 420, 480]],
+];
+const PRINTER_KEY = 'bb-lib-impresora';
+const readPrinter = () => { try { return localStorage.getItem(PRINTER_KEY) || ''; } catch { return ''; } };
+const desc = (a) => [...a].sort((x, y) => y - x);
+const fits = (d, bed) => { const a = desc(d), b = desc(bed); return a.every((x, i) => x <= b[i]); };
+const dimTxt = (d) => d.map((x) => String(Math.round(x))).join(' × ') + ' mm';
+function FitCheck({ meta }) {
+  const [id, setId] = useState(readPrinter);
+  const pieces = meta?.pieces?.length ? meta.pieces : Number(meta?.parts) === 1 && meta?.size_mm ? [meta.size_mm] : [];
+  if (!pieces.length) return null;
+  const pr = PRINTERS.find((x) => x[0] === id);
+  const pick = (e) => { setId(e.target.value); try { localStorage.setItem(PRINTER_KEY, e.target.value); } catch { /* sin almacenamiento */ } };
+  const big = pieces.filter((d) => pr && !fits(d, pr[2]));
+  const worst = big[0];
+  let tip = null;
+  if (worst) {
+    const bedMax = Math.max(...pr[2]), long = Math.max(...worst), n = Math.max(2, Math.ceil(long / (bedMax * 0.95)));
+    tip = `Cortala en ${n} partes a lo largo del lado de ${Math.round(long)} mm (≈ ${Math.round(long / n)} mm cada una) con la herramienta Cortar de Bambu Studio u Orca (tecla C). Usá conectores de espiga o cola de milano para que encastren, cortá por zonas planas o poco visibles y pegá con cianoacrilato.`;
+  }
+  return (
+    <div className={'lib-fit' + (pr ? (worst ? ' bad' : ' ok') : '')}>
+      <div className="lib-fit-row">
+        <strong>¿Me entra en mi impresora?</strong>
+        <select value={id} onChange={pick} aria-label="Tu impresora">
+          <option value="">Elegí tu impresora…</option>
+          {PRINTERS.map(([k, n, d]) => <option key={k} value={k}>{n} ({d.join('×')})</option>)}
+        </select>
+      </div>
+      {pr && !worst && <p>✅ <b>Entra</b> en tu {pr[1]}. {pieces.length > 1 ? `La pieza más grande mide ${dimTxt(pieces[0])}.` : `Mide ${dimTxt(pieces[0])}.`}</p>}
+      {pr && worst && <>
+        <p>⚠️ <b>No entra</b> en tu {pr[1]} ({pr[2].join('×')} mm): {big.length > 1 ? `${big.length} piezas son más grandes; la mayor` : 'la pieza'} mide {dimTxt(worst)}.</p>
+        <p className="lib-fit-tip">{tip}</p>
+      </>}
+      {!pr && <small className="cm-date">Elegila una vez y te avisamos en cada modelo si entra en tu cama.</small>}
+    </div>
+  );
+}
+
 function GoTo({ to }) {
   useEffect(() => { window.location.replace('#' + to); }, [to]);
   return null;
@@ -617,6 +668,47 @@ function Collections({ cats, openId }) {
   );
 }
 
+// Calendario de temporada (fechas de Argentina): la próxima fecha dentro de los próximos 60 días,
+// con cuenta regresiva y los modelos más descargados para esa fecha (por categoría o por búsqueda).
+const nthSunday = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + (n - 1) * 7); return d; };
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), month = Math.floor((h + l - 7 * mm + 114) / 31), day = ((h + l - 7 * mm + 114) % 31) + 1; return new Date(y, month - 1, day); }
+const SEASONS = (y) => [
+  { k: 'reyes', name: 'Reyes', emoji: '👑', date: new Date(y, 0, 6), q: 'reyes' },
+  { k: 'sanvalentin', name: 'San Valentín', emoji: '❤️', date: new Date(y, 1, 14), q: 'corazón' },
+  { k: 'pascuas', name: 'Pascuas', emoji: '🐣', date: easter(y), q: 'pascua' },
+  { k: 'padre', name: 'el Día del Padre', emoji: '👔', date: nthSunday(y, 5, 3), q: 'padre' },
+  { k: 'amigo', name: 'el Día del Amigo', emoji: '🤝', date: new Date(y, 6, 20), q: 'amigo' },
+  { k: 'nino', name: 'el Día del Niño', emoji: '🧸', date: nthSunday(y, 7, 3), q: 'juguete' },
+  { k: 'maestro', name: 'el Día del Maestro', emoji: '🍎', date: new Date(y, 8, 11), q: 'maestro' },
+  { k: 'primavera', name: 'la Primavera', emoji: '🌸', date: new Date(y, 8, 21), q: 'flor' },
+  { k: 'madre', name: 'el Día de la Madre', emoji: '💐', date: nthSunday(y, 9, 3), q: 'madre' },
+  { k: 'halloween', name: 'Halloween', emoji: '🎃', date: new Date(y, 9, 31), q: 'halloween' },
+  { k: 'navidad', name: 'Navidad', emoji: '🎄', date: new Date(y, 11, 25), cat: 'navidad', q: 'navidad' },
+];
+function nextSeason(now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const all = [...SEASONS(today.getFullYear()), ...SEASONS(today.getFullYear() + 1)];
+  return all.map((x) => ({ ...x, days: Math.round((x.date - today) / 86400000) })).filter((x) => x.days >= 0 && x.days <= 60).sort((a, b) => a.days - b.days)[0] || null;
+}
+function SeasonBanner({ cats }) {
+  const s = nextSeason();
+  if (!s) return null;
+  const cat = s.cat && cats.find((c) => c.slug === s.cat && c.models > 0);
+  const filters = cat ? { category: cat.id, sort: 'popular', limit: 8 } : { q: s.q, sort: 'popular', limit: 8 };
+  return (
+    <section className="lib-season">
+      <div className="lib-season-head">
+        <span className="lib-season-emoji" aria-hidden="true">{s.emoji}</span>
+        <div>
+          <h2>{s.days === 0 ? `¡Hoy es ${s.name}!` : `Faltan ${s.days} día${s.days === 1 ? '' : 's'} para ${s.name}`}</h2>
+          <small>{s.days > 0 ? 'Imprimilos con tiempo: los más descargados para la fecha.' : 'Los más descargados para la fecha.'}</small>
+        </div>
+      </div>
+      <Grid filters={filters} cats={cats} empty={<small className="cm-date">Todavía no hay modelos para esta fecha. ¡Se vienen!</small>} />
+    </section>
+  );
+}
+
 function Home({ cats, quota, tab, arg, lastVisit }) {
   const [sort, setSort] = useState('new');
   const [category, setCategory] = useState(null);
@@ -657,6 +749,7 @@ function Home({ cats, quota, tab, arg, lastVisit }) {
                 </div>
               )}
             </div>
+            {!q && !category && !tag && <SeasonBanner cats={cats} />}
             {/* "Todas": una sección por categoría, con título grande, para que se note el cambio de categoría. */}
             {!q && !category && !tag && roots.some((c) => c.models > 0) ? roots.filter((c) => c.models > 0).map((c) => (
               <section key={c.id} className="lib-cat-section" id={'cat-' + c.slug}>
@@ -749,12 +842,36 @@ function ShareButton({ m }) {
   );
 }
 
+// Filamento usado en cada "Lo hice" (marca + material + color): recomendaciones de filamentos argentinos.
+const FIL_BRANDS = ['Grilon3', 'Printalot', '3N3', 'Hellbot', 'Bambu Lab', 'eSun', 'Sunlu', 'Elegoo', 'Creality', 'Polymaker', 'Kingroon'];
+const FIL_TYPES = ['PLA', 'PLA+', 'PLA Silk', 'PLA Mate', 'PETG', 'ABS', 'ASA', 'TPU', 'Otro'];
+
+// Arriba de la ficha: fotos reales de los que lo imprimieron y los filamentos que usaron.
+function MakesStrip({ m }) {
+  const [items, setItems] = useState([]);
+  useEffect(() => { lib.makes(m.id).then((x) => setItems((x || []).filter((k) => !k.hidden))).catch(() => {}); }, [m.id]);
+  if (!items.length) return null;
+  const fils = Object.entries(items.reduce((a, k) => { if (k.filament) a[k.filament] = (a[k.filament] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const go = () => document.getElementById('lib-makes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <button type="button" className="lib-makes-strip" onClick={go}>
+      <span className="lib-ms-pics">{items.slice(0, 5).map((k) => <img key={k.id} src={imageUrl(k.media.path)} alt="" loading="lazy" />)}</span>
+      <span className="lib-ms-txt">
+        <b>Lo imprimieron {items.length} maker{items.length === 1 ? '' : 's'}</b>
+        {fils.length > 0 && <small>Filamentos usados: {fils.map(([f, n]) => f + (n > 1 ? ` (${n})` : '')).join(' · ')}</small>}
+      </span>
+    </button>
+  );
+}
+
 function Makes({ m, isAdmin }) {
   const { user } = useAuth();
   const flags = useCommunityFlags();
   const [items, setItems] = useState(null);
   const [open, setOpen] = useState(false);
   const [caption, setCaption] = useState('');
+  const [fil, setFil] = useState({ brand: '', type: 'PLA', color: '' });
+  const filament = [fil.brand.trim(), fil.brand.trim() || fil.color.trim() ? fil.type : '', fil.color.trim()].filter(Boolean).join(' ');
   const [toGallery, setToGallery] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -771,12 +888,12 @@ function Makes({ m, isAdmin }) {
     try {
       let post = null;
       if (canGallery && toGallery) {
-        post = await gallerySave({ title: `Imprimí: ${m.name}`.slice(0, 120), description: caption.trim() || 'Impreso desde la Biblioteca 3D de BATBOX.',
+        post = await gallerySave({ title: `Imprimí: ${m.name}`.slice(0, 120), description: [caption.trim() || 'Impreso desde la Biblioteca 3D de BATBOX.', filament && `Filamento: ${filament}.`].filter(Boolean).join(' '),
           category: 'impresion-fdm', tags: ['biblioteca3d'], media: up.media, links: [{ label: 'Ver en la Biblioteca 3D', url: MODEL_URL(m.slug) }],
           state: 'done', in_feed: true, publish: true });
       }
-      await lib.saveMake(m.id, up.media[0], caption, post);
-      up.commit(); up.reset(); setCaption(''); setOpen(false); await load();
+      await lib.saveMake(m.id, up.media[0], caption, post, filament);
+      up.commit(); up.reset(); setCaption(''); setFil({ brand: '', type: 'PLA', color: '' }); setOpen(false); await load();
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const remove = async (k) => {
@@ -784,7 +901,7 @@ function Makes({ m, isAdmin }) {
   };
   if (items === null) return null;
   return (
-    <section className="lib-makes">
+    <section className="lib-makes" id="lib-makes">
       <div className="lib-col-head">
         <h3 className="fo-h2"><Icon name="image" size={16} /> Lo imprimieron {items.length > 0 && <small>({items.length})</small>}</h3>
         <span className="cm-spacer" />
@@ -795,7 +912,13 @@ function Makes({ m, isAdmin }) {
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { up.pick(e.target.files); e.target.value = ''; }} />
           {up.media.length ? <img className="lib-make-preview" src={imageUrl(up.media[0].path)} alt="Tu impresión" />
             : <button type="button" className="btn ghost" disabled={up.busy} onClick={() => fileRef.current?.click()}><Icon name="image" size={16} /> {up.busy ? 'Subiendo…' : 'Elegir foto de tu impresión'}</button>}
-          <div className="pink-input"><input value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} placeholder="Material, color, ajustes… (opcional)" /></div>
+          <div className="lib-fil-form">
+            <label>Marca del filamento<input list="lib-fil-brands" value={fil.brand} maxLength={30} onChange={(e) => setFil({ ...fil, brand: e.target.value })} placeholder="Ej. Grilon3" /></label>
+            <datalist id="lib-fil-brands">{FIL_BRANDS.map((b) => <option key={b} value={b} />)}</datalist>
+            <label>Material<select value={fil.type} onChange={(e) => setFil({ ...fil, type: e.target.value })}>{FIL_TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+            <label>Color<input value={fil.color} maxLength={25} onChange={(e) => setFil({ ...fil, color: e.target.value })} placeholder="Ej. blanco" /></label>
+          </div>
+          <div className="pink-input"><input value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} placeholder="Comentario, ajustes que usaste… (opcional)" /></div>
           {canGallery && <label className="nb-pref"><input type="checkbox" checked={toGallery} onChange={(e) => setToGallery(e.target.checked)} /> Publicar también en la Galería Maker</label>}
           {up.error && <small className="cm-warn">{up.error}</small>}
           <div className="lib-actions">
@@ -810,7 +933,7 @@ function Makes({ m, isAdmin }) {
           <figure key={k.id} className={'lib-make' + (k.hidden ? ' hidden' : '')}>
             <button type="button" className="lib-make-img" onClick={() => setZoom(i)} aria-label="Ver foto"><img src={imageUrl(k.media.path)} alt={`Impresión de ${k.name || 'un maker'}`} loading="lazy" /></button>
             <figcaption>
-              <b>{k.name || 'Maker'}</b>{k.caption && <span>{k.caption}</span>}
+              <b>{k.name || 'Maker'}</b>{k.filament && <span className="chip muted lib-make-fil">🧵 {k.filament}</span>}{k.caption && <span>{k.caption}</span>}
               <span className="lib-make-acts">
                 {k.gallery_post && <a className="cm-link" href={'#/galeria/p/' + k.gallery_post}>En la Galería</a>}
                 {k.mine && <button type="button" className="cm-link danger" onClick={() => remove(k)}>Borrar</button>}
@@ -858,11 +981,13 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
   if (!m) return <>{back}<Empty icon="alert" title="Este modelo no está disponible" text={error} /></>;
   const cat = cats.find((c) => c.id === m.category_id);
   const blocked = quota && !quota.admin && quota.remaining <= 0;
-  const download = async (part = null) => {
+  const download = async (part = null, open = null) => {
     setBusy(part ?? true); setError(''); setOk('');
     try {
-      const r = await lib.download(m.id, part);
-      const what = part == null ? 'Descarga iniciada.' : `Descargando ${r.file_name}.`;
+      const r = await lib.download(m.id, part, open);
+      const what = open === 'studio' ? `Abriendo ${r.file_name} en Bambu Studio (si no se abre, instalalo o actualizalo).`
+        : open === 'handy' ? `Descargando ${r.file_name}: abrilo desde tus descargas y elegí «Bambu Handy».`
+        : part == null ? 'Descarga iniciada.' : `Descargando ${r.file_name}.`;
       setOk(r.remaining == null ? what : `${what} ${r.counted ? 'Contó como 1 descarga' : 'No suma: este modelo ya contó hoy'}. Te quedan ${r.remaining} en las próximas 24 h.`);
       if (r.counted && r.remaining != null) setM((cur) => ({ ...cur, downloads: cur.downloads + 1 }));
       if (r.counted) setLast(new Date().toISOString());
@@ -870,6 +995,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
     } catch (e) { setError(e.message); } finally { setBusy(false); refreshQuota(); }
   };
   const single = /\.zip$/i.test(m.file_name || '');
+  const mobile = lib.isMobile();
   // Datos de impresión reales del laminador (si el 3MF los trae). Si hay uno solo, va en la ficha;
   // si hay varios 3MF (variantes), cada uno se muestra al lado de su archivo.
   const print = m.preview_meta?.print || [];
@@ -885,6 +1011,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
     <>
       {back}
       <article className={'cm-post card lib-detail' + (last || mine.dl?.has(m.id) ? ' lib-detail-done' : '')}>
+        <MakesStrip m={m} />
         <Media m={m} />
         <div className="fo-chips">
           {isNew(m) && <span className="chip lib-new">NUEVO</span>}
@@ -915,6 +1042,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         </dl>
         {print.length === 1 && <small className="cm-date">Tiempo y filamento según el laminador del autor; pueden variar con tu impresora y perfil.</small>}
         {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez){est.purge ? `, más ≈ ${est.purge.grams} g de purga por ≈ ${est.purge.changes} cambios de color (pieza pintada; ${est.base} g de pieza)` : ''}. Puede variar con tu perfil.</small>}
+        <FitCheck meta={m.preview_meta} />
         <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
         {/* Costo y precio de referencia: oculto hasta pulirlo (CostEstimate queda en el código). */}
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
@@ -928,6 +1056,11 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
                   <button type="button" className="btn primary lib-part-dl" disabled={busy !== false} onClick={() => download(i)}
                     aria-label={`Descargar solo ${p.name}`} title={`Descargar solo ${p.name}`}>
                     {busy === i ? <span className="spinner" /> : <Icon name="download" size={16} />} Descargar solo este archivo</button>
+                )}
+                {single && p.o != null && /\.3mf$/i.test(p.name) && (
+                  <button type="button" className="btn brand-btn bb-bambu lib-part-dl" disabled={busy !== false} onClick={() => download(i, mobile ? 'handy' : 'studio')}
+                    title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir este 3MF directo en Bambu Studio'}>
+                    <Icon name="external" size={16} /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
                 )}
               </div>
             ))}
