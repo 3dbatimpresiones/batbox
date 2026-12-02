@@ -109,8 +109,9 @@ function PrintSettings({ settings, est }) {
 // Costo BASE de imprimir la pieza: filamento + luz. No es un precio de venta.
 // Los valores (precio del kilo, luz, consumo) los pone cada uno y quedan guardados en su navegador.
 // Misma cuenta que el Cotizador 3DBAT: (material + luz) + margen de error (fallas) + mantenimiento de la máquina.
-const COST_KEY = 'bb-lib-costo2';
-const COST_DEF = { kg: 20000, kwh: 120, w: 400, fail: 30, maint: 10 };
+// Precio de referencia = misma fórmula del Cotizador: costo × (1 + ganancia % + mantenimiento %) + IVA; público = +extra %.
+const COST_KEY = 'bb-lib-costo3';
+const COST_DEF = { kg: 20000, kwh: 120, w: 400, fail: 30, maint: 10, markup: 200, pub: 30, tax: 21 };
 const ars = (v) => '$' + Math.round(v).toLocaleString('es-AR');
 function readCost() { try { return { ...COST_DEF, ...JSON.parse(localStorage.getItem(COST_KEY) || '{}') }; } catch { return COST_DEF; } }
 function CostEstimate({ print, est }) {
@@ -123,11 +124,14 @@ function CostEstimate({ print, est }) {
   const fil = (o.grams / 1000) * cfg.kg;
   const luz = (o.time_s / 3600) * (cfg.w / 1000) * cfg.kwh;
   const falla = (fil + luz) * (cfg.fail / 100);
-  const maint = (fil + luz + falla) * (cfg.maint / 100);
-  const total = fil + luz + falla + maint;
+  const total = fil + luz + falla; // costo base del Cotizador (material + luz + margen de error)
+  const maint = total * (cfg.maint / 100);
+  const sinIva = total * (1 + (cfg.markup + cfg.maint) / 100);
+  const reventa = sinIva * (1 + cfg.tax / 100);
+  const publico = reventa * (1 + cfg.pub / 100);
   return (
     <div className="lib-settings lib-cost">
-      <strong className="lib-settings-h"><Icon name="calculator" size={15} /> Costo base estimado</strong>
+      <strong className="lib-settings-h"><Icon name="calculator" size={15} /> Costo y precio de referencia</strong>
       {opts.length > 1 && (
         <select className="lib-cost-pick" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
           {opts.map((x, i) => <option key={x.label} value={i}>{x.label}</option>)}
@@ -137,8 +141,10 @@ function CostEstimate({ print, est }) {
         <div><dt>Filamento</dt><dd>{ars(fil)} <small>· {o.grams} g</small></dd></div>
         <div><dt>Luz</dt><dd>{ars(luz)} <small>· {lib.formatDuration(o.time_s)}</small></dd></div>
         <div><dt>Margen de error</dt><dd>{ars(falla)} <small>· {cfg.fail} %</small></dd></div>
-        <div><dt>Mantenimiento máquina</dt><dd>{ars(maint)} <small>· {cfg.maint} %</small></dd></div>
         <div className="lib-cost-total"><dt>Costo base</dt><dd>{o.real ? '' : '≈ '}{ars(total)}</dd></div>
+        <div><dt>Mantenimiento máquina</dt><dd>{ars(maint)} <small>· {cfg.maint} %</small></dd></div>
+        <div className="lib-cost-total"><dt>Precio revendedor (ref.)</dt><dd>{ars(reventa)}</dd></div>
+        <div className="lib-cost-total"><dt>Precio público (ref.)</dt><dd>{ars(publico)}</dd></div>
       </dl>
       <div className="lib-cost-cfg">
         <label>Filamento $/kg<input type="number" min="0" step="500" inputMode="numeric" value={cfg.kg} onChange={set('kg')} /></label>
@@ -146,8 +152,11 @@ function CostEstimate({ print, est }) {
         <label>Consumo (W)<input type="number" min="0" step="10" inputMode="numeric" value={cfg.w} onChange={set('w')} /></label>
         <label>Margen de error %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.fail} onChange={set('fail')} /></label>
         <label>Mantenimiento %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.maint} onChange={set('maint')} /></label>
+        <label>Ganancia revendedor %<input type="number" min="0" step="10" inputMode="numeric" value={cfg.markup} onChange={set('markup')} /></label>
+        <label>Extra al público %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.pub} onChange={set('pub')} /></label>
+        <label>IVA %<input type="number" min="0" step="1" inputMode="numeric" value={cfg.tax} onChange={set('tax')} /></label>
       </div>
-      <small className="cm-date"><b>Es solo una base:</b> material, luz, fallas y desgaste de la máquina (igual que el Cotizador), sin tu tiempo, postprocesado, IVA ni ganancia. No es el precio al que se vende. Para cotizar en serio usá el <a href="#/tools">Cotizador</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
+      <small className="cm-date"><b>Es solo una referencia:</b> se calcula igual que el Cotizador 3DBAT (material, luz, fallas, mantenimiento, ganancia e IVA), sin postprocesado ni diseño. Cada uno pone sus valores: no es un precio fijo. Para cotizar en serio usá el <a href="#/tools">Cotizador</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
     </div>
   );
 }
