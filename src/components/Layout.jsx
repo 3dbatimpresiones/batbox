@@ -40,10 +40,20 @@ function useNav() {
   const flags = useCommunityFlags();
   return NAV.filter((n) => !n.rifas || !RIFAS_ADMIN_ONLY || isAdmin)
     .filter((n) => !n.flag || ((isMember || n.public) && flags?.[n.flag]))
-    // Hasta el lanzamiento la Biblioteca 3D no aparece en el menú (solo admins).
-    .filter((n) => n.key !== 'biblioteca' || isAdmin || !!flags?.biblioteca);
+    // Hasta el lanzamiento la Biblioteca 3D aparece como "Lanzamiento hoy" con contador, sin decir qué es.
+    .map((n) => (n.key === 'biblioteca' && !isAdmin && !flags?.biblioteca
+      ? { ...n, to: '/lanzamiento', label: 'Lanzamiento hoy', short: 'Lanzamiento hoy', icon: 'star', at: flags?.biblioteca_at } : n));
 }
-const Soon = ({ n }) => (n.soon ? <span className="nav-soon">Pronto</span> : null);
+function NavCount({ at }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const end = new Date(at).getTime();
+  if (!Number.isFinite(end)) return null;
+  const s = Math.max(0, Math.floor((end - now) / 1000));
+  const p = (v) => String(v).padStart(2, '0');
+  return <span className="nav-soon nav-count">{s > 0 ? p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) : '¡Ya!'}</span>;
+}
+const Soon = ({ n }) => (n.at ? <NavCount at={n.at} /> : n.soon ? <span className="nav-soon">Pronto</span> : null);
 
 export function Brand({ compact }) {
   return (

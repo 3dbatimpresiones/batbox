@@ -693,3 +693,4 @@
 .lib-count-box b { font-size: clamp(26px, 6vw, 38px); color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .lib-count-box small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
 .lib-count-now { font-size: 22px; font-weight: 800; color: #fff; }
+.nav-count { font-variant-numeric: tabular-nums; }

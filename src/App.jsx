@@ -68,6 +68,7 @@ function Page({ route }) {
     case 'batforum': return <Suspense fallback={<Loading />}><Forum route={route} /></Suspense>;
     case 'mapa': return <Suspense fallback={<Loading />}><MapMaker /></Suspense>;
     case 'patrocinadores': return <Suspense fallback={<Loading />}><Partners route={route} /></Suspense>;
+    case 'lanzamiento':
     case 'biblioteca': return <Suspense fallback={<Loading />}><Biblioteca route={route} /></Suspense>;
     case 'galeria': return <Suspense fallback={<Loading />}><Gallery route={route} /></Suspense>;
     case 'batcard': return <Suspense fallback={<Loading />}><Batcard /></Suspense>;

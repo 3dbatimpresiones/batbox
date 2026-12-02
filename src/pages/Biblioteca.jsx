@@ -62,6 +62,11 @@ function Countdown({ at }) {
   );
 }
 
+function GoTo({ to }) {
+  useEffect(() => { window.location.replace('#' + to); }, [to]);
+  return null;
+}
+
 function ComingSoon({ at }) {
   return (
     <div className="lib-soon" role="region" aria-label="Próximamente">
@@ -848,7 +853,9 @@ export default function Biblioteca({ route }) {
   }, [signedIn, open]);
 
   if (access === 'loading' || flags === null) return <div className="empty"><div className="spinner" /></div>;
-  if (!open) return <ComingSoon at={flags?.biblioteca_at} />;
+  // Antes del lanzamiento la página vive en #/lanzamiento (sin pista en el link); después, en #/biblioteca.
+  if (!open) return route.parts[0] === 'lanzamiento' ? <ComingSoon at={flags?.biblioteca_at} /> : <GoTo to="/lanzamiento" />;
+  if (route.parts[0] === 'lanzamiento') return <GoTo to="/biblioteca" />;
   if (signedIn && !quota && !error) return <div className="empty"><div className="spinner" /></div>;
   if (!signedIn || (quota && !quota.paid)) return <Gate access={access} isTrial={isTrial} signIn={signIn} />;
   if (error) return <div className="cm-page"><div className="gate card gate-wide"><p>{error}</p></div></div>;
