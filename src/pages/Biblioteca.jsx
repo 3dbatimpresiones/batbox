@@ -168,6 +168,19 @@ function CostEstimate({ print, est }) {
   );
 }
 
+// Pieza única pintada en varios colores (3MF sin laminar): el volumen no cuenta la purga de cada
+// cambio de color. Se estima: capas de 0,2 mm × la mitad con cambios × hasta 2 cambios por capa,
+// 0,3 g y 50 s por cambio (AMS / AMS lite). Es aproximado y se aclara en la ficha.
+function withPurge(meta) {
+  const est = meta?.est;
+  if (!est) return est;
+  const colors = (meta.swatches || []).length, h = Number(meta.size_mm?.[2]) || 0;
+  if (Number(meta.parts) !== 1 || colors < 2 || !h) return est;
+  const changes = Math.round((h / 0.2) * 0.5 * Math.min(colors - 1, 2));
+  const grams = Math.round(changes * 0.3);
+  return { ...est, base: est.grams, grams: est.grams + grams, time_s: est.time_s + changes * 50, purge: { changes, grams } };
+}
+
 function GoTo({ to }) {
   useEffect(() => { window.location.replace('#' + to); }, [to]);
   return null;
@@ -860,7 +873,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
   // Datos de impresión reales del laminador (si el 3MF los trae). Si hay uno solo, va en la ficha;
   // si hay varios 3MF (variantes), cada uno se muestra al lado de su archivo.
   const print = m.preview_meta?.print || [];
-  const est = m.preview_meta?.est; // estimación por volumen si el 3MF no trae datos del laminador
+  const est = withPurge(m.preview_meta); // estimación por volumen (+ purga si es una pieza pintada) si el 3MF no viene laminado
   const swatches = (m.preview_meta?.swatches || []).filter((c) => /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)); // colores del 3MF
   const printOf = (name) => print.find((p) => p.file === name);
   const printLine = (p) => `${lib.formatDuration(p.time_s)} · ${p.grams} g · ${p.plates} cama${p.plates === 1 ? '' : 's'}`;
@@ -901,7 +914,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
             {swatches.map((c) => <span key={c} className="lib-swatch" style={{ background: c }} title={c} />)}</dd></div>}
         </dl>
         {print.length === 1 && <small className="cm-date">Tiempo y filamento según el laminador del autor; pueden variar con tu impresora y perfil.</small>}
-        {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez). Puede variar con tu perfil.</small>}
+        {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez){est.purge ? `, más ≈ ${est.purge.grams} g de purga por ≈ ${est.purge.changes} cambios de color (pieza pintada; ${est.base} g de pieza)` : ''}. Puede variar con tu perfil.</small>}
         <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
         <CostEstimate print={print} est={est} />
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
