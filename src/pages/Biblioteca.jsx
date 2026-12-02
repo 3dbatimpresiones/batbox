@@ -118,9 +118,15 @@ function CostEstimate({ print, est }) {
   const opts = print.length ? print.map((p) => ({ label: p.file, grams: p.grams, time_s: p.time_s, real: true })) : est ? [{ label: '', grams: est.grams, time_s: est.time_s, real: false }] : [];
   const [cfg, setCfg] = useState(readCost);
   const [pick, setPick] = useState(0);
+  // El campo guarda lo que se escribe (puede quedar vacío); la cuenta usa el número (vacío = 0).
+  const [raw, setRaw] = useState(cfg);
+  const set = (k) => (e) => {
+    const v = e.target.value; setRaw((r) => ({ ...r, [k]: v }));
+    const next = { ...cfg, [k]: Math.max(0, Number(v) || 0) }; setCfg(next);
+    try { localStorage.setItem(COST_KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ }
+  };
   if (!opts.length) return null;
   const o = opts[Math.min(pick, opts.length - 1)];
-  const set = (k) => (e) => { const next = { ...cfg, [k]: Math.max(0, Number(e.target.value) || 0) }; setCfg(next); try { localStorage.setItem(COST_KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ } };
   const fil = (o.grams / 1000) * cfg.kg;
   const luz = (o.time_s / 3600) * (cfg.w / 1000) * cfg.kwh;
   const falla = (fil + luz) * (cfg.fail / 100);
@@ -147,14 +153,14 @@ function CostEstimate({ print, est }) {
         <div className="lib-cost-total"><dt>Precio público (ref.)</dt><dd>{ars(publico)}</dd></div>
       </dl>
       <div className="lib-cost-cfg">
-        <label>Filamento $/kg<input type="number" min="0" step="500" inputMode="numeric" value={cfg.kg} onChange={set('kg')} /></label>
-        <label>Luz $/kWh<input type="number" min="0" step="10" inputMode="numeric" value={cfg.kwh} onChange={set('kwh')} /></label>
-        <label>Consumo (W)<input type="number" min="0" step="10" inputMode="numeric" value={cfg.w} onChange={set('w')} /></label>
-        <label>Margen de error %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.fail} onChange={set('fail')} /></label>
-        <label>Mantenimiento %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.maint} onChange={set('maint')} /></label>
-        <label>Ganancia revendedor %<input type="number" min="0" step="10" inputMode="numeric" value={cfg.markup} onChange={set('markup')} /></label>
-        <label>Extra al público %<input type="number" min="0" step="5" inputMode="numeric" value={cfg.pub} onChange={set('pub')} /></label>
-        <label>IVA %<input type="number" min="0" step="1" inputMode="numeric" value={cfg.tax} onChange={set('tax')} /></label>
+        <label>Filamento $/kg<input type="number" min="0" step="500" inputMode="numeric" value={raw.kg} onChange={set('kg')} /></label>
+        <label>Luz $/kWh<input type="number" min="0" step="10" inputMode="numeric" value={raw.kwh} onChange={set('kwh')} /></label>
+        <label>Consumo (W)<input type="number" min="0" step="10" inputMode="numeric" value={raw.w} onChange={set('w')} /></label>
+        <label>Margen de error %<input type="number" min="0" step="5" inputMode="numeric" value={raw.fail} onChange={set('fail')} /></label>
+        <label>Mantenimiento %<input type="number" min="0" step="5" inputMode="numeric" value={raw.maint} onChange={set('maint')} /></label>
+        <label>Ganancia revendedor %<input type="number" min="0" step="10" inputMode="numeric" value={raw.markup} onChange={set('markup')} /></label>
+        <label>Extra al público %<input type="number" min="0" step="5" inputMode="numeric" value={raw.pub} onChange={set('pub')} /></label>
+        <label>IVA %<input type="number" min="0" step="1" inputMode="numeric" value={raw.tax} onChange={set('tax')} /></label>
       </div>
       <small className="cm-date"><b>Es solo una referencia:</b> se calcula igual que el Cotizador 3DBAT (material, luz, fallas, mantenimiento, ganancia e IVA), sin postprocesado ni diseño. Cada uno pone sus valores: no es un precio fijo. Para cotizar en serio usá el <a href="#/tools">Cotizador</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
     </div>
