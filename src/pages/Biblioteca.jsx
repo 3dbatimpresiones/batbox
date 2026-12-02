@@ -197,7 +197,7 @@ function PrinterPicker({ value, onPick }) {
   const [open, setOpen] = useState(false);
   const words = norm(q).split(/\s+/).filter(Boolean);
   const list = open ? printerProfiles.filter((p) => { const t = norm(`${p.manufacturer} ${p.model}`); return words.every((w) => t.includes(w)); }) : [];
-  const choose = (p) => { onPick(p.id); setQ(''); setOpen(false); };
+  const choose = (p) => { onPick(p.id); setQ(''); setOpen(false); lib.setPrinter(p.id, `${p.manufacturer} ${p.model}`); };
   return (
     <div className="lib-picker">
       <input type="search" value={open ? q : label} placeholder="Escribí tu impresora (ej. A1 mini, Ender 3, U1)…" aria-label="Buscar tu impresora"
@@ -649,6 +649,7 @@ function Grid({ filters, cats, empty, all: loadAll = false }) {
       const rows = filters.favorites ? await lib.myFavorites() : filters.downloads ? await lib.myDownloads()
         : filters.collection ? await lib.collectionModels(filters.collection) : await lib.models({ ...filters, offset });
       setItems((cur) => (offset ? [...(cur || []), ...rows] : rows));
+      if (!offset && filters.q && !filters.params) lib.logSearch(filters.q, rows.length);
       setDone(!!all || rows.length < (filters.limit || lib.PAGE)); setError('');
     } catch (e) { setError(e.message); setItems((cur) => cur || []); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -734,6 +735,36 @@ function Collections({ cats, openId }) {
   );
 }
 
+// Filtros por parámetros del 3MF (095: bb_lib_meta_ok). «Entra en mi impresora» usa la impresora elegida.
+const MATS = ['PLA', 'PETG', 'TPU', 'ABS', 'ASA'];
+function ParamFilters({ pf, setPf, printer }) {
+  const [pick, setPick] = useState(false);
+  const tog = (k, v = true) => setPf((cur) => { const n = { ...cur }; if (n[k] === v) delete n[k]; else n[k] = v; return n; });
+  const chip = (k, v, label) => <button type="button" className={'lib-tag' + (pf[k] === v ? ' active' : '')} aria-pressed={pf[k] === v} onClick={() => tog(k, v)}>{label}</button>;
+  const n = Object.keys(pf).length;
+  return (
+    <div className="lib-pf" role="group" aria-label="Filtrar por parámetros">
+      <span className="lib-pf-h"><Icon name="wrench" size={14} /> Filtrar:</span>
+      <button type="button" className={'lib-tag' + (pf.bed ? ' active' : '')} aria-pressed={!!pf.bed}
+        onClick={() => { if (!printer) { setPick(true); setPf((c) => ({ ...c, bed: true })); } else tog('bed'); }}>
+        Entra en mi {printer ? printer.model : 'impresora'}</button>
+      {chip('nosup', true, 'Sin soportes')}
+      {chip('maxh', 2, 'Menos de 2 h')}
+      {chip('maxg', 50, 'Menos de 50 g')}
+      {chip('multi', true, 'Multicolor')}
+      {MATS.map((m) => <span key={m}>{chip('mat', m, m)}</span>)}
+      {n > 0 && <button type="button" className="cm-link" onClick={() => setPf({})}>Quitar filtros</button>}
+      {(pick || (pf.bed && !printer)) && (
+        <div className="lib-pf-printer">
+          <small>Elegí tu impresora para ver solo lo que entra en tu cama:</small>
+          <PrinterPicker value={printer?.id || ''} onPick={(v) => { try { localStorage.setItem(PRINTER_KEY, v); } catch { /* sin almacenamiento */ } window.dispatchEvent(new Event('bb-maquina')); setPick(false); }} />
+        </div>
+      )}
+      {n > 0 && <small className="cm-date lib-pf-note">Según los datos de cada 3MF; los modelos sin ese dato no aparecen con el filtro puesto.</small>}
+    </div>
+  );
+}
+
 // Calendario de temporada (fechas de Argentina): la próxima fecha dentro de los próximos 60 días,
 // con cuenta regresiva y los modelos más descargados para esa fecha (por categoría o por búsqueda).
 const nthSunday = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + (n - 1) * 7); return d; };
@@ -786,6 +817,13 @@ function Home({ cats, quota, tab, arg, lastVisit }) {
   useEffect(() => { if (!tab) lib.tags(category).then(setTagList).catch(() => setTagList([])); }, [tab, category]);
   const roots = cats.filter((c) => !c.parent_id && c.visible);
   const browsing = !q && !category && !tag && sort === 'new';
+  const [pf, setPf] = useState({});
+  const [printerId, setPrinterId] = useState(readPrinter);
+  useEffect(() => { const f = () => setPrinterId(readPrinter()); window.addEventListener('bb-maquina', f); return () => window.removeEventListener('bb-maquina', f); }, []);
+  const printer = findProfile(printerId);
+  const params = { ...pf };
+  if (pf.bed) { if (printer) params.bed = printer.buildVolume; else delete params.bed; }
+  const anyPf = Object.keys(params).length > 0;
   return (
     <>
       <div className="lib-tabs">
@@ -815,9 +853,10 @@ function Home({ cats, quota, tab, arg, lastVisit }) {
                 </div>
               )}
             </div>
-            {!q && !category && !tag && <SeasonBanner cats={cats} />}
+            <ParamFilters pf={pf} setPf={setPf} printer={printer} />
+            {!q && !category && !tag && !anyPf && <SeasonBanner cats={cats} />}
             {/* "Todas": una sección por categoría, con título grande, para que se note el cambio de categoría. */}
-            {!q && !category && !tag && roots.some((c) => c.models > 0) ? roots.filter((c) => c.models > 0).map((c) => (
+            {!q && !category && !tag && !anyPf && roots.some((c) => c.models > 0) ? roots.filter((c) => c.models > 0).map((c) => (
               <section key={c.id} className="lib-cat-section" id={'cat-' + c.slug}>
                 <div className="lib-cat-head">
                   <h2>{c.name}</h2>
@@ -827,8 +866,8 @@ function Home({ cats, quota, tab, arg, lastVisit }) {
                 </div>
                 <Grid filters={{ category: c.id, sort, limit: 48 }} all cats={cats} empty={null} />
               </section>
-            )) : <Grid filters={{ category, q, sort, tag }} cats={cats}
-              empty={<Empty icon="box" title={q || category || tag ? 'No encontramos modelos' : 'La biblioteca se está armando'} text={q || category || tag ? 'Probá con otra búsqueda, categoría o filtro.' : 'Muy pronto vas a encontrar acá los primeros modelos.'} />} />}
+            )) : <Grid filters={{ category, q, sort, tag, params: anyPf ? params : null }} cats={cats}
+              empty={<Empty icon="box" title={q || category || tag || anyPf ? 'No encontramos modelos' : 'La biblioteca se está armando'} text={q || category || tag ? 'Probá con otra búsqueda, categoría o filtro.' : 'Muy pronto vas a encontrar acá los primeros modelos.'} />} />}
           </>}
     </>
   );

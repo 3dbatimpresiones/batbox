@@ -28,8 +28,13 @@ export const PAGE = 24;
 
 export const quota = () => rpc('bb_lib_quota');
 export const categories = () => rpc('bb_lib_categories_list');
-export const models = ({ category = null, q = '', sort = 'new', offset = 0, limit = PAGE, status = null, tag = null } = {}) =>
-  rpc('bb_lib_models_list', { p_category: category, p_q: q || null, p_sort: sort, p_limit: limit, p_offset: offset, p_status: status, p_tag: tag });
+export const models = ({ category = null, q = '', sort = 'new', offset = 0, limit = PAGE, status = null, tag = null, params = null } = {}) =>
+  rpc('bb_lib_models_list', { p_category: category, p_q: q || null, p_sort: sort, p_limit: limit, p_offset: offset, p_status: status, p_tag: tag,
+    p_filters: params && Object.keys(params).length ? params : null });
+// Estadísticas (095): búsquedas e impresora elegida (no bloquean nada si fallan).
+export const logSearch = (q, results) => rpc('bb_lib_log_search', { p_q: q, p_results: results }).catch(() => {});
+export const setPrinter = (id, name) => rpc('bb_lib_set_printer', { p_id: id, p_name: name }).catch(() => {});
+export const adminInsights = (days = 30) => rpc('bb_lib_admin_insights', { p_days: days });
 export const tags = (category = null) => rpc('bb_lib_tags', { p_category: category });
 export const related = (id) => rpc('bb_lib_related', { p_model: id });
 

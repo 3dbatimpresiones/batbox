@@ -740,3 +740,14 @@
 .lib-picker-list button:hover, .lib-picker-list li[aria-selected="true"] button { background: rgba(94,224,230,.14); }
 .lib-picker-list small { color: var(--muted); margin-left: 6px; }
 .lib-picker-empty { padding: 8px 10px; color: var(--muted); }
+.lib-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.lib-pf-h { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.lib-pf-printer { flex-basis: 100%; display: grid; gap: 6px; max-width: 460px; }
+.lib-pf-note { flex-basis: 100%; }
+.lib-insights { display: grid; gap: 12px; margin-bottom: 16px; }
+.lib-ins-bars { display: flex; align-items: flex-end; gap: 3px; height: 70px; padding: 6px; border-radius: 12px; background: rgba(19,29,71,.6); }
+.lib-ins-bars span { flex: 1; min-width: 3px; border-radius: 3px 3px 0 0; background: var(--cyan, #5ee0e6); }
+.lib-ins-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.lib-ins-grid h4 { margin: 0 0 6px; color: #fff; }
+.lib-ins-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.lib-ins-list small { color: var(--muted); margin-left: 4px; }

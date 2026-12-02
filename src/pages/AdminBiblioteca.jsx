@@ -144,6 +144,53 @@ function SyncButton({ before, onDone }) {
   );
 }
 
+// Estadísticas (095): qué se descarga, qué buscan (y no encuentran) y qué impresoras usan los miembros.
+function Insights() {
+  const [days, setDays] = useState(30);
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { setD(null); lib.adminInsights(days).then(setD).catch((e) => setErr(e.message)); }, [days]);
+  const max = d ? Math.max(1, ...d.by_day.map((x) => x.n)) : 1;
+  const list = (rows, render, empty) => (rows?.length ? <ol className="lib-ins-list">{rows.map(render)}</ol> : <small className="cm-date">{empty}</small>);
+  const link = (x) => <a href={'#/biblioteca/m/' + x.slug}>{x.name}</a>;
+  return (
+    <section className="card lib-insights">
+      <div className="lib-col-head">
+        <h3 className="fo-h2"><Icon name="flag" size={16} /> Estadísticas de la Biblioteca 3D</h3>
+        <span className="cm-spacer" />
+        <Options value={days} onChange={setDays} options={[{ value: 7, label: '7 días' }, { value: 30, label: '30 días' }, { value: 90, label: '90 días' }, { value: 365, label: '1 año' }]} />
+      </div>
+      {err && <div className="feedback-error">{err}</div>}
+      {!d ? !err && <div className="spinner" /> : <>
+        <dl className="ga-specs">
+          <div><dt>Descargas</dt><dd>{d.downloads}</dd></div>
+          <div><dt>Miembros que descargaron</dt><dd>{d.downloaders}</dd></div>
+          <div><dt>Búsquedas</dt><dd>{d.searches}</dd></div>
+          <div><dt>Modelos nunca descargados</dt><dd>{d.never_total}</dd></div>
+          <div><dt>Eligieron su impresora</dt><dd>{d.printers_total}</dd></div>
+        </dl>
+        {d.by_day.length > 0 && (
+          <div className="lib-ins-bars" aria-label="Descargas por día">
+            {d.by_day.map((x) => <span key={x.day} title={`${x.day}: ${x.n}`} style={{ height: `${Math.max(6, (x.n / max) * 100)}%` }} />)}
+          </div>
+        )}
+        <div className="lib-ins-grid">
+          <div><h4>Lo más descargado</h4>{list(d.top_models, (x) => <li key={x.slug}>{link(x)} <small>{x.n} desc. · {x.users} miembro{x.users === 1 ? '' : 's'}</small></li>, 'Sin descargas en el período.')}</div>
+          <div><h4>Buscaron y no encontraron</h4>{list(d.missing, (x) => <li key={x.q}><b>«{x.q}»</b> <small>{x.n} vez{x.n === 1 ? '' : 'es'}</small></li>, 'Nada todavía: todas las búsquedas tuvieron resultados.')}
+            <small className="cm-date">Ideas de modelos para subir.</small></div>
+          <div><h4>Lo más buscado</h4>{list(d.top_searches, (x) => <li key={x.q}>«{x.q}» <small>{x.n} · {x.results} resultado{x.results === 1 ? '' : 's'}</small></li>, 'Sin búsquedas en el período.')}</div>
+          <div><h4>Impresoras de los miembros</h4>{list(d.printers, (x) => <li key={x.name}>{x.name} <small>{x.n}</small></li>, 'Todavía nadie eligió su impresora.')}</div>
+          <div><h4>Categorías más descargadas</h4>{list(d.top_categories, (x) => <li key={x.name}>{x.name} <small>{x.n}</small></li>, 'Sin descargas en el período.')}</div>
+          <div><h4>Más guardados en favoritos</h4>{list(d.favorites, (x) => <li key={x.slug}>{link(x)} <small>{x.n}</small></li>, 'Sin favoritos en el período.')}</div>
+          <div><h4>Nunca descargados</h4>{list(d.never, (x) => <li key={x.slug}>{link(x)}</li>, 'Todos se descargaron al menos una vez.')}
+            {d.never_total > d.never.length && <small className="cm-date">Y {d.never_total - d.never.length} más.</small>}</div>
+        </div>
+        <small className="cm-date">No cuenta descargas ni búsquedas de admins. Las impresoras son las que cada miembro eligió en «¿Me entra?» o «Descargar para mi máquina».</small>
+      </>}
+    </section>
+  );
+}
+
 export default function AdminBiblioteca() {
   const [stats, setStats] = useState(null);
   const [cats, setCats] = useState(null);
@@ -174,6 +221,7 @@ export default function AdminBiblioteca() {
   return (
     <div className="lib-admin">
       <Stats s={stats} />
+      <Insights />
       <SyncButton before={stats?.models || 0} onDone={reload} />
       <div className="lib-actions">
         <button type="button" className="btn ghost" onClick={() => setEdit({ ...EMPTY, category_id: cats[0]?.id || '' })}><Icon name="sparkles" size={16} /> Nuevo modelo a mano</button>
