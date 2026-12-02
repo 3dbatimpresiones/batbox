@@ -853,7 +853,7 @@ function Home({ cats, quota, tab, arg, lastVisit }) {
                 </div>
               )}
             </div>
-            <ParamFilters pf={pf} setPf={setPf} printer={printer} />
+            {/* Filtros por parámetros: ocultos a pedido (ParamFilters sigue en el código). */}
             {!q && !category && !tag && !anyPf && <SeasonBanner cats={cats} />}
             {/* "Todas": una sección por categoría, con título grande, para que se note el cambio de categoría. */}
             {!q && !category && !tag && !anyPf && roots.some((c) => c.models > 0) ? roots.filter((c) => c.models > 0).map((c) => (
