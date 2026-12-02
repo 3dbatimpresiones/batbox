@@ -996,6 +996,10 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
   };
   const single = /\.zip$/i.test(m.file_name || '');
   const mobile = lib.isMobile();
+  // 3MF principal (el más pesado) para «Abrir en Bambu Studio / OrcaSlicer»: necesita descarga por archivo.
+  const parts3mf = single ? (m.parts || []).map((p, i) => ({ p, i })).filter(({ p }) => p.o != null && /\.3mf$/i.test(p.name)) : [];
+  const n3mf = parts3mf.length;
+  const open3mf = n3mf ? parts3mf.sort((a, b) => (b.p.size || 0) - (a.p.size || 0))[0].i : -1;
   // Datos de impresión reales del laminador (si el 3MF los trae). Si hay uno solo, va en la ficha;
   // si hay varios 3MF (variantes), cada uno se muestra al lado de su archivo.
   const print = m.preview_meta?.print || [];
@@ -1057,15 +1061,6 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
                     aria-label={`Descargar solo ${p.name}`} title={`Descargar solo ${p.name}`}>
                     {busy === i ? <span className="spinner" /> : <Icon name="download" size={16} />} Descargar solo este archivo</button>
                 )}
-                {single && p.o != null && /\.3mf$/i.test(p.name) && (
-                  <button type="button" className="btn brand-btn bb-bambu lib-part-dl" disabled={busy !== false} onClick={() => download(i, mobile ? 'handy' : 'studio')}
-                    title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir este 3MF directo en Bambu Studio'}>
-                    <Icon name="external" size={16} /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
-                )}
-                {single && p.o != null && !mobile && /\.3mf$/i.test(p.name) && (
-                  <button type="button" className="btn brand-btn bb-orca lib-part-dl" disabled={busy !== false} onClick={() => download(i, 'orca')}
-                    title="Abrir este 3MF directo en OrcaSlicer"><Icon name="external" size={16} /> Abrir en OrcaSlicer</button>
-                )}
               </div>
             ))}
           </div>
@@ -1079,6 +1074,16 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
           <CollectionPicker m={m} />
           <ShareButton m={m} />
         </div>
+        {open3mf >= 0 && (
+          <div className="lib-actions lib-open">
+            <button type="button" className="btn brand-btn bb-bambu" disabled={busy !== false || blocked} onClick={() => download(open3mf, mobile ? 'handy' : 'studio')}
+              title={mobile ? 'Bajar el 3MF para abrirlo con Bambu Handy' : 'Abrir el 3MF directo en Bambu Studio'}>
+              <Icon name="external" size={16} /> {mobile ? 'Abrir en Bambu Handy' : 'Abrir en Bambu Studio'}</button>
+            {!mobile && <button type="button" className="btn brand-btn bb-orca" disabled={busy !== false || blocked} onClick={() => download(open3mf, 'orca')}
+              title="Abrir el 3MF directo en OrcaSlicer"><Icon name="external" size={16} /> Abrir en OrcaSlicer</button>}
+            {n3mf > 1 && <small className="cm-date">Abre el 3MF principal ({m.parts[open3mf].name}).</small>}
+          </div>
+        )}
         <QuotaNote q={quota} />
         {ok && <div className="cm-ok">{ok}</div>}
         {error && <div className="feedback-error">{error}</div>}
