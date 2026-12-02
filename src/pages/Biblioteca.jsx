@@ -106,6 +106,44 @@ function PrintSettings({ settings, est }) {
   );
 }
 
+// Costo BASE de imprimir la pieza: filamento + luz. No es un precio de venta.
+// Los valores (precio del kilo, luz, consumo) los pone cada uno y quedan guardados en su navegador.
+const COST_KEY = 'bb-lib-costo';
+const COST_DEF = { kg: 20000, kwh: 150, w: 150 };
+const ars = (v) => '$' + Math.round(v).toLocaleString('es-AR');
+function readCost() { try { return { ...COST_DEF, ...JSON.parse(localStorage.getItem(COST_KEY) || '{}') }; } catch { return COST_DEF; } }
+function CostEstimate({ print, est }) {
+  const opts = print.length ? print.map((p) => ({ label: p.file, grams: p.grams, time_s: p.time_s, real: true })) : est ? [{ label: '', grams: est.grams, time_s: est.time_s, real: false }] : [];
+  const [cfg, setCfg] = useState(readCost);
+  const [pick, setPick] = useState(0);
+  if (!opts.length) return null;
+  const o = opts[Math.min(pick, opts.length - 1)];
+  const set = (k) => (e) => { const next = { ...cfg, [k]: Math.max(0, Number(e.target.value) || 0) }; setCfg(next); try { localStorage.setItem(COST_KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ } };
+  const fil = (o.grams / 1000) * cfg.kg;
+  const luz = (o.time_s / 3600) * (cfg.w / 1000) * cfg.kwh;
+  return (
+    <div className="lib-settings lib-cost">
+      <strong className="lib-settings-h"><Icon name="calculator" size={15} /> Costo base estimado</strong>
+      {opts.length > 1 && (
+        <select className="lib-cost-pick" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
+          {opts.map((x, i) => <option key={x.label} value={i}>{x.label}</option>)}
+        </select>
+      )}
+      <dl className="ga-specs">
+        <div><dt>Filamento</dt><dd>{ars(fil)} <small>· {o.grams} g</small></dd></div>
+        <div><dt>Luz</dt><dd>{ars(luz)} <small>· {lib.formatDuration(o.time_s)}</small></dd></div>
+        <div className="lib-cost-total"><dt>Costo base</dt><dd>{o.real ? '' : '≈ '}{ars(fil + luz)}</dd></div>
+      </dl>
+      <div className="lib-cost-cfg">
+        <label>Filamento $/kg<input type="number" min="0" step="500" inputMode="numeric" value={cfg.kg} onChange={set('kg')} /></label>
+        <label>Luz $/kWh<input type="number" min="0" step="10" inputMode="numeric" value={cfg.kwh} onChange={set('kwh')} /></label>
+        <label>Consumo (W)<input type="number" min="0" step="10" inputMode="numeric" value={cfg.w} onChange={set('w')} /></label>
+      </div>
+      <small className="cm-date"><b>Es solo una base:</b> material y luz de una impresión, sin desgaste, fallas, tu tiempo ni ganancia. No es el precio al que se vende. Para cotizar en serio usá el <a href="#/tools">Cotizador</a>.{o.real ? '' : ' Gramos y tiempo estimados por volumen.'}</small>
+    </div>
+  );
+}
+
 function GoTo({ to }) {
   useEffect(() => { window.location.replace('#' + to); }, [to]);
   return null;
@@ -841,6 +879,7 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
         {print.length === 1 && <small className="cm-date">Tiempo y filamento según el laminador del autor; pueden variar con tu impresora y perfil.</small>}
         {print.length === 0 && est && <small className="cm-date">≈ Estimado por el volumen de las piezas (PLA, 15 % de relleno, todas las piezas una vez). Puede variar con tu perfil.</small>}
         <PrintSettings settings={m.preview_meta?.settings || []} est={est} />
+        <CostEstimate print={print} est={est} />
         {last && <div className="lib-last-dl"><Icon name="check" size={15} /> Lo descargaste el {new Date(last).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>}
         {m.parts?.length > 0 && (
           <div className="ga-files"><h3>Qué trae el {single ? 'ZIP' : 'archivo'}</h3>

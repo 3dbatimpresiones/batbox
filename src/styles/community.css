@@ -698,3 +698,8 @@
 .lib-settings-h { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: 15px; }
 .lib-settings-file { display: grid; gap: 6px; }
 .lib-settings-name { color: var(--cyan, #5ee0e6); font-weight: 700; overflow-wrap: anywhere; }
+.lib-cost-total dd { color: var(--cyan, #5ee0e6) !important; font-size: 18px; }
+.ga-specs dd small { color: var(--muted); font-weight: 600; }
+.lib-cost-cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.lib-cost-cfg label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
+.lib-cost-cfg input, .lib-cost-pick { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(19,29,71,.6); color: #fff; font: inherit; }
