@@ -196,7 +196,7 @@ function PrinterPicker({ value, onPick }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const words = norm(q).split(/\s+/).filter(Boolean);
-  const list = open ? printerProfiles.filter((p) => { const t = norm(`${p.manufacturer} ${p.model}`); return words.every((w) => t.includes(w)); }).slice(0, 60) : [];
+  const list = open ? printerProfiles.filter((p) => { const t = norm(`${p.manufacturer} ${p.model}`); return words.every((w) => t.includes(w)); }) : [];
   const choose = (p) => { onPick(p.id); setQ(''); setOpen(false); };
   return (
     <div className="lib-picker">
