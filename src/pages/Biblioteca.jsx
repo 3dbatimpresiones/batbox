@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext.jsx';
 import * as lib from '../lib/libraryApi.js';
 import { createPortal } from 'react-dom';
-import { gallerySave, imageUrl, removeImages, uploadImage, useCommunityFlags } from '../lib/communityApi.js';
+import { gallerySave, imageUrl, loadFlags, removeImages, uploadImage, useCommunityFlags } from '../lib/communityApi.js';
 import { useUploads } from '../lib/useUploads.js';
 import Icon from '../components/Icon.jsx';
 import { Empty, Options, PageHead, SearchInput } from '../components/ui.jsx';
@@ -38,7 +38,31 @@ const saveVisit = () => { try { localStorage.setItem(VISIT_KEY, String(Date.now(
 // ---------------------------------------------------------------------
 // Próximamente: fondo borroso que no deja ver nada + un solo mensaje.
 // No pide ningún dato a la base.
-function ComingSoon() {
+// Contador en vivo hasta la apertura (community_flags.biblioteca_at). A la hora,
+// la base prende el interruptor (cron batbox-lib-launch) y la página se recarga sola.
+const pad = (n) => String(n).padStart(2, '0');
+function Countdown({ at }) {
+  const [now, setNow] = useState(Date.now());
+  const end = new Date(at).getTime();
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const left = Math.max(0, end - now);
+  useEffect(() => {
+    if (left > 0) return undefined;
+    const t = setInterval(() => loadFlags(true).then((f) => { if (f?.biblioteca) window.location.reload(); }), 4000);
+    return () => clearInterval(t);
+  }, [left > 0]);
+  if (!Number.isFinite(end)) return null;
+  const s = Math.floor(left / 1000);
+  const parts = [[Math.floor(s / 86400), 'días'], [Math.floor(s / 3600) % 24, 'horas'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'seg']].filter((x, i) => i > 0 || x[0] > 0);
+  return (
+    <div className="lib-count" aria-live="polite">
+      {left > 0 ? parts.map(([v, l]) => <span key={l} className="lib-count-box"><b>{pad(v)}</b><small>{l}</small></span>)
+        : <span className="lib-count-now">¡Abriendo…!</span>}
+    </div>
+  );
+}
+
+function ComingSoon({ at }) {
   return (
     <div className="lib-soon" role="region" aria-label="Próximamente">
       <div className="lib-soon-bg" aria-hidden="true">
@@ -47,7 +71,7 @@ function ComingSoon() {
       <div className="lib-soon-msg">
         <span className="lib-soon-kicker">PRÓXIMAMENTE</span>
         <h1>Se viene algo grande acá.</h1>
-        <p>Muy pronto.</p>
+        {at ? <><p>Abre hoy a las {new Date(at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })} hs (Argentina).</p><Countdown at={at} /></> : <p>Muy pronto.</p>}
       </div>
     </div>
   );
@@ -824,7 +848,7 @@ export default function Biblioteca({ route }) {
   }, [signedIn, open]);
 
   if (access === 'loading' || flags === null) return <div className="empty"><div className="spinner" /></div>;
-  if (!open) return <ComingSoon />;
+  if (!open) return <ComingSoon at={flags?.biblioteca_at} />;
   if (signedIn && !quota && !error) return <div className="empty"><div className="spinner" /></div>;
   if (!signedIn || (quota && !quota.paid)) return <Gate access={access} isTrial={isTrial} signIn={signIn} />;
   if (error) return <div className="cm-page"><div className="gate card gate-wide"><p>{error}</p></div></div>;
