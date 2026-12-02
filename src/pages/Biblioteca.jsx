@@ -236,6 +236,53 @@ function FitCheck({ meta }) {
 const BambuMark = ({ size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.662 24V8.959l8.535 3.369V24zm-9.859-.003v-7.521l8.534-3.371-.001 10.892zM2.803 0h8.533l.001 11.672-8.534 3.369zm9.859 0h8.535v10.892l-8.535-3.371z" /></svg>;
 const OrcaMark = ({ size = 18 }) => <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#e9e9e9" /><path d="M13.84,50.354a19.7,19.7,0,0,0,13.883,5.79A19.944,19.944,0,0,0,41.858,22.182Z" fill="#292826" /><path d="M41.858,22.181,13.84,50.354l.061.059A220.548,220.548,0,0,0,46.378,29.277a19.964,19.964,0,0,0-4.52-7.1" fill="#009789" /><path d="M36.381,7.856A19.943,19.943,0,0,0,22.327,41.818L50.345,13.646a19.693,19.693,0,0,0-13.964-5.79" fill="#292826" /><path d="M36.381,7.856A19.636,19.636,0,0,0,26.04,10.782a22.742,22.742,0,0,0-5.91-.745,23.084,23.084,0,0,0-9.477,2.124.632.632,0,0,0,.129,1.191,13.52,13.52,0,0,1,8.069,5.137A20.06,20.06,0,0,0,17.41,33.534a19.873,19.873,0,0,1,2-3.488c1.819-2.5,3.743-3.8,6.585-5.723,2.093-1.416,5-3.077,13.359-6.512a28.421,28.421,0,0,0,6.12-2.821c1.4-.831,2.461-1.615,2.8-2.842.024-.086.045-.172.065-.256A19.655,19.655,0,0,0,36.381,7.856" fill="#262523" /><path d="M39.69,14.551c.727,1.285-.728,3.495-3.249,4.937s-5.154,1.569-5.88.284.727-3.495,3.248-4.937,5.154-1.569,5.881-.284" fill="#fff" /></svg>;
 
+// Descargar para mi máquina: BAT3MF UNIVERSAL adapta el 3MF a la impresora elegida, en el navegador.
+const MACHINE_KEY = 'bb-lib-maquina';
+function MachineDownload({ m, part, disabled, onDone }) {
+  const [mods, setMods] = useState(null);
+  const [id, setId] = useState(() => { try { return localStorage.getItem(MACHINE_KEY) || ''; } catch { return ''; } });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { import('../lib/bat3mf/index.ts').then(setMods).catch(() => setMods(false)); }, []);
+  if (mods === false) return null;
+  const groups = mods ? mods.printerProfiles.reduce((a, p) => { (a[p.manufacturer] ||= []).push(p); return a; }, {}) : {};
+  const pick = (e) => { setId(e.target.value); setMsg(null); try { localStorage.setItem(MACHINE_KEY, e.target.value); } catch { /* sin almacenamiento */ } };
+  const run = async () => {
+    const profile = mods.findProfile(id); if (!profile) return;
+    setBusy(true); setMsg(null);
+    try {
+      const { r, bytes } = await lib.fetchFile(m.id, part);
+      const analysis = mods.analyze3mf(bytes, r.file_name || 'modelo.3mf');
+      const v = mods.validateCompatibility(analysis, profile);
+      if (!v.canExport) { setMsg({ err: true, text: v.issues.filter((x) => x.severity === 'error').map((x) => x.message).join(' ') + ' Cortalo antes de imprimirlo en esta máquina.' }); return; }
+      const out = mods.convert3mf(bytes, analysis, { profile, materials: analysis.materials });
+      const url = URL.createObjectURL(new Blob([out.bytes], { type: 'model/3mf' }));
+      const a = document.createElement('a'); a.href = url; a.download = out.filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      const geo = out.validation.level === 'geometry-only';
+      setMsg({ text: geo
+        ? `Listo: ${out.filename}. Para ${profile.manufacturer} ${profile.model} se exporta solo la geometría (con colores): abrilo en tu laminador y elegí tu perfil.`
+        : `Listo: ${out.filename}, adaptado a ${profile.manufacturer} ${profile.model}. Abrilo en ${profile.adapter === 'snapmaker-u1' ? 'Snapmaker Orca' : 'OrcaSlicer'}, revisá y laminá antes de imprimir.` });
+      onDone?.(r);
+    } catch (e) { setMsg({ err: true, text: e.message }); } finally { setBusy(false); }
+  };
+  return (
+    <div className="lib-machine">
+      <div className="lib-fit-row">
+        <strong>Descargar para mi máquina</strong>
+        <select value={id} onChange={pick} disabled={!mods} aria-label="Tu máquina">
+          <option value="">{mods ? 'Elegí tu impresora…' : 'Cargando…'}</option>
+          {Object.entries(groups).map(([g, list]) => <optgroup key={g} label={g}>{list.map((p) => <option key={p.id} value={p.id}>{p.model}</option>)}</optgroup>)}
+        </select>
+        <button type="button" className="btn primary" disabled={!id || busy || disabled} onClick={run}>
+          {busy ? <><span className="spinner" /> Adaptando… (puede tardar hasta un minuto)</> : <><Icon name="download" size={16} /> Descargar adaptado</>}</button>
+      </div>
+      {msg && <p className={msg.err ? 'cm-warn' : 'cm-ok'}>{msg.text}</p>}
+      <small className="cm-date">Con BAT3MF UNIVERSAL de 3DBAT: cambia impresora, volumen y filamentos del 3MF para tu máquina, sin tocar el modelo ni lo pintado. No genera G-code: siempre revisalo y laminalo en tu laminador.</small>
+    </div>
+  );
+}
+
 function GoTo({ to }) {
   useEffect(() => { window.location.replace('#' + to); }, [to]);
   return null;
@@ -1047,6 +1094,8 @@ function Detail({ slug, cats, quota, refreshQuota, isAdmin }) {
             {n3mf > 1 && <small className="cm-date">Abre el 3MF principal ({m.parts[open3mf].name}).</small>}
           </div>
         )}
+        {open3mf >= 0 && !mobile && <MachineDownload m={m} part={open3mf} disabled={busy !== false || blocked}
+          onDone={(r) => { if (r.counted) { setM((cur) => ({ ...cur, downloads: cur.downloads + 1 })); setLast(new Date().toISOString()); } mineMarkDownloaded(m.id); refreshQuota(); }} />}
         <QuotaNote q={quota} />
         {ok && <div className="cm-ok">{ok}</div>}
         {error && <div className="feedback-error">{error}</div>}

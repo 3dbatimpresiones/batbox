@@ -30,8 +30,13 @@ export default {
       const grant = await redeem(env, m[1]);
       if (!grant) return text(403, 'El enlace venció o ya se usó. Volvé a la ficha del modelo y pedí la descarga de nuevo.');
       if (grant.provider !== 'gdrive') return text(501, 'Proveedor de almacenamiento no soportado.');
-      if (grant.entry) return await streamEntry(env, grant);
-      return await streamFromDrive(env, req, grant);
+      const res = grant.entry ? await streamEntry(env, grant) : await streamFromDrive(env, req, grant);
+      // BATBOX puede leer el archivo desde la página (adaptar el 3MF a cada impresora en el navegador).
+      const origin = req.headers.get('Origin') || '';
+      if (!ORIGINS.includes(origin)) return res;
+      const h = new Headers(res.headers);
+      h.set('Access-Control-Allow-Origin', origin); h.set('Vary', 'Origin'); h.set('Access-Control-Expose-Headers', 'Content-Disposition, Content-Length');
+      return new Response(res.body, { status: res.status, headers: h });
     } catch (err) {
       console.error('descarga', err?.message || err);
       return text(502, 'No pudimos obtener el archivo. Probá de nuevo en unos minutos.');

@@ -730,3 +730,6 @@
 .lib-season-head h2 { margin: 0; color: #fff; font-size: clamp(20px, 4vw, 26px); }
 .lib-season-head small { color: var(--muted); }
 .bb-orca { background: #009688; color: #fff; }
+.lib-machine { margin-top: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(19,29,71,.6); display: grid; gap: 6px; }
+.lib-machine select { min-width: 0; max-width: 100%; flex: 1 1 200px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(13,19,52,.9); color: #fff; font: inherit; }
+.lib-machine p { margin: 0; }

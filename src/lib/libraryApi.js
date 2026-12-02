@@ -68,6 +68,13 @@ export const formatDuration = (s) => { const h = Math.floor(s / 3600), m = Math.
 // part = posición del archivo en m.parts para bajar solo ese archivo (066); sin part, el ZIP entero.
 // open = 'studio': abre el 3MF en Bambu Studio (protocolo bambustudio://open?file=<link>); el link
 // termina en el nombre del archivo para que Bambu Studio reconozca el .3mf.
+// Baja el archivo dentro de la página (para adaptarlo con BAT3MF). Cuenta como una descarga normal.
+export async function fetchFile(id, part) {
+  const r = await rpc('bb_lib_download', { p_model: id, p_part: part });
+  const res = await fetch(`${LIBRARY_DL_URL}/d/${r.token}`);
+  if (!res.ok) throw new Error(await res.text().catch(() => '') || 'No se pudo bajar el archivo.');
+  return { r, bytes: new Uint8Array(await res.arrayBuffer()) };
+}
 export const isMobile = () => typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')));
 export async function download(id, part = null, open = null) {
   const r = await rpc('bb_lib_download', part == null ? { p_model: id } : { p_model: id, p_part: part });
