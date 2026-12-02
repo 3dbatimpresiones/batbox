@@ -1,5 +1,5 @@
 import { useAuth } from '../auth/AuthContext.jsx';
-import { CLUB_PRICE_TEXT, LINKS, TRIAL_DAYS } from '../config.js';
+import { CLUB_PRICE_TEXT, LINKS, PAYPAL_PRICE_TEXT, TRIAL_DAYS } from '../config.js';
 import Icon from './Icon.jsx';
 import AccessForm from './AccessForm.jsx';
 import { useState } from 'react';
@@ -89,7 +89,7 @@ function JoinPreview({ onSignIn, onBack }) {
         <div className="af-step off">
           <span className="af-num">2</span>
           <div className="af-body">
-            <strong>Suscribite en Mercado Pago</strong>
+            <strong>Suscribite en Mercado Pago o PayPal</strong>
             <p>Plan mensual: se cobra solo y lo cancelás cuando quieras. Se habilita al ingresar.</p>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function AccessPanel({ intro, benefitsLink = true, full = false }
   if (access === 'none' && !full) {
     return (
       <Gate icon="crown" tone="pink" title={intro || 'Esto es del Makers Club'}
-        text={`Se desbloquea con la membresía mensual de ${CLUB_PRICE_TEXT}, automática por Mercado Pago. Mientras tanto podés seguir usando todo lo gratis.`}>
+        text={`Se desbloquea con la membresía mensual de ${CLUB_PRICE_TEXT} por Mercado Pago o ${PAYPAL_PRICE_TEXT} por PayPal, automática. Mientras tanto podés seguir usando todo lo gratis.`}>
         <a className="btn club wide" href="#/acceso"><Icon name="crown" size={18} /> Quiero unirme al Makers Club</a>
         <a className="btn ghost wide" href="#/">Seguir explorando gratis</a>
         {benefitsLink && <a className="gate-link" href="#/community?seccion=club">¿Qué incluye? Ver beneficios</a>}

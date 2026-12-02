@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { CLUB_PRICE_TEXT } from '../config.js';
+import { CLUB_PRICE_TEXT, PAYPAL_PRICE_TEXT } from '../config.js';
 import { navigate } from '../lib/router.js';
 import Icon from './Icon.jsx';
 import { Benefits } from './ClubPitch.jsx';
@@ -68,7 +68,7 @@ export default function WelcomeChoice({ route }) {
           <button className="wc-opt club" onClick={() => { done(); navigate('/acceso'); }}>
             <span className="wc-ico"><Icon name="crown" size={22} /></span>
             <strong>Unirme al Makers Club</strong>
-            <small><b>{CLUB_PRICE_TEXT} por mes</b>, suscripción automática por Mercado Pago. La cancelás cuando quieras. Desbloqueás todo lo de abajo.</small>
+            <small><b>{CLUB_PRICE_TEXT} por mes</b> por Mercado Pago o <b>{PAYPAL_PRICE_TEXT}</b> por PayPal, suscripción automática. La cancelás cuando quieras. Desbloqueás todo lo de abajo.</small>
             <span className="btn club small"><Icon name="crown" size={14} /> Quiero unirme</span>
           </button>
         </div>

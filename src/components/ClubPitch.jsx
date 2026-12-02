@@ -1,5 +1,5 @@
 import { CLUB_BENEFITS } from '../data/sample.js';
-import { CLUB_PRICE_TEXT } from '../config.js';
+import { CLUB_PRICE_TEXT, PAYPAL_PRICE_TEXT } from '../config.js';
 import Icon from './Icon.jsx';
 
 // Qué incluye el Makers Club y cómo sumarse. Lo usan la página Makers Club
@@ -7,7 +7,7 @@ import Icon from './Icon.jsx';
 
 export const JOIN_STEPS = [
   { n: 1, title: 'Entrá con Google', text: 'Tocá "Quiero unirme" e ingresá con tu cuenta de Google.' },
-  { n: 2, title: 'Suscribite y completá tus datos', text: 'Plan mensual por Mercado Pago: se cobra solo y lo cancelás cuando quieras.' },
+  { n: 2, title: 'Suscribite y completá tus datos', text: 'Plan mensual por Mercado Pago o PayPal: se cobra solo y lo cancelás cuando quieras.' },
   { n: 3, title: 'Listo', text: 'Se activa solo. Entrás a Makers Club, al Cotizador PRO y a todas las herramientas.' },
 ];
 
@@ -45,7 +45,7 @@ export default function ClubPitch({ id, title = 'Beneficios de la membresía', s
           <h2>{title}</h2>
         </div>
       </div>
-      {price && <p className="ci-price"><b>{CLUB_PRICE_TEXT} por mes</b> · suscripción automática por Mercado Pago · la cancelás cuando quieras</p>}
+      {price && <p className="ci-price"><b>{CLUB_PRICE_TEXT} por mes</b> por Mercado Pago o <b>{PAYPAL_PRICE_TEXT}</b> por PayPal · suscripción automática · la cancelás cuando quieras</p>}
       <Benefits />
       {steps && <>
         <div className="section-label">CÓMO SUMARTE</div>

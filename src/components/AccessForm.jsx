@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { CLUB_PRICE_TEXT, LINKS } from '../config.js';
+import { CLUB_PRICE_TEXT, LINKS, PAYPAL_PRICE_TEXT } from '../config.js';
 import { mySubscription, requestAccess } from '../lib/subsApi.js';
 import Icon from './Icon.jsx';
 
@@ -82,10 +82,13 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
         <div className="af-step">
           <span className="af-num">2</span>
           <div className="af-body">
-            <strong>{mode === 'renew' ? 'Renová tu suscripción' : 'Suscribite en Mercado Pago'}</strong>
-            <p><b>{CLUB_PRICE_TEXT} por mes.</b> Se cobra solo cada mes y lo podés cancelar cuando quieras. {mode === 'pending' && 'Si ya te suscribiste, seguí con el paso 3.'}</p>
+            <strong>{mode === 'renew' ? 'Renová tu suscripción' : 'Suscribite en Mercado Pago o PayPal'}</strong>
+            <p><b>{CLUB_PRICE_TEXT} por mes</b> con Mercado Pago (Argentina) o <b>{PAYPAL_PRICE_TEXT} por mes</b> con PayPal (otros países). Se cobra solo cada mes y lo podés cancelar cuando quieras. {mode === 'pending' && 'Si ya te suscribiste, seguí con el paso 3.'}</p>
             <a className="btn primary" href={LINKS.mpSubscribe} target="_blank" rel="noopener noreferrer">
-              <Icon name="crown" size={16} /> {mode === 'renew' ? 'Renovar en Mercado Pago' : 'Suscribirme al Makers Club'} <Icon name="external" size={14} />
+              <Icon name="crown" size={16} /> {mode === 'renew' ? 'Renovar en Mercado Pago' : 'Suscribirme con Mercado Pago'} <Icon name="external" size={14} />
+            </a>{' '}
+            <a className="btn" href={LINKS.paypalSubscribe} target="_blank" rel="noopener noreferrer">
+              {mode === 'renew' ? 'Renovar en PayPal' : 'Suscribirme con PayPal'} <Icon name="external" size={14} />
             </a>
           </div>
         </div>
