@@ -59,7 +59,7 @@ export const cameraSupported = () => !!navigator.mediaDevices?.getUserMedia && w
 // OCR de la foto de una etiqueta. onProgress(0..1). Devuelve { text, parsed }.
 // Etiquetas reales: texto disperso, curvado y a veces girado → modo "texto disperso", se descartan
 // las líneas dudosas y, si casi no encuentra datos, prueba la foto girada 90° y 270° y se queda con la mejor.
-function prep(bmp, rot) {
+function prep(bmp, rot, invert = false) {
   const long = Math.max(bmp.width, bmp.height);
   const k = Math.min(2, 2200 / long);
   const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
@@ -67,7 +67,7 @@ function prep(bmp, rot) {
   const side = rot % 180 === 0;
   c.width = side ? w : h; c.height = side ? h : w;
   const ctx = c.getContext('2d');
-  ctx.filter = 'grayscale(1) contrast(1.25)';
+  ctx.filter = invert ? 'grayscale(1) invert(1) contrast(1.25)' : 'grayscale(1) contrast(1.25)';
   ctx.translate(c.width / 2, c.height / 2); ctx.rotate((rot * Math.PI) / 180);
   ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
   return c;
@@ -77,18 +77,23 @@ const score = (p) => Object.keys(p.fields).length * 2 + (p.fields.brand ? 3 : 0)
 export async function readLabel(file, onProgress, brands = []) {
   const { createWorker, PSM } = await import('tesseract.js');
   const bmp = await createImageBitmap(file);
-  let pass = 0, passes = 1, best = null;
+  let pass = 0, passes = 1, best = null, sub = 0;
   const worker = await createWorker(['spa', 'eng'], 1, {
-    logger: (m) => { if (m.status === 'recognizing text' && onProgress) onProgress(Math.min(0.99, (pass + m.progress) / passes)); },
+    logger: (m) => { if (m.status === 'recognizing text' && onProgress) onProgress(Math.min(0.99, (pass + (sub + m.progress) / 2) / passes)); },
   });
   try {
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, preserve_interword_spaces: '1' });
     for (const rot of [0, 90, 270]) {
-      const { data } = await worker.recognize(prep(bmp, rot), {}, { text: true, blocks: true });
-      // Solo líneas con confianza razonable: evita que "lea cualquier cosa".
-      const lines = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))
-        .filter((l) => l.confidence >= 55 && /[A-Za-z0-9]{2}/.test(l.text)).map((l) => l.text.trim());
-      const text = lines.length ? lines.join('\n') : '';
+      // Dos lecturas: normal e invertida (logos y textos blancos sobre fondo oscuro). Se juntan las líneas.
+      const lines = [];
+      for (sub = 0; sub < 2; sub++) {
+        const { data } = await worker.recognize(prep(bmp, rot, sub === 1), {}, { text: true, blocks: true });
+        for (const l of (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))) {
+          const t = l.text.trim();
+          if (l.confidence >= 40 && /[A-Za-z0-9]{2}/.test(t) && !lines.includes(t)) lines.push(t);
+        }
+      }
+      const text = lines.join('\n');
       const parsed = parseLabel(text, brands);
       if (!best || score(parsed) > score(best.parsed)) best = { text, parsed };
       pass++;

@@ -12,6 +12,13 @@ export const KNOWN_BRANDS = [
   'MatterHackers', 'Push Plastic', '3D-Fuel', 'Sakata', 'Ataraxia', 'Raise3D', 'Anker', 'iSANMATE', 'Yousu', 'R3D', 'Azurefilm',
 ];
 
+// Lecturas típicas del OCR para marcas cortas o con logo (ej.: "3N3" sale "313"; la etiqueta dice "nth.com.ar").
+const BRAND_ALIASES = [
+  ['3N3', /\b3\s?[nN]\s?3\b|\b3[1Il|]3\s+P[L1I]A|\b3[1Il|]3\s+(PETG|ABS|TPU|ASA)|3n3\.?nth|\bnth\.com/i],
+  ['Grilon3', /\bgril[o0]n\s?3\b/i],
+  ['Bambu Lab', /\bbambu\s?lab\b/i],
+];
+
 // Colores (español e inglés). Se usan para encontrar la línea con el nombre del color.
 const COLOR_WORDS = [
   'negro', 'blanco', 'rojo', 'azul', 'verde', 'amarillo', 'naranja', 'violeta', 'morado', 'purpura', 'lila', 'rosa', 'rosado', 'fucsia', 'magenta',
@@ -50,6 +57,7 @@ export function findBrand(text, extra = []) {
   // Ventanas de 1 a 3 palabras pegadas: "Bambu Lab" → "bambulab".
   const grams = new Set();
   for (let i = 0; i < words.length; i++) for (let n = 1; n <= 3 && i + n <= words.length; n++) grams.add(norm(words.slice(i, i + n).join('')));
+  for (const [name, re] of BRAND_ALIASES) if (re.test(text || '')) return name;
   let best = null;
   for (const name of names) {
     const k = norm(name);
@@ -72,6 +80,13 @@ export function validEan(code) {
   return (10 - (sum % 10)) % 10 === check;
 }
 
+// Corrige una palabra de color mal leída por una letra ("HEGRO" → "Negro"), solo si tiene 5+ letras.
+function fixColorWord(w) {
+  const k = norm(w);
+  if (k.length < 5 || COLOR_RE.test(w) || NOISE.test(w) || /^reach$/i.test(k)) return w;
+  const hit = COLOR_WORDS.find((c) => c.length >= 5 && Math.abs(c.length - k.length) <= 1 && lev(k, c) <= 1);
+  return hit ? (w === w.toUpperCase() ? hit.toUpperCase() : hit) : w;
+}
 const clean = (l) => l.replace(/[^\p{L}\p{N} +#'&-]/gu, ' ').replace(/\s+/g, ' ').trim();
 const title = (l) => (l === l.toUpperCase() ? l.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : l);
 
@@ -92,10 +107,11 @@ export function parseLabel(text, brands = []) {
   if (line) out.fields.line = title(line[1].replace(/\s+/g, ' '));
 
   if (/\b2[.,]85(?=\s*MM|\b)|\b3[.,]0{1,2}\s*MM/.test(up)) out.fields.diameter = '2.85';
-  else if (/\b1[.,]75(?=\s*MM|\b)/.test(up)) out.fields.diameter = '1.75';
+  else if (/\b1[.,]75(?=\s*MM|\b)|\b1[.,]7[0-9]\s*MM/.test(up)) out.fields.diameter = '1.75';
 
   // EAN/UPC: grupos de dígitos (a veces impresos con espacios) con dígito verificador válido.
-  const ean = (flat.match(/\b\d[\d ]{6,18}\d\b/g) || []).map((x) => x.replace(/ /g, '')).find(validEan);
+  // Desde el texto solo EAN-13/UPC-A completos (un número cortado no sirve); el lector de barras tiene prioridad.
+  const ean = (flat.match(/\b\d[\d ]{10,16}\d\b/g) || []).map((x) => x.replace(/ /g, '')).filter((x) => x.length >= 12).find(validEan);
   if (ean) out.fields.barcode = ean;
   const sku = /\b(?:SKU|REF|C[OÓ]D(?:IGO)?|ITEM|ART)\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,30})/i.exec(flat);
   if (sku) out.fields.sku = sku[1];
@@ -105,6 +121,8 @@ export function parseLabel(text, brands = []) {
   const seen = new Set();
   for (let line of raw.split('\n').map(clean)) {
     if (brandRe) line = line.replace(brandRe, ' ');
+    line = line.replace(/\S*\d\S*/g, ' ').replace(/\b(kg|mm|gr?|cm)\b\.?/gi, ' ');                 // fuera números y medidas ("1.76MM", "313")
+    line = line.split(' ').map(fixColorWord).join(' ');     // "HEGRO" → "NEGRO"
     line = line.replace(/\b(P[L1I]A\+?|PETG|ABS|ASA|TPU|PLA\s*PLUS|1[.,]75\s*mm|2[.,]85\s*mm|1\s*kg|filament|filamento)\b/gi, ' ')
       .replace(/\b(silk|matte?|basic|premium|high\s*speed|hyper|seda)\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[^\p{L}]+|[^\p{L}\p{N}]+$/gu, '').trim();
     if (line.length < 3 || line.length > 32 || NOISE.test(line) || !COLOR_RE.test(line)) continue;

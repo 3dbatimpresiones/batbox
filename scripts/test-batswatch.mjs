@@ -149,6 +149,8 @@ const L2 = parseLabel('Bambu Lab\nPLA Matte\nCharcoal Black\n1.75mm 1kg\nPrintin
 check(L2.fields.brand === 'Bambu Lab' && L2.fields.material === 'PLA' && L2.fields.line === 'Matte' && L2.fields.color_name === 'Charcoal Black', 'etiqueta Bambu: ' + JSON.stringify(L2.fields));
 const L3 = parseLabel('Prlntalot\nP1A+ ROJO FUEGO\n1,75');
 check(L3.fields.brand === 'Printalot' && L3.fields.material === 'PLA+' && L3.fields.color_name === 'Rojo Fuego', 'OCR con errores: ' + JSON.stringify(L3.fields));
+const L9 = parseLabel('ny\nPLA |\nREACH\ncom.ar EIn3.nth\n313 PLA HEGRO 1.76MM 1 KG\n7 798049 6\nMade Mn A a');
+check(L9.fields.brand === "3N3" && L9.fields.material === "PLA" && L9.fields.color_name === "Negro" && L9.fields.diameter === "1.75" && !L9.fields.barcode, "etiqueta real 3N3: " + JSON.stringify(L9.fields));
 const L4 = parseLabel('texto ilegible ### 12345 warning keep dry');
 check(Object.keys(L4.fields).length === 0, 'texto basura → nada sugerido: ' + JSON.stringify(L4.fields));
 check(findBrand('ESUN PLA+ Fire Engine Red') === 'eSUN' && findBrand('PLASTICO GENERICO') === null, 'marcas: exacta y sin falsos positivos');
