@@ -14,7 +14,7 @@ export const CLUB_PRICE_TEXT = '$' + CLUB_PRICE.toLocaleString('es-AR');
 // Precio del plan de PayPal (otros países), tal como figura en PayPal. null = todavía no se cargó.
 export const PAYPAL_PRICE_TEXT = 'US$ 6,60';
 // Días de prueba gratis para cuentas nuevas (lo que manda es bb_trial_days() en la base, migración 022).
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 3;
 
 export const LINKS = {
   cotizadorPro: 'https://3dbatimpresiones.github.io/cotizador-3dbat-pro/',
