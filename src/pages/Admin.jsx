@@ -566,7 +566,7 @@ function FeaturedToolEditor() {
   const { settings, tools, source, reload } = useContent();
   const { notify } = useAuth();
   const cur = settings?.featured_tool || {};
-  const [cfg, setCfg] = useState({ enabled: !!cur.enabled, id: cur.id || tools[0]?.id || '', text: cur.text || '' });
+  const [cfg, setCfg] = useState({ enabled: settings?.featured_tool ? !!cur.enabled : true, id: cur.id || tools[0]?.id || '', text: cur.text || '' });
   const [saving, setSaving] = useState(false);
   if (source !== 'db') return <Empty icon="alert" title="Edición no disponible" text="Falta la conexión con Supabase." />;
   const tool = tools.find((t) => t.id === cfg.id);
@@ -578,7 +578,7 @@ function FeaturedToolEditor() {
   };
   return (
     <div className="card socials-editor">
-      <p className="ed-hint">Banner del Inicio, debajo de la rifa. Si la herramienta se publicó hace menos de 2 semanas, aparece con la etiqueta NUEVA.</p>
+      <p className="ed-hint">Banner del Inicio, debajo de la rifa. Si la herramienta se publicó hace menos de 2 semanas, aparece con la etiqueta NUEVA. Mientras no guardes nada acá, se muestra sola la herramienta más nueva de las últimas 2 semanas.</p>
       <label className="ed-hint" style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--text)' }}>
         <input type="checkbox" checked={cfg.enabled} onChange={(e) => { const n = { ...cfg, enabled: e.target.checked }; setCfg(n); save(n); }} disabled={saving} />
         Mostrar el banner en el Inicio

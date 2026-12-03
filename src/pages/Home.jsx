@@ -41,7 +41,10 @@ const NEW_DAYS = 14;
 function FeaturedToolBanner() {
   const { settings, tools } = useContent();
   const cfg = settings?.featured_tool;
-  const tool = cfg?.enabled ? tools.find((t) => t.id === cfg.id) : null;
+  // sin configurar: se muestra sola la herramienta más nueva de las últimas 2 semanas
+  const recent = () => tools.filter((t) => t.publishedAt && Date.now() - new Date(t.publishedAt).getTime() < NEW_DAYS * 864e5)
+    .sort((x, y) => y.publishedAt.localeCompare(x.publishedAt))[0] || null;
+  const tool = !cfg ? recent() : cfg.enabled ? tools.find((t) => t.id === cfg.id) : null;
   if (!tool) return null;
   const isNew = tool.publishedAt && Date.now() - new Date(tool.publishedAt).getTime() < NEW_DAYS * 864e5;
   const href = tool.url?.startsWith('#/') ? tool.url : '#/ver/' + tool.id;
@@ -51,7 +54,7 @@ function FeaturedToolBanner() {
       <div className="week-tool-txt">
         <span className="week-tool-kicker">{isNew && <em className="week-tool-new">NUEVA</em>}HERRAMIENTA DESTACADA{tool.access === 'free' ? ' · GRATIS' : ' · MAKERS CLUB'}</span>
         <h3>{tool.title}</h3>
-        <p>{cfg.text?.trim() || tool.description}</p>
+        <p>{cfg?.text?.trim() || tool.description}</p>
       </div>
       <span className="btn primary week-tool-btn"><Icon name="sparkles" size={16} /> Probalo</span>
     </a>
