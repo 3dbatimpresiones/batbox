@@ -119,9 +119,11 @@ function Dashboard({ initialTab }) {
         <button className={'seg' + (tab === 'wiki' ? ' active' : '')} onClick={() => setTab('wiki')}>WikiBAT</button>
         <button className={'seg' + (tab === 'comments' ? ' active' : '')} onClick={() => setTab('comments')}>Comentarios</button>
         <button className={'seg' + (tab === 'socials' ? ' active' : '')} onClick={() => setTab('socials')}>Redes</button>
+        {isAdmin && <button className={'seg' + (tab === 'featured' ? ' active' : '')} onClick={() => setTab('featured')}>Destacada</button>}
       </div>
       {tab === 'content' && <ContentList />}
       {tab === 'socials' && <SocialsEditor key={JSON.stringify(socials)} />}
+      {tab === 'featured' && isAdmin && <FeaturedToolEditor />}
       {tab === 'members' && isAdmin && <AdminMembers />}
       {tab === 'comments' && <AdminComments />}
       {tab === 'wiki' && <AdminWiki />}
@@ -553,6 +555,40 @@ function Editor({ slug, kind: newKind }) {
         yes="Salir sin guardar" onNo={() => setConfirmLeave(false)} onYes={() => navigate('/admin')} />
       <Confirm open={confirmDelete} danger title="¿Borrar este contenido?" text={`"${form.title}" se va a borrar para siempre.`}
         yes="Borrar" onNo={() => setConfirmDelete(false)} onYes={remove} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
+// HERRAMIENTA DESTACADA (banner del Inicio, debajo de la rifa)
+// ---------------------------------------------------------------------
+function FeaturedToolEditor() {
+  const { settings, tools, source, reload } = useContent();
+  const { notify } = useAuth();
+  const cur = settings?.featured_tool || {};
+  const [cfg, setCfg] = useState({ enabled: !!cur.enabled, id: cur.id || tools[0]?.id || '', text: cur.text || '' });
+  const [saving, setSaving] = useState(false);
+  if (source !== 'db') return <Empty icon="alert" title="Edición no disponible" text="Falta la conexión con Supabase." />;
+  const tool = tools.find((t) => t.id === cfg.id);
+  const days = tool?.publishedAt ? Math.floor((Date.now() - new Date(tool.publishedAt).getTime()) / 864e5) : null;
+  const save = async (next = cfg) => {
+    setSaving(true);
+    try { await api.saveSetting('featured_tool', { enabled: next.enabled, id: next.id, text: next.text.trim() }); notify('ok', next.enabled ? 'Herramienta destacada activada' : 'Banner desactivado'); reload(); }
+    catch (e) { notify('err', e.message); } finally { setSaving(false); }
+  };
+  return (
+    <div className="card socials-editor">
+      <p className="ed-hint">Banner del Inicio, debajo de la rifa. Si la herramienta se publicó hace menos de 2 semanas, aparece con la etiqueta NUEVA.</p>
+      <label className="ed-hint" style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--text)' }}>
+        <input type="checkbox" checked={cfg.enabled} onChange={(e) => { const n = { ...cfg, enabled: e.target.checked }; setCfg(n); save(n); }} disabled={saving} />
+        Mostrar el banner en el Inicio
+      </label>
+      <div className="pink-input"><select value={cfg.id} onChange={(e) => setCfg({ ...cfg, id: e.target.value })}>
+        {tools.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+      </select></div>
+      {tool && <p className="ed-hint">{days == null ? 'Sin fecha de publicación.' : days < 14 ? `Publicada hace ${days} día(s): se muestra como NUEVA ${14 - days} día(s) más.` : `Publicada hace ${days} días: se muestra como destacada (ya no NUEVA).`}</p>}
+      <div className="pink-input"><textarea rows={2} value={cfg.text} onChange={(e) => setCfg({ ...cfg, text: e.target.value })} placeholder="Texto del banner (opcional; si queda vacío se usa la descripción de la herramienta)" /></div>
+      <button className="btn primary" disabled={saving || !cfg.id} onClick={() => save()}>Guardar</button>
     </div>
   );
 }

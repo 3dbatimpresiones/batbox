@@ -39,6 +39,7 @@ function mapRow(r) {
     access: r.access, pubStatus: r.status, featured: r.featured, sortOrder: r.sort_order,
     platform: r.platform, platformLabel, thumb: r.thumb_url,
     icon: r.icon || 'box', status: r.tool_status || 'available',
+    publishedAt: r.published_at || null,
     date: r.kind === 'news' || r.kind === 'video' ? r.published_at?.slice(0, 10) : undefined,
     // Cuerpo (null si RLS no lo deja ver: contenido club sin membresía)
     hasBody: !!b,

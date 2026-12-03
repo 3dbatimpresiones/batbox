@@ -35,24 +35,23 @@ function LibraryLaunchBanner() {
   );
 }
 
-// Herramienta nueva de la semana: banner chico debajo de la rifa. Se oculta solo al vencer.
-const WEEK_TOOL = { until: '2026-12-10', href: '#/batcutter', name: 'BATCUTTER',
-  title: 'Generador inmersivo de cortantes para galletas o cerámica',
-  text: 'Convertí un dibujo, logo o texto en un cortante imprimible y probalo antes: cortá la masa en una cocina 3D y mirá cómo se hornea tu galletita.' };
-function WeekToolBanner() {
-  if (Date.now() > new Date(WEEK_TOOL.until + 'T23:59:59-03:00').getTime()) return null;
+// Herramienta destacada (se elige y se activa en Admin → Destacada). Lleva la etiqueta NUEVA
+// durante las dos semanas siguientes a su publicación.
+const NEW_DAYS = 14;
+function FeaturedToolBanner() {
+  const { settings, tools } = useContent();
+  const cfg = settings?.featured_tool;
+  const tool = cfg?.enabled ? tools.find((t) => t.id === cfg.id) : null;
+  if (!tool) return null;
+  const isNew = tool.publishedAt && Date.now() - new Date(tool.publishedAt).getTime() < NEW_DAYS * 864e5;
+  const href = tool.url?.startsWith('#/') ? tool.url : '#/ver/' + tool.id;
   return (
-    <a className="week-tool" href={WEEK_TOOL.href}>
-      <svg className="week-tool-art" viewBox="0 0 120 100" aria-hidden="true">
-        <ellipse cx="60" cy="86" rx="46" ry="8" fill="rgba(0,0,0,.25)" />
-        <path d="M60 82 C20 58 14 30 34 20 C46 14 56 22 60 30 C64 22 74 14 86 20 C106 30 100 58 60 82Z" fill="#d79a4a" stroke="#a8682a" strokeWidth="3" />
-        <path d="M60 72 C30 54 26 34 38 27 C47 22 55 28 60 36 C65 28 73 22 82 27 C94 34 90 54 60 72Z" fill="#e8b773" opacity=".7" />
-        <path d="M60 64 C24 42 20 14 40 6 C50 2 57 10 60 16 C63 10 70 2 80 6 C100 14 96 42 60 64Z" fill="none" stroke="#5ddadb" strokeWidth="4" strokeLinejoin="round" opacity=".95" transform="translate(0 -4)" />
-      </svg>
+    <a className="week-tool" href={href}>
+      <div className="week-tool-art">{tool.thumb ? <img src={tool.thumb} alt="" /> : <Icon name={tool.icon || 'wrench'} size={46} />}</div>
       <div className="week-tool-txt">
-        <span className="week-tool-kicker">HERRAMIENTA NUEVA DE LA SEMANA · GRATIS</span>
-        <h3><b>{WEEK_TOOL.name}</b> · {WEEK_TOOL.title}</h3>
-        <p>{WEEK_TOOL.text}</p>
+        <span className="week-tool-kicker">{isNew && <em className="week-tool-new">NUEVA</em>}HERRAMIENTA DESTACADA{tool.access === 'free' ? ' · GRATIS' : ' · MAKERS CLUB'}</span>
+        <h3>{tool.title}</h3>
+        <p>{cfg.text?.trim() || tool.description}</p>
       </div>
       <span className="btn primary week-tool-btn"><Icon name="sparkles" size={16} /> Probalo</span>
     </a>
@@ -132,7 +131,7 @@ export default function Home() {
         </div>
       </section>
 
-      <WeekToolBanner />
+      <FeaturedToolBanner />
 
       <LibraryLaunchBanner />
 
