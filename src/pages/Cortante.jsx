@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FeedbackButton from '../components/FeedbackButton.jsx';
+import AccessPanel from '../components/AccessPanel.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 import CortanteViewer from '../components/CortanteViewer.jsx';
 import { DEFAULTS, SHAPES, TEXT_PRESET, maskFromImage } from '../lib/cortante/engine.js';
 
@@ -97,7 +99,14 @@ const Cards = ({ options, value, onChange }) => (
   ))}</div>
 );
 
+// BATCUTTER es exclusiva de Makers Club.
 export default function Cortante() {
+  const { isMember } = useAuth();
+  if (!isMember) return <div className="club-locked"><div className="club-locked-head"><div className="section-label">MAKERS CLUB · HERRAMIENTA</div><h1>BATCUTTER</h1><p>Generador inmersivo de cortantes para galletas o cerámica: convertí un dibujo, logo o texto en un cortante imprimible y probalo cortando masa en una cocina o un taller 3D.</p><FeedbackButton source="batcutter" /></div><AccessPanel intro="Herramienta privada para miembros del Makers Club" /></div>;
+  return <CortanteTool />;
+}
+
+function CortanteTool() {
   const call = useWorker();
   const [p, setP] = useState(DEFAULTS);
   const set = (k) => (v) => setP((o) => ({ ...o, [k]: v }));

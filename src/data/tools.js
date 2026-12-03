@@ -121,7 +121,7 @@ export const TOOLS = [
     icon: 'image',
     category: 'Modelado',
     status: 'available',
-    access: 'free',
+    access: 'club',
     url: '#/batcutter',
     featured: true,
   },
