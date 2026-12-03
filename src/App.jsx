@@ -33,6 +33,7 @@ const MapMaker = lazy(() => import('./pages/MapMaker.jsx'));
 const Gallery = lazy(() => import('./pages/Gallery.jsx'));
 const Biblioteca = lazy(() => import('./pages/Biblioteca.jsx'));
 const Partners = lazy(() => import('./pages/Partners.jsx'));
+const Batswatch = lazy(() => import('./pages/Batswatch.jsx'));
 const Loading = () => <div className="empty"><div className="spinner" /></div>;
 import { Account } from './pages/Account.jsx';
 import Admin from './pages/Admin.jsx';
@@ -77,6 +78,7 @@ function Page({ route }) {
     case 'sobre-mi': return <Suspense fallback={<Loading />}><SobreMi /></Suspense>;
     case 'rifas': return <Suspense fallback={<Loading />}><Rifas route={route} /></Suspense>;
     case 'juego': return <Juego query={query} />;
+    case 'batswatch': return <Suspense fallback={<Loading />}><Batswatch route={route} /></Suspense>;
     case 'filacolor': return <Filacolor />;
     case 'sugerencias': return <Feedback source={query.source || ''} />;
     case 'acceso': return <Account />;

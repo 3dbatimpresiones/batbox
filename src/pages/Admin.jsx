@@ -12,6 +12,7 @@ import AdminGroup from './AdminGroup.jsx';
 import AdminTycoon from './AdminTycoon.jsx';
 import AdminFeedback from './AdminFeedback.jsx';
 import AdminCommunity from './AdminCommunity.jsx';
+import AdminBatswatch from './AdminBatswatch.jsx';
 import AdminPartners from './AdminPartners.jsx';
 import AdminBiblioteca from './AdminBiblioteca.jsx';
 import AdminRifas from './AdminRifas.jsx';
@@ -113,6 +114,7 @@ function Dashboard({ initialTab }) {
         {isAdmin && <button className={'seg' + (tab === 'feedback' ? ' active' : '')} onClick={() => setTab('feedback')}>Sugerencias</button>}
         <button className={'seg' + (tab === 'tycoon' ? ' active' : '')} onClick={() => setTab('tycoon')}>Maker Tycoon</button>
         <button className={'seg' + (tab === 'community' ? ' active' : '')} onClick={() => setTab('community')}>Comunidad</button>
+        <button className={'seg' + (tab === 'batswatch' ? ' active' : '')} onClick={() => setTab('batswatch')}>BATSWATCH</button>
         {isAdmin && <button className={'seg' + (tab === 'library3d' ? ' active' : '')} onClick={() => setTab('library3d')}>Biblioteca 3D</button>}
         {isAdmin && <button className={'seg' + (tab === 'partners' ? ' active' : '')} onClick={() => setTab('partners')}>Patrocinadores</button>}
         {isAdmin && <button className={'seg' + (tab === 'rifas' ? ' active' : '')} onClick={() => setTab('rifas')}>Rifas</button>}
@@ -128,6 +130,7 @@ function Dashboard({ initialTab }) {
       {tab === 'comments' && <AdminComments />}
       {tab === 'wiki' && <AdminWiki />}
       {tab === 'community' && <AdminCommunity />}
+      {tab === 'batswatch' && <AdminBatswatch />}
       {tab === 'partners' && isAdmin && <AdminPartners />}
       {tab === 'library3d' && isAdmin && <AdminBiblioteca />}
       {tab === 'rifas' && isAdmin && <AdminRifas />}

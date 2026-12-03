@@ -12,7 +12,8 @@
     "test:rifas-push": "node scripts/test-rifas-push.mjs",
     "test:community": "node scripts/test-community.mjs",
     "test:support": "node scripts/test-support.mjs",
-    "test:texture": "node scripts/test-texture.mjs"
+    "test:texture": "node scripts/test-texture.mjs",
+    "test:batswatch": "node scripts/test-batswatch.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.117.2",
