@@ -52,7 +52,7 @@ const wallTex = (kitchen) => canvasTex(1024, (x, S, r) => {
 
 // raw = crudo · baked = horneado (galleta dorada) o bizcochado (arcilla) · edge = tinte de los bordes
 const MATS = {
-  kitchen: { dough: '#dfb57c', cookie: '#dfb57c', baked: '#d0913f', edge: [0.7, 0.47, 0.24], edgeAmt: 0.9 },
+  kitchen: { dough: '#dfb57c', cookie: '#dfb57c', baked: '#c98a3a', edge: [0.6, 0.36, 0.14], edgeAmt: 1 },
   workshop: { dough: '#8f4f33', cookie: '#8f4f33', baked: '#cf8457', edge: [0.92, 0.86, 0.8], edgeAmt: 0.5 },
 };
 const silicone = () => canvasTex(1024, (x, S) => {
@@ -68,8 +68,8 @@ function bakeFactors(geo, T) {
     const nz = n.getZ(i), z = p.getZ(i) / T, h = 0.5 + 0.5 * Math.sin(p.getX(i) * 0.37 + p.getY(i) * 0.53) * Math.sin(p.getX(i) * 0.11 - p.getY(i) * 0.29);
     // lo más alto se dora más: el fondo de un marcado hundido queda más claro que la superficie,
     // y las paredes del marcado y el costado hacen degradé de claro (abajo) a dorado (arriba)
-    const zz = Math.min(1, Math.max(0, z)), byHeight = zz ** 2.2;
-    f[i] = nz < -0.6 ? 0.18 : nz > 0.85 ? byHeight * (0.95 + 0.05 * h) : 0.2 + 0.8 * byHeight;
+    const zz = Math.min(1, Math.max(0, z)), byHeight = zz ** 3.2;
+    f[i] = nz < -0.6 ? 0.18 : nz > 0.85 ? byHeight * (0.95 + 0.05 * h) : 0.08 + 0.92 * byHeight;
   }
   return f;
 }
@@ -121,8 +121,8 @@ export default function CortanteViewer({ mesh, view = 'cutter', sim, play = 0, e
         }
         if (anim.bake && s.cookie) {   // horneado: el color pasa de crudo a dorado y los bordes se tuestan
           const b = ease(Math.max(0, Math.min(1, (t - 0.6) / 0.4))), B = anim.bake, col = s.cookie.geometry.attributes.color;
-          s.cookie.material.color.copy(B.raw).lerp(B.baked, b * 0.45);
-          if (B.puff) s.cookie.scale.set(1 + 0.015 * b, 1 + 0.015 * b, 1 + 0.16 * b);   // se infla un poquito al hornearse
+          s.cookie.material.color.copy(B.raw).lerp(B.baked, b * 0.6);
+          if (B.puff) s.cookie.scale.set(1 + 0.03 * b, 1 + 0.03 * b, 1 + 0.34 * b);   // se infla un poquito al hornearse
           for (let i = 0; i < col.count; i++) { const k = b * B.f[i] * B.amt; col.setXYZ(i, 1 - k * (1 - B.edge[0]), 1 - k * (1 - B.edge[1]), 1 - k * (1 - B.edge[2])); }
           col.needsUpdate = true;
         }

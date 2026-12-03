@@ -306,8 +306,8 @@ export function doughTest(M, outline, ink, p0 = {}) {
     else {
       rest = keep(rest.subtract(keep(keep(keep(out.offset(p.bladeT, 'Round', 2, SEG)).extrude(T + 2)).translate([0, 0, -1]))));
       // la galletita con el canto de arriba apenas redondeado (como queda la masa al cortarla y hornearla)
-      const rr = p.env === 'workshop' ? 0.6 : Math.min(1.4, T * 0.25);
-      cookie = keep(keep(out.extrude(T, 8)).warp(bevel(out.toPolygons(), rr, T, T - rr, (t) => 1 - Math.sqrt(Math.max(0, 1 - t * t)))));
+      const rr = p.env === 'workshop' ? 0.6 : Math.min(2.6, T * 0.5);   // galletita: canto bien redondeado
+      cookie = keep(keep(out.extrude(T, 16)).warp(bevel(out.toPolygons(), rr, T, T - rr, (t) => 1 - Math.sqrt(Math.max(0, 1 - t * t)))));
       if (cookie.status() !== 'NoError') cookie = keep(out.extrude(T));
       if (mark) cookie = keep(cookie.subtract(mark));
     }
