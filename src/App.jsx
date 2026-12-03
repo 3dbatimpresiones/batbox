@@ -23,6 +23,7 @@ const Rollers = lazy(() => import('./pages/Rollers.jsx'));
 const Split = lazy(() => import('./pages/Split.jsx'));
 const Support = lazy(() => import('./pages/Support.jsx'));
 const Texture = lazy(() => import('./pages/Texture.jsx'));
+const Cortante = lazy(() => import('./pages/Cortante.jsx'));
 const Batcard = lazy(() => import('./pages/Batcard.jsx'));
 const Rifas = lazy(() => import('./pages/Rifas.jsx'));
 const SobreMi = lazy(() => import('./pages/SobreMi.jsx'));
@@ -63,6 +64,7 @@ function Page({ route }) {
     case 'split': return <Suspense fallback={<Loading />}><Split /></Suspense>;
     case 'batsupport': return <Suspense fallback={<Loading />}><Support /></Suspense>;
     case 'battexture': return <Suspense fallback={<Loading />}><Texture /></Suspense>;
+    case 'batcutter': case 'batcut': case 'batcortante': return <Suspense fallback={<Loading />}><Cortante /></Suspense>;
     // BATFEED (muro) oculto por ahora: se conserva solo el perfil de makers. La base social sigue activa porque la usan Galería y Foro.
     case 'batfeed': return parts[1] === 'perfil' ? <Suspense fallback={<Loading />}><Feed route={route} /></Suspense> : <Redirect to="/galeria" />;
     case 'batforum': return <Suspense fallback={<Loading />}><Forum route={route} /></Suspense>;

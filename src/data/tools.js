@@ -115,6 +115,17 @@ export const TOOLS = [
     featured: true,
   },
   {
+    id: 'batcutter',
+    name: 'BATCUTTER · Generador de cortantes para galletas o cerámica',
+    description: 'Convertí un dibujo, logo o silueta en un cortante imprimible para galletas o cerámica: filo afilado, base para agarrar y medidas en mm. STL, 3MF y plantilla SVG.',
+    icon: 'image',
+    category: 'Modelado',
+    status: 'available',
+    access: 'free',
+    url: '#/batcutter',
+    featured: true,
+  },
+  {
     id: 'peso-de-carretes-vacios',
     name: 'Peso de Carretes Vacíos',
     description: 'Base de datos comunitaria de bobinas vacías: buscá tu marca y calculá cuánto filamento te queda.',
