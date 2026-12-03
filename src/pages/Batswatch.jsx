@@ -393,8 +393,6 @@ function Contribute({ query }) {
   const [color, setColor] = useState(null);         // {hex, lab, quality, method}
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [scanOpen, setScanOpen] = useState(false);
-  const [scanNew, setScanNew] = useState(null);     // código leído que todavía no está en BATSWATCH
   const [ocr, setOcr] = useState(null);             // {busy, progress, text, colors, found[]}
   const [detected, setDetected] = useState([]);     // campos completados por escáner/OCR (se marcan para revisar)
   const labelInput = useRef(null);
@@ -425,25 +423,6 @@ function Contribute({ query }) {
   }
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  // El código de barras no trae marca ni color: se buscan en BATSWATCH; si es nuevo, se pide la foto de la etiqueta.
-  const onCode = async (code) => {
-    setScanOpen(false);
-    setF((x) => ({ ...x, barcode: code }));
-    setDetected((d) => [...new Set([...d, 'barcode'])]);
-    setScanNew(null);
-    let hit = null;
-    try { hit = (await swLookup({ barcode: code })).exact; } catch { /* sin conexión: sigue como código nuevo */ }
-    if (hit) {
-      const fields = { brand: hit.brand, color_name: hit.color_name, line: hit.line || '', material: hit.material, diameter: hit.diameter ? String(hit.diameter) : undefined };
-      const keys = Object.keys(fields).filter((k) => fields[k]);
-      setF((x) => { const n = { ...x }; for (const k of keys) n[k] = fields[k]; return n; });
-      setDetected((d) => [...new Set([...d, ...keys])]);
-      setTarget(hit);
-      notify('ok', `Encontrado: ${hit.brand} ${hit.color_name}. Sumá tu foto.`);
-    } else {
-      setScanNew(code);
-    }
-  };
   const readLabelPhoto = async (file) => {
     if (!file) return;
     setOcr({ busy: true, progress: 0 });
@@ -511,16 +490,9 @@ function Contribute({ query }) {
         ) : (
           <>
             <div className="sw-scanbar">
-              <button type="button" className="btn primary" onClick={() => setScanOpen(true)}><Icon name="grid" size={16} /> Escanear código de barras</button>
-              <button type="button" className="btn ghost" disabled={ocr?.busy} onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> {ocr?.busy ? `Leyendo etiqueta… ${Math.round((ocr.progress || 0) * 100)}%` : 'Leer etiqueta o caja'}</button>
+              <button type="button" className="btn primary" disabled={ocr?.busy} onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> {ocr?.busy ? `Leyendo etiqueta… ${Math.round((ocr.progress || 0) * 100)}%` : 'Leer etiqueta o caja'}</button>
               <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { readLabelPhoto(e.target.files[0]); e.target.value = ''; }} />
             </div>
-            {scanNew && !ocr && (
-              <div className="sw-ocr">
-                <b>Código {scanNew} guardado. Todavía no está en BATSWATCH: sacale una foto a la etiqueta y completo marca, material, color y diámetro.</b>
-                <button type="button" className="btn primary" onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> Sacar foto de la etiqueta</button>
-              </div>
-            )}
             {ocr && !ocr.busy && (
               <div className="sw-ocr">
                 <b>{ocr.found.length ? `Completé ${ocr.found.length} ${ocr.found.length === 1 ? 'dato' : 'datos'} (marcados en rosa): revisalos.` : 'No encontré datos claros en la etiqueta. Completalos a mano.'}</b>
@@ -577,7 +549,7 @@ function Contribute({ query }) {
         </section>
       )}
 
-      {scanOpen && <BarcodeScanner onCode={onCode} onClose={() => setScanOpen(false)} />}
+
       {err && <p className="sw-err">{err}</p>}
       <button type="button" className="btn primary wide sw-send" disabled={busy} onClick={send}>{busy ? 'Subiendo…' : 'Publicar muestra'}</button>
     </div>
@@ -585,61 +557,6 @@ function Contribute({ query }) {
 }
 
 // Cámara en vivo para leer el código de barras. Sin cámara (o sin permiso): foto del código.
-function BarcodeScanner({ onCode, onClose }) {
-  const video = useRef(null);
-  const [msg, setMsg] = useState('Apuntá al código de barras (EAN/UPC) de la caja o la etiqueta, derecho y con buena luz.');
-  const [live, setLive] = useState(true);
-  useEffect(() => {
-    let stream, stop = false, timer, last = null;
-    (async () => {
-      const scan = await loadScan();
-      if (!scan.cameraSupported()) { setLive(false); setMsg('Este navegador no deja usar la cámara en vivo: sacale una foto al código.'); return; }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-        if (stop) { stream.getTracks().forEach((t) => t.stop()); return; }
-        video.current.srcObject = stream;
-        await video.current.play();
-        const canvas = document.createElement('canvas');
-        const tick = async () => {
-          if (stop) return;
-          try {
-            const code = await scan.detectBarcode(video.current, canvas);
-            // Se acepta cuando la misma lectura sale dos veces seguidas (evita lecturas falsas).
-            if (code && code === last && !stop) { stop = true; navigator.vibrate?.(80); onCode(code); return; }
-            last = code;
-          } catch { /* reintenta */ }
-          timer = setTimeout(tick, 250);
-        };
-        tick();
-      } catch {
-        setLive(false); setMsg('No se pudo abrir la cámara (¿permiso denegado?). Sacale una foto al código.');
-      }
-    })();
-    return () => { stop = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
-  }, []);
-  const fromPhoto = async (file) => {
-    if (!file) return;
-    setMsg('Buscando el código en la foto…');
-    try {
-      const code = await (await loadScan()).detectBarcodeInFile(file);
-      if (code) onCode(code); else setMsg('No encontré un código en esa foto. Probá más cerca, derecho y con buena luz.');
-    } catch { setMsg('No pude leer esa foto.'); }
-  };
-  return (
-    <div className="sw-scanner" role="dialog" aria-label="Escanear código de barras">
-      <div className="sw-scanner-box">
-        {live ? <div className="sw-scanner-view"><video ref={video} playsInline muted /><i /></div> : <div className="sw-scanner-off"><Icon name="grid" size={40} /></div>}
-        <p>{msg}</p>
-        <div className="sw-scanner-act">
-          <label className="btn ghost"><Icon name="image" size={16} /> Usar una foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => fromPhoto(e.target.files[0])} /></label>
-          <button type="button" className="btn text" onClick={onClose}>Cancelar</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Tocá la foto para elegir la zona representativa. Se toma la mediana descartando reflejos y sombras.
 function ColorPicker({ src, value, onChange }) {
   const cv = useRef(null);
   const [pt, setPt] = useState(null);
