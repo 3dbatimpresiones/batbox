@@ -112,7 +112,8 @@ export function ContentProvider({ children }) {
     let tools, items;
     if (state.source === 'db') {
       const pub = state.rows.filter((r) => r.pubStatus === 'published');
-      tools = pub.filter((r) => r.kind === 'tool' && r.id !== 'maker-tycoon'); // los juegos van en Juegos, no en Herramientas
+      tools = pub.filter((r) => r.kind === 'tool' && r.id !== 'maker-tycoon')
+        .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));   // juegos fuera; destacadas primero, respetando el orden manual dentro de cada grupo
       items = pub.filter((r) => r.kind !== 'tool');
       // Ejemplos solo para tipos que todavía no tienen contenido real.
       for (const k of SAMPLE_KINDS) {
