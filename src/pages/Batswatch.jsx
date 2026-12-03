@@ -394,6 +394,7 @@ function Contribute({ query }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
+  const [scanNew, setScanNew] = useState(null);     // código leído que todavía no está en BATSWATCH
   const [ocr, setOcr] = useState(null);             // {busy, progress, text, colors, found[]}
   const [detected, setDetected] = useState([]);     // campos completados por escáner/OCR (se marcan para revisar)
   const labelInput = useRef(null);
@@ -424,11 +425,24 @@ function Contribute({ query }) {
   }
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const onCode = (code) => {
+  // El código de barras no trae marca ni color: se buscan en BATSWATCH; si es nuevo, se pide la foto de la etiqueta.
+  const onCode = async (code) => {
     setScanOpen(false);
     setF((x) => ({ ...x, barcode: code }));
     setDetected((d) => [...new Set([...d, 'barcode'])]);
-    notify('ok', `Código leído: ${code}`);
+    setScanNew(null);
+    let hit = null;
+    try { hit = (await swLookup({ barcode: code })).exact; } catch { /* sin conexión: sigue como código nuevo */ }
+    if (hit) {
+      const fields = { brand: hit.brand, color_name: hit.color_name, line: hit.line || '', material: hit.material, diameter: hit.diameter ? String(hit.diameter) : undefined };
+      const keys = Object.keys(fields).filter((k) => fields[k]);
+      setF((x) => { const n = { ...x }; for (const k of keys) n[k] = fields[k]; return n; });
+      setDetected((d) => [...new Set([...d, ...keys])]);
+      setTarget(hit);
+      notify('ok', `Encontrado: ${hit.brand} ${hit.color_name}. Sumá tu foto.`);
+    } else {
+      setScanNew(code);
+    }
   };
   const readLabelPhoto = async (file) => {
     if (!file) return;
@@ -501,6 +515,12 @@ function Contribute({ query }) {
               <button type="button" className="btn ghost" disabled={ocr?.busy} onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> {ocr?.busy ? `Leyendo etiqueta… ${Math.round((ocr.progress || 0) * 100)}%` : 'Leer etiqueta o caja'}</button>
               <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { readLabelPhoto(e.target.files[0]); e.target.value = ''; }} />
             </div>
+            {scanNew && !ocr && (
+              <div className="sw-ocr">
+                <b>Código {scanNew} guardado. Todavía no está en BATSWATCH: sacale una foto a la etiqueta y completo marca, material, color y diámetro.</b>
+                <button type="button" className="btn primary" onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> Sacar foto de la etiqueta</button>
+              </div>
+            )}
             {ocr && !ocr.busy && (
               <div className="sw-ocr">
                 <b>{ocr.found.length ? `Completé ${ocr.found.length} ${ocr.found.length === 1 ? 'dato' : 'datos'} (marcados en rosa): revisalos.` : 'No encontré datos claros en la etiqueta. Completalos a mano.'}</b>
