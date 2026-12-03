@@ -380,6 +380,7 @@ function Compare({ ids }) {
 }
 
 // ---------------------------------------------------------------- Aportar
+const FALLBACK_MATERIALS = ['PLA', 'PLA+', 'PETG', 'ABS', 'ASA', 'TPU', 'TPS', 'PA', 'PC', 'PLA-CF', 'PETG-CF', 'PA-CF', 'PLA-MADERA', 'OTRO'].map((c) => ({ code: c, name: c === 'PA' ? 'Nylon (PA)' : c === 'OTRO' ? 'Otro' : c }));
 const EMPTY = { brand: '', line: '', material: 'PLA', diameter: '1.75', color_name: '', sku: '', barcode: '' };
 
 function Contribute({ query }) {
@@ -435,10 +436,9 @@ function Contribute({ query }) {
     if (photos.length < 4) setPhotos((p) => [...p, { file, url: URL.createObjectURL(file), kind: 'etiqueta' }]);
     try {
       const { readLabel, detectBarcodeInFile } = await loadScan();
-      const [text, code] = await Promise.all([readLabel(file, (pr) => setOcr((o) => ({ ...o, progress: pr }))), detectBarcodeInFile(file).catch(() => null)]);
-      const parsed = parseLabel(text, cat?.brands || []);
+      const [{ text, parsed }, code] = await Promise.all([readLabel(file, (pr) => setOcr((o) => ({ ...o, progress: pr })), cat?.brands || []), detectBarcodeInFile(file).catch(() => null)]);
       const colorCandidates = parsed.colorCandidates;
-      const fields = Object.fromEntries(Object.entries(parsed.fields).filter(([k]) => ['brand', 'material', 'diameter', 'barcode', 'sku'].includes(k)));
+      const fields = Object.fromEntries(Object.entries(parsed.fields).filter(([k]) => ['brand', 'color_name', 'line', 'material', 'diameter', 'barcode', 'sku'].includes(k)));
       if (code) fields.barcode = code;
       // Solo completa campos vacíos: nunca pisa lo que el usuario ya escribió.
       const filled = Object.keys(fields).filter((k) => !f[k] || f[k] === EMPTY[k]);
@@ -516,8 +516,8 @@ function Contribute({ query }) {
               <label className={dc('brand')}>Marca *<input value={f.brand} onChange={set('brand')} list="sw-brands" placeholder="Ej.: Grilon3, Printalot, Bambu…" maxLength={60} /></label>
               <datalist id="sw-brands">{cat?.brands.map((b) => <option key={b.slug} value={b.name} />)}</datalist>
               <label className={dc('color_name')}>Nombre del color *<input value={f.color_name} onChange={set('color_name')} placeholder="Como figura en la etiqueta" maxLength={60} /></label>
-              <label>Línea comercial<input value={f.line} onChange={set('line')} placeholder="Ej.: Silk, Basic, Pro" maxLength={60} /></label>
-              <label className={dc('material')}>Material<select value={f.material} onChange={set('material')}>{cat?.materials.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
+              <label className={dc('line')}>Línea comercial<input value={f.line} onChange={set('line')} placeholder="Ej.: Silk, Basic, Pro" maxLength={60} /></label>
+              <label className={dc('material')}>Material<select value={f.material} onChange={set('material')}>{(cat?.materials?.length ? cat.materials : FALLBACK_MATERIALS).map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
               <label className={dc('diameter')}>Diámetro<select value={f.diameter} onChange={set('diameter')}><option value="1.75">1,75 mm</option><option value="2.85">2,85 mm</option></select></label>
               <label className={dc('barcode')}>Código de barras<input value={f.barcode} onChange={set('barcode')} inputMode="numeric" placeholder="EAN / UPC (opcional)" maxLength={32} /></label>
               <label className={dc('sku')}>SKU / código de producto<input value={f.sku} onChange={set('sku')} maxLength={40} /></label>
@@ -567,10 +567,10 @@ function Contribute({ query }) {
 // Cámara en vivo para leer el código de barras. Sin cámara (o sin permiso): foto del código.
 function BarcodeScanner({ onCode, onClose }) {
   const video = useRef(null);
-  const [msg, setMsg] = useState('Apuntá al código de barras de la caja o la etiqueta.');
+  const [msg, setMsg] = useState('Apuntá al código de barras (EAN/UPC) de la caja o la etiqueta, derecho y con buena luz.');
   const [live, setLive] = useState(true);
   useEffect(() => {
-    let stream, stop = false, timer;
+    let stream, stop = false, timer, last = null;
     (async () => {
       const scan = await loadScan();
       if (!scan.cameraSupported()) { setLive(false); setMsg('Este navegador no deja usar la cámara en vivo: sacale una foto al código.'); return; }
@@ -582,7 +582,12 @@ function BarcodeScanner({ onCode, onClose }) {
         const canvas = document.createElement('canvas');
         const tick = async () => {
           if (stop) return;
-          try { const code = await scan.detectBarcode(video.current, canvas); if (code && !stop) { stop = true; onCode(code); return; } } catch { /* reintenta */ }
+          try {
+            const code = await scan.detectBarcode(video.current, canvas);
+            // Se acepta cuando la misma lectura sale dos veces seguidas (evita lecturas falsas).
+            if (code && code === last && !stop) { stop = true; navigator.vibrate?.(80); onCode(code); return; }
+            last = code;
+          } catch { /* reintenta */ }
           timer = setTimeout(tick, 250);
         };
         tick();

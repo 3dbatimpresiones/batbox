@@ -1,66 +1,119 @@
-// BATSWATCH — interpretar el texto leído (OCR) de una etiqueta/caja de filamento.
+// BATSWATCH — interpretar el texto leído (OCR) de una etiqueta o caja de filamento.
+// Solo los datos que sirven para comparar colores: marca, nombre del color, línea, material, diámetro, código y SKU.
 // Regla: solo proponer lo que aparece en el texto. Nunca inventar. Todo vuelve como sugerencia editable.
 
-const MATERIALS = [
-  ['PETG-CF', /\bPETG[\s-]*CF\b/i], ['PLA-CF', /\bPLA[\s-]*CF\b/i], ['PA-CF', /\b(PA|NYLON)[\s-]*CF\b/i],
-  ['PLA+', /\bPLA\s*(\+|PLUS|PRO)\b/i], ['PETG', /\bPETG\b/i], ['ASA', /\bASA\b/i], ['ABS', /\bABS\b/i],
-  ['TPU', /\bTPU\b/i], ['TPS', /\bTPS\b/i], ['PA', /\b(NYLON|PA6|PA12)\b/i], ['PC', /\b(PC|POLICARBONATO|POLYCARBONATE)\b/i],
-  ['PLA-MADERA', /\bPLA\b.*\b(WOOD|MADERA)\b|\b(WOOD|MADERA)\b.*\bPLA\b/i], ['PLA', /\bPLA\b/i],
+// Marcas conocidas (Argentina + internacionales). Se suman las que ya existen en el catálogo.
+export const KNOWN_BRANDS = [
+  'Grilon3', 'Printalot', '3N3', 'Hellbot', 'FilaAr', 'PlastAr', 'IIIDMAX', 'GST', 'Freemover', 'Filacolor', 'Elastech', 'Diamond Filament',
+  'Bambu Lab', 'Creality', 'Elegoo', 'eSUN', 'SUNLU', 'Soleyin', 'Polymaker', 'PolyTerra', 'PolyLite', 'Prusament', 'Anycubic', 'Kingroon',
+  'Eryone', 'Overture', 'Hatchbox', 'Geeetech', 'Jayo', 'Tinmorry', 'Amolen', 'Flashforge', 'Voxelab', 'Ziro', 'Kexcelled', 'Inland',
+  'ColorFabb', 'Fillamentum', 'Spectrum', 'Formfutura', 'Fiberlogy', 'Devil Design', 'Rosa3D', 'Smart Materials', 'Extrudr', 'Das Filament',
+  'Ultimaker', 'Qidi', 'Snapmaker', 'Artillery', 'Kingfa', 'Duramic', 'Tecbears', 'Giantarm', 'Paramount 3D', 'Proto-pasta', 'Atomic',
+  'MatterHackers', 'Push Plastic', '3D-Fuel', 'Sakata', 'Ataraxia', 'Raise3D', 'Anker', 'iSANMATE', 'Yousu', 'R3D', 'Azurefilm',
 ];
-const FINISHES = [['silk', /\b(SILK|SEDA)\b/i], ['matte', /\b(MATTE?|MATE)\b/i], ['glitter', /\b(GLITTER|SPARKLE|BRILLOS?)\b/i],
-  ['marmol', /\b(MARBLE|M[AÁ]RMOL)\b/i], ['madera', /\b(WOOD|MADERA)\b/i], ['metalico', /\b(METAL(LIC|ICO)?|MET[AÁ]LICO)\b/i]];
-const PROPS = [['fotoluminiscente', /\b(GLOW|FOTOLUMINISCENTE|BRILLA EN LA OSCURIDAD)\b/i], ['termocromico', /\b(THERMO|TERMOCR[OÓ]MICO|COLOR CHANGE)/i],
-  ['rainbow', /\b(RAINBOW|ARCO[\s]?IRIS|GRADIENT|DEGRAD[EÉ])\b/i], ['dual', /\b(DUAL|TRI)[\s-]?COLOR\b|\bBICOLOR\b/i],
-  ['alta_velocidad', /\b(HIGH[\s-]?SPEED|HS|ALTA VELOCIDAD|HYPER)\b/i]];
-const COLOR_WORDS = /\b(negro|black|blanco|white|rojo|red|azul|blue|verde|green|amarillo|yellow|naranja|orange|violeta|purple|morado|rosa|pink|gris|gray|grey|plata|silver|oro|gold|dorado|marr[oó]n|brown|beige|natural|transparente|clear|cian|cyan|turquesa|celeste|magenta|bronce|cobre|copper|lila|fucsia|crema|piel|skin)\b/i;
-const NOISE = /\b(filament|filamento|diameter|di[aá]metro|net|peso|weight|kg|g\b|temp|nozzle|bed|cama|print|impresi[oó]n|made in|hecho en|www\.|http|lot|lote|sku|ean|upc)\b/i;
 
-const range = (txt, re) => {
-  const m = re.exec(txt);
-  return m ? [Number(m[1]), Number(m[2])].sort((a, b) => a - b) : null;
-};
+// Colores (español e inglés). Se usan para encontrar la línea con el nombre del color.
+const COLOR_WORDS = [
+  'negro', 'blanco', 'rojo', 'azul', 'verde', 'amarillo', 'naranja', 'violeta', 'morado', 'purpura', 'lila', 'rosa', 'rosado', 'fucsia', 'magenta',
+  'gris', 'plata', 'plateado', 'oro', 'dorado', 'bronce', 'cobre', 'marron', 'chocolate', 'beige', 'crema', 'piel', 'natural', 'transparente',
+  'cristal', 'celeste', 'turquesa', 'cian', 'bordo', 'borravino', 'oliva', 'menta', 'lima', 'salmon', 'coral', 'ocre', 'mostaza', 'arena',
+  'black', 'white', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'violet', 'lilac', 'lavender', 'pink', 'magenta', 'gray', 'grey',
+  'silver', 'gold', 'bronze', 'copper', 'brown', 'beige', 'ivory', 'cream', 'skin', 'clear', 'transparent', 'cyan', 'teal', 'turquoise',
+  'navy', 'olive', 'mint', 'lime', 'peach', 'coral', 'wine', 'burgundy', 'khaki', 'sky', 'jade', 'cobalt', 'ruby', 'galaxy', 'rainbow',
+];
+const COLOR_RE = new RegExp(`\\b(${COLOR_WORDS.join('|')})\\b`, 'i');
+// Palabras que acompañan al color en el nombre comercial (se conservan): "Azul Francia", "Matte Black", "Silk Gold".
+const NOISE = /\b(filament|filamento|diameter|di[aá]metro|net|neto|peso|weight|kg|temp|nozzle|bed|cama|print|impresi[oó]n|made|hecho|www|http|lot|lote|sku|ean|upc|warning|keep|dry|store|tolerance|toleran|spool|bobina|carrete|printing|speed)\b/i;
+
+const MATERIALS = [
+  ['PETG-CF', /\bPETG[\s-]*CF\b/], ['PLA-CF', /\bP[L1I|]A[\s-]*CF\b/], ['PA-CF', /\b(PA|NYLON)[\s-]*CF\b/],
+  ['PLA+', /\bP[L1I|]A\s*(\+|PLUS|PRO)(?![A-Z])/], ['PETG', /\bPET[\s-]?G\b/], ['ASA', /\bASA\b/], ['ABS', /\bA[B8]S\b/],
+  ['TPU', /\bTPU\b/], ['TPS', /\bTPS\b/], ['PA', /\b(NYLON|PA6|PA12)\b/], ['PC', /\b(POLICARBONATO|POLYCARBONATE)\b/],
+  ['PLA', /\bP[L1I|]A\b/],
+];
+
+const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  .replace(/0/g, 'o').replace(/1/g, 'l').replace(/5/g, 's');
+
+// Distancia de edición (para tolerar errores típicos del OCR: "Gril0n3", "Prlntalot").
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+export function findBrand(text, extra = []) {
+  const names = [...new Set([...extra, ...KNOWN_BRANDS])];
+  const words = (text || '').split(/[^A-Za-z0-9+-]+/).filter(Boolean);
+  // Ventanas de 1 a 3 palabras pegadas: "Bambu Lab" → "bambulab".
+  const grams = new Set();
+  for (let i = 0; i < words.length; i++) for (let n = 1; n <= 3 && i + n <= words.length; n++) grams.add(norm(words.slice(i, i + n).join('')));
+  let best = null;
+  for (const name of names) {
+    const k = norm(name);
+    if (k.length < 3) continue;
+    if (grams.has(k)) return name;
+    if (k.length >= 6) for (const g of grams) {
+      if (Math.abs(g.length - k.length) > 1) continue;
+      const dist = lev(g, k);
+      if (dist <= 1 && (!best || dist < best.d)) best = { name, d: dist };
+    }
+  }
+  return best?.name || null;
+}
+
+// Validación de dígito verificador EAN-8 / UPC-A (12) / EAN-13.
+export function validEan(code) {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code || '')) return false;
+  const d = code.split('').map(Number), check = d.pop();
+  const sum = d.reverse().reduce((a, n, i) => a + n * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+const clean = (l) => l.replace(/[^\p{L}\p{N} +#'&-]/gu, ' ').replace(/\s+/g, ' ').trim();
+const title = (l) => (l === l.toUpperCase() ? l.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : l);
 
 export function parseLabel(text, brands = []) {
   const raw = (text || '').replace(/\r/g, '');
   const flat = raw.replace(/\s+/g, ' ');
+  const up = flat.toUpperCase();
   const out = { fields: {}, colorCandidates: [] };
 
-  const brand = brands.map((b) => b.name).filter((n) => n.length >= 3)
-    .find((n) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}\\b`, 'i').test(flat));
+  const brand = findBrand(flat, brands.map((b) => b.name || b));
   if (brand) out.fields.brand = brand;
 
-  const mat = MATERIALS.find(([, re]) => re.test(flat));
+  const mat = MATERIALS.find(([, re]) => re.test(up));
   if (mat) out.fields.material = mat[0];
-  const fin = FINISHES.find(([, re]) => re.test(flat));
-  if (fin) out.fields.finish = fin[0];
-  const props = PROPS.filter(([, re]) => re.test(flat)).map(([c]) => c);
-  if (props.length) out.fields.props = props;
 
-  if (/\b2[.,]85\b|\b3[.,]0{1,2}\s*mm\b/i.test(flat)) out.fields.diameter = '2.85';
-  else if (/\b1[.,]75\b/.test(flat)) out.fields.diameter = '1.75';
+  // Línea comercial: palabra típica de línea/acabado ("Silk", "Matte", "Basic", "High Speed"…).
+  const line = /\b(SILK|MATTE?|BASIC|PREMIUM|HIGH\s*SPEED|HYPER|MARBLE|M[AÁ]RMOL|WOOD|MADERA|GLITTER|GALAXY|METALLIC|SPARKLE|TOUGH|RAPID|LITE|DUAL\s*COLOR|RAINBOW|SEDA)\b/.exec(up);
+  if (line) out.fields.line = title(line[1].replace(/\s+/g, ' '));
 
-  // Temperaturas: "190-220°C", "Nozzle 200~230 ℃", "Cama 50-60".
-  const T = '(\\d{3})\\s*(?:°|º|℃)?\\s*C?\\s*(?:-|–|~|a|to)\\s*(\\d{3})';
-  const nozzle = range(flat, new RegExp(`(?:nozzle|boquilla|extrus\\w*|print(?:ing)?\\s*temp\\w*|temp\\w*\\s*(?:de\\s*)?impresi\\w*)[^\\d]{0,20}${T}`, 'i')) || range(flat, new RegExp(T, 'i'));
-  if (nozzle && nozzle[0] >= 150 && nozzle[1] <= 450) { out.fields.nozzle_min = String(nozzle[0]); out.fields.nozzle_max = String(nozzle[1]); }
-  const bed = range(flat, /(?:bed|cama|plate|heated|base)[^\d]{0,20}(\d{2,3})\s*(?:°|º|℃)?\s*C?\s*(?:-|–|~|a|to)\s*(\d{2,3})/i);
-  if (bed && bed[1] <= 150) { out.fields.bed_min = String(bed[0]); out.fields.bed_max = String(bed[1]); }
+  if (/\b2[.,]85(?=\s*MM|\b)|\b3[.,]0{1,2}\s*MM/.test(up)) out.fields.diameter = '2.85';
+  else if (/\b1[.,]75(?=\s*MM|\b)/.test(up)) out.fields.diameter = '1.75';
 
-  // EAN/UPC: grupos de dígitos (a veces impresos con espacios) que den 8, 12 o 13 cifras.
-  const ean = (flat.match(/\b\d[\d ]{6,18}\d\b/g) || []).map((x) => x.replace(/ /g, '')).find((x) => [8, 12, 13].includes(x.length));
+  // EAN/UPC: grupos de dígitos (a veces impresos con espacios) con dígito verificador válido.
+  const ean = (flat.match(/\b\d[\d ]{6,18}\d\b/g) || []).map((x) => x.replace(/ /g, '')).find(validEan);
   if (ean) out.fields.barcode = ean;
   const sku = /\b(?:SKU|REF|C[OÓ]D(?:IGO)?|ITEM|ART)\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,30})/i.exec(flat);
   if (sku) out.fields.sku = sku[1];
-  const lot = /\b(?:LOT|LOTE|BATCH)\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{2,30})/i.exec(flat);
-  if (lot) out.fields.lot = lot[1];
 
-  // Nombre del color: no se adivina. Se ofrecen como opciones las líneas cortas con palabras de color.
+  // Nombre del color: líneas cortas con una palabra de color, sin la marca ni el material ni datos técnicos.
+  const brandRe = brand ? new RegExp(brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'), 'i') : null;
   const seen = new Set();
-  for (const line of raw.split('\n').map((l) => l.replace(/[^\p{L}\p{N} +#'-]/gu, ' ').replace(/\s+/g, ' ').trim())) {
-    if (line.length < 3 || line.length > 40 || NOISE.test(line) || !COLOR_WORDS.test(line)) continue;
-    const k = line.toLowerCase();
-    if (!seen.has(k)) { seen.add(k); out.colorCandidates.push(line); }
+  for (let line of raw.split('\n').map(clean)) {
+    if (brandRe) line = line.replace(brandRe, ' ');
+    line = line.replace(/\b(P[L1I]A\+?|PETG|ABS|ASA|TPU|PLA\s*PLUS|1[.,]75\s*mm|2[.,]85\s*mm|1\s*kg|filament|filamento)\b/gi, ' ')
+      .replace(/\b(silk|matte?|basic|premium|high\s*speed|hyper|seda)\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[^\p{L}]+|[^\p{L}\p{N}]+$/gu, '').trim();
+    if (line.length < 3 || line.length > 32 || NOISE.test(line) || !COLOR_RE.test(line)) continue;
+    if (line.split(' ').length > 4 || /\d{3,}/.test(line)) continue;
+    const name = title(line);
+    const k = name.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); out.colorCandidates.push(name); }
     if (out.colorCandidates.length >= 5) break;
   }
+  if (out.colorCandidates.length) out.fields.color_name = out.colorCandidates[0];
   return out;
 }
