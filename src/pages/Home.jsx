@@ -40,6 +40,7 @@ function LibraryLaunchBanner() {
 const NEW_DAYS = 14;
 function FeaturedToolBanner() {
   const { settings, tools } = useContent();
+  const { access } = useAuth();
   const cfg = settings?.featured_tool;
   // sin configurar: se muestra sola la herramienta más nueva de las últimas 2 semanas
   const recent = () => tools.filter((t) => t.publishedAt && Date.now() - new Date(t.publishedAt).getTime() < NEW_DAYS * 864e5)
@@ -49,7 +50,9 @@ function FeaturedToolBanner() {
   const isNew = tool.publishedAt && Date.now() - new Date(tool.publishedAt).getTime() < NEW_DAYS * 864e5;
   // el enlace puede venir corto (#/batcutter) o completo (https://…/batbox/#/batcutter)
   const u = tool.url || '', hash = u.startsWith('#/') ? u : /\/batbox\/?#\//.test(u) ? u.slice(u.indexOf('#/')) : null;
-  const href = hash || u || '#/tools';
+  // Makers Club: miembros → abrir (celeste); el resto → prueba de 3 días (rosa).
+  const locked = tool.access !== 'free' && access !== 'member';
+  const href = locked ? (hash || '#/acceso') : (hash || u || '#/tools');
   return (
     <a className="week-tool" href={href}>
       <div className="week-tool-art">{tool.thumb ? <img src={tool.thumb} alt="" /> : <Icon name={tool.icon || 'wrench'} size={46} />}</div>
@@ -58,7 +61,9 @@ function FeaturedToolBanner() {
         <h3>{tool.title}</h3>
         <p>{cfg?.text?.trim() || tool.description}</p>
       </div>
-      <span className="btn primary week-tool-btn"><Icon name="sparkles" size={16} /> Probalo</span>
+      {locked
+        ? <span className="btn club week-tool-btn"><Icon name="crown" size={16} /> Probalo {TRIAL_DAYS} días gratis</span>
+        : <span className="btn primary week-tool-btn"><Icon name="sparkles" size={16} /> Probalo</span>}
     </a>
   );
 }
