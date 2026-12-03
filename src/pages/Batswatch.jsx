@@ -7,6 +7,8 @@ import {
   FAMILIES, MAX_COMPARE, deltaE2000, deltaLabel, familyOf, getTray, hexToLab, hexToRgb, rgbToHsl, sampleRegion, setTray, swCards,
   swCatalog, swDeleteMine, swImg, swLookup, swReport, swSearch, swSubmit, swVariant, swView, toggleTray, uploadSwatchPhoto, removeSwatchPhotos,
 } from '../lib/swatch.js';
+import { parseLabel } from '../lib/swatchLabel.js';
+const loadScan = () => import('../lib/swatchScan.js');
 import '../styles/batswatch.css';
 
 // =====================================================================
@@ -397,6 +399,10 @@ function Contribute({ query }) {
   const [color, setColor] = useState(null);         // {hex, lab, quality, method}
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [scanOpen, setScanOpen] = useState(false);
+  const [ocr, setOcr] = useState(null);             // {busy, progress, text, colors, found[]}
+  const [detected, setDetected] = useState([]);     // campos completados por escáner/OCR (se marcan para revisar)
+  const labelInput = useRef(null);
 
   useEffect(() => {
     if (!query.v) return;
@@ -424,6 +430,36 @@ function Contribute({ query }) {
   }
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const onCode = (code) => {
+    setScanOpen(false);
+    setF((x) => ({ ...x, barcode: code }));
+    setDetected((d) => [...new Set([...d, 'barcode'])]);
+    notify('ok', `Código leído: ${code}`);
+  };
+  const readLabelPhoto = async (file) => {
+    if (!file) return;
+    setOcr({ busy: true, progress: 0 });
+    if (photos.length < 4) setPhotos((p) => [...p, { file, url: URL.createObjectURL(file), kind: 'etiqueta' }]);
+    try {
+      const { readLabel, detectBarcodeInFile } = await loadScan();
+      const [text, code] = await Promise.all([readLabel(file, (pr) => setOcr((o) => ({ ...o, progress: pr }))), detectBarcodeInFile(file).catch(() => null)]);
+      const { fields, colorCandidates } = parseLabel(text, cat?.brands || []);
+      if (code) fields.barcode = code;
+      // Solo completa campos vacíos: nunca pisa lo que el usuario ya escribió.
+      const filled = Object.keys(fields).filter((k) => k === 'props' || !f[k] || f[k] === EMPTY[k]);
+      setF((x) => {
+        const n = { ...x };
+        for (const k of filled) n[k] = k === 'props' ? [...new Set([...x.props, ...fields.props])] : fields[k];
+        return n;
+      });
+      setDetected((d) => [...new Set([...d, ...filled])]);
+      setOcr({ busy: false, text, colors: colorCandidates, found: filled });
+    } catch (e) {
+      setOcr(null);
+      notify('err', 'No se pudo leer la etiqueta: ' + (e.message || 'error'));
+    }
+  };
+  const dc = (k) => (detected.includes(k) ? ' sw-detected' : '');
   const addPhotos = (files) => {
     const list = [...files].filter((x) => x.type.startsWith('image/')).slice(0, 4 - photos.length)
       .map((file, i) => ({ file, url: URL.createObjectURL(file), kind: photos.length + i === 0 ? 'muestra' : 'bobina' }));
@@ -466,19 +502,35 @@ function Contribute({ query }) {
             <button type="button" className="btn text" onClick={() => setTarget(null)}>Cambiar</button></div>
         ) : (
           <>
+            <div className="sw-scanbar">
+              <button type="button" className="btn primary" onClick={() => setScanOpen(true)}><Icon name="grid" size={16} /> Escanear código de barras</button>
+              <button type="button" className="btn ghost" disabled={ocr?.busy} onClick={() => labelInput.current?.click()}><Icon name="clipboard" size={16} /> {ocr?.busy ? `Leyendo etiqueta… ${Math.round((ocr.progress || 0) * 100)}%` : 'Leer etiqueta o caja'}</button>
+              <input ref={labelInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { readLabelPhoto(e.target.files[0]); e.target.value = ''; }} />
+            </div>
+            {ocr && !ocr.busy && (
+              <div className="sw-ocr">
+                <b>{ocr.found.length ? `Completé ${ocr.found.length} ${ocr.found.length === 1 ? 'dato' : 'datos'} (marcados en rosa): revisalos.` : 'No encontré datos claros en la etiqueta. Completalos a mano.'}</b>
+                {ocr.colors?.length > 0 && (
+                  <div className="sw-ocr-colors"><small>¿El color es alguno de estos?</small>
+                    {ocr.colors.map((c) => <button key={c} type="button" className="chip" onClick={() => { setF((x) => ({ ...x, color_name: c })); setDetected((d) => [...new Set([...d, 'color_name'])]); }}>{c}</button>)}
+                  </div>
+                )}
+                <details><summary>Ver texto leído</summary><pre>{ocr.text}</pre></details>
+              </div>
+            )}
             <div className="sw-fields">
-              <label>Marca *<input value={f.brand} onChange={set('brand')} list="sw-brands" placeholder="Ej.: Grilon3, Printalot, Bambu…" maxLength={60} /></label>
+              <label className={dc('brand')}>Marca *<input value={f.brand} onChange={set('brand')} list="sw-brands" placeholder="Ej.: Grilon3, Printalot, Bambu…" maxLength={60} /></label>
               <datalist id="sw-brands">{cat?.brands.map((b) => <option key={b.slug} value={b.name} />)}</datalist>
-              <label>Nombre del color *<input value={f.color_name} onChange={set('color_name')} placeholder="Como figura en la etiqueta" maxLength={60} /></label>
+              <label className={dc('color_name')}>Nombre del color *<input value={f.color_name} onChange={set('color_name')} placeholder="Como figura en la etiqueta" maxLength={60} /></label>
               <label>Línea comercial<input value={f.line} onChange={set('line')} placeholder="Ej.: Silk, Basic, Pro" maxLength={60} /></label>
-              <label>Material<select value={f.material} onChange={set('material')}>{cat?.materials.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
-              <label>Acabado<select value={f.finish} onChange={set('finish')}>{cat?.finishes.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
+              <label className={dc('material')}>Material<select value={f.material} onChange={set('material')}>{cat?.materials.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
+              <label className={dc('finish')}>Acabado<select value={f.finish} onChange={set('finish')}>{cat?.finishes.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
               <label>Opacidad<select value={f.opacity} onChange={set('opacity')}>{OPACITY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-              <label>Diámetro<select value={f.diameter} onChange={set('diameter')}><option value="1.75">1,75 mm</option><option value="2.85">2,85 mm</option></select></label>
-              <label>Código de barras<input value={f.barcode} onChange={set('barcode')} inputMode="numeric" placeholder="EAN / UPC (opcional)" maxLength={32} /></label>
-              <label>SKU / código de producto<input value={f.sku} onChange={set('sku')} maxLength={40} /></label>
-              <label>Boquilla °C (fabricante)<span className="sw-pair"><input value={f.nozzle_min} onChange={set('nozzle_min')} inputMode="numeric" placeholder="mín" /><input value={f.nozzle_max} onChange={set('nozzle_max')} inputMode="numeric" placeholder="máx" /></span></label>
-              <label>Cama °C (fabricante)<span className="sw-pair"><input value={f.bed_min} onChange={set('bed_min')} inputMode="numeric" placeholder="mín" /><input value={f.bed_max} onChange={set('bed_max')} inputMode="numeric" placeholder="máx" /></span></label>
+              <label className={dc('diameter')}>Diámetro<select value={f.diameter} onChange={set('diameter')}><option value="1.75">1,75 mm</option><option value="2.85">2,85 mm</option></select></label>
+              <label className={dc('barcode')}>Código de barras<input value={f.barcode} onChange={set('barcode')} inputMode="numeric" placeholder="EAN / UPC (opcional)" maxLength={32} /></label>
+              <label className={dc('sku')}>SKU / código de producto<input value={f.sku} onChange={set('sku')} maxLength={40} /></label>
+              <label className={dc('nozzle_min')}>Boquilla °C (fabricante)<span className="sw-pair"><input value={f.nozzle_min} onChange={set('nozzle_min')} inputMode="numeric" placeholder="mín" /><input value={f.nozzle_max} onChange={set('nozzle_max')} inputMode="numeric" placeholder="máx" /></span></label>
+              <label className={dc('bed_min')}>Cama °C (fabricante)<span className="sw-pair"><input value={f.bed_min} onChange={set('bed_min')} inputMode="numeric" placeholder="mín" /><input value={f.bed_max} onChange={set('bed_max')} inputMode="numeric" placeholder="máx" /></span></label>
             </div>
             <div className="sw-props">{cat?.properties.map((p) => <button key={p.code} type="button" className={'chip' + (f.props.includes(p.code) ? ' pink' : '')} onClick={() => toggleProp(p.code)}>{p.name}</button>)}</div>
             {similar.length > 0 && (
@@ -520,13 +572,64 @@ function Contribute({ query }) {
         <h2><span>{photos[0] ? 4 : 3}</span> Datos de tu impresión (opcional)</h2>
         <div className="sw-fields">
           <label>Impresora<input value={f.printer} onChange={set('printer')} placeholder="Ej.: Bambu A1" maxLength={60} /></label>
-          <label>Lote<input value={f.lot} onChange={set('lot')} maxLength={40} /></label>
+          <label className={dc('lot')}>Lote<input value={f.lot} onChange={set('lot')} maxLength={40} /></label>
           <label className="full">Observaciones<textarea value={f.notes} onChange={set('notes')} maxLength={500} rows={3} placeholder="Cómo se ve en persona, si cambia con la luz, temperatura que usaste…" /></label>
         </div>
       </section>
 
+      {scanOpen && <BarcodeScanner onCode={onCode} onClose={() => setScanOpen(false)} />}
       {err && <p className="sw-err">{err}</p>}
       <button type="button" className="btn primary wide sw-send" disabled={busy} onClick={send}>{busy ? 'Subiendo…' : 'Publicar muestra'}</button>
+    </div>
+  );
+}
+
+// Cámara en vivo para leer el código de barras. Sin cámara (o sin permiso): foto del código.
+function BarcodeScanner({ onCode, onClose }) {
+  const video = useRef(null);
+  const [msg, setMsg] = useState('Apuntá al código de barras de la caja o la etiqueta.');
+  const [live, setLive] = useState(true);
+  useEffect(() => {
+    let stream, stop = false, timer;
+    (async () => {
+      const scan = await loadScan();
+      if (!scan.cameraSupported()) { setLive(false); setMsg('Este navegador no deja usar la cámara en vivo: sacale una foto al código.'); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        if (stop) { stream.getTracks().forEach((t) => t.stop()); return; }
+        video.current.srcObject = stream;
+        await video.current.play();
+        const canvas = document.createElement('canvas');
+        const tick = async () => {
+          if (stop) return;
+          try { const code = await scan.detectBarcode(video.current, canvas); if (code && !stop) { stop = true; onCode(code); return; } } catch { /* reintenta */ }
+          timer = setTimeout(tick, 250);
+        };
+        tick();
+      } catch {
+        setLive(false); setMsg('No se pudo abrir la cámara (¿permiso denegado?). Sacale una foto al código.');
+      }
+    })();
+    return () => { stop = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
+  }, []);
+  const fromPhoto = async (file) => {
+    if (!file) return;
+    setMsg('Buscando el código en la foto…');
+    try {
+      const code = await (await loadScan()).detectBarcodeInFile(file);
+      if (code) onCode(code); else setMsg('No encontré un código en esa foto. Probá más cerca, derecho y con buena luz.');
+    } catch { setMsg('No pude leer esa foto.'); }
+  };
+  return (
+    <div className="sw-scanner" role="dialog" aria-label="Escanear código de barras">
+      <div className="sw-scanner-box">
+        {live ? <div className="sw-scanner-view"><video ref={video} playsInline muted /><i /></div> : <div className="sw-scanner-off"><Icon name="grid" size={40} /></div>}
+        <p>{msg}</p>
+        <div className="sw-scanner-act">
+          <label className="btn ghost"><Icon name="image" size={16} /> Usar una foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => fromPhoto(e.target.files[0])} /></label>
+          <button type="button" className="btn text" onClick={onClose}>Cancelar</button>
+        </div>
+      </div>
     </div>
   );
 }

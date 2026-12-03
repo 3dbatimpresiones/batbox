@@ -1,0 +1,74 @@
+// BATSWATCH — escáner de código de barras y lector de etiquetas, 100 % en el navegador.
+// Código de barras: BarcodeDetector nativo (Chrome Android) o zxing-wasm (iPhone, PC). Se cargan solo al usarlos.
+// Etiqueta: Tesseract.js (OCR gratuito, español + inglés). La primera vez descarga ~4 MB de idioma; después queda en caché.
+import zxingWasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+
+const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'];
+const ZX_FORMATS = ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'QRCode'];
+let native = null, zx = null;
+
+async function nativeDetector() {
+  if (native !== null) return native;
+  native = false;
+  try {
+    if ('BarcodeDetector' in window) {
+      const ok = await window.BarcodeDetector.getSupportedFormats();
+      const fm = FORMATS.filter((f) => ok.includes(f));
+      if (fm.includes('ean_13')) native = new window.BarcodeDetector({ formats: fm });
+    }
+  } catch { native = false; }
+  return native;
+}
+async function zxing() {
+  if (zx) return zx;
+  const mod = await import('zxing-wasm/reader');
+  mod.prepareZXingModule({ overrides: { locateFile: (p, prefix) => (p.endsWith('.wasm') ? zxingWasmUrl : prefix + p) }, fireImmediately: true });
+  zx = mod;
+  return zx;
+}
+
+// source: <video>, <canvas> o ImageBitmap. Devuelve el primer código válido o null.
+export async function detectBarcode(source, canvas) {
+  const det = await nativeDetector();
+  if (det) {
+    try { const r = await det.detect(source); if (r[0]?.rawValue) return r[0].rawValue.trim(); } catch { /* sigue con zxing */ }
+  }
+  const w = source.videoWidth || source.width, h = source.videoHeight || source.height;
+  if (!w || !h) return null;
+  const c = canvas || document.createElement('canvas');
+  const k = Math.min(1, 1280 / Math.max(w, h));
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(source, 0, 0, c.width, c.height);
+  const { readBarcodesFromImageData } = await zxing();
+  const res = await readBarcodesFromImageData(ctx.getImageData(0, 0, c.width, c.height), { formats: ZX_FORMATS, tryHarder: true, maxNumberOfSymbols: 1 });
+  return res.find((r) => r.isValid)?.text?.trim() || null;
+}
+
+export async function detectBarcodeInFile(file) {
+  const bmp = await createImageBitmap(file);
+  try { return await detectBarcode(bmp); } finally { bmp.close?.(); }
+}
+
+export const cameraSupported = () => !!navigator.mediaDevices?.getUserMedia && window.isSecureContext;
+
+// OCR de la foto de una etiqueta. onProgress(0..1). Devuelve el texto plano.
+export async function readLabel(file, onProgress) {
+  const { createWorker } = await import('tesseract.js');
+  const bmp = await createImageBitmap(file);
+  // Mejor lectura: lado mayor ~2000 px y escala de grises con contraste.
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const ctx = c.getContext('2d');
+  ctx.filter = 'grayscale(1) contrast(1.35)';
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  const worker = await createWorker(['spa', 'eng'], 1, {
+    logger: (m) => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); },
+  });
+  try {
+    const { data } = await worker.recognize(c);
+    return data.text || '';
+  } finally { await worker.terminate(); }
+}

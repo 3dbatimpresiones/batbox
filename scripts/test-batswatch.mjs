@@ -140,5 +140,24 @@ const lab = C.hexToLab('#FF0000');
 check(Math.abs(lab[0] - 53.24) < 0.05 && Math.abs(lab[1] - 80.09) < 0.05 && Math.abs(lab[2] - 67.2) < 0.05, 'sRGB rojo → Lab ' + lab);
 check(C.familyOf('#1D4ED8') === 'azul' && C.familyOf('#F5F5F5') === 'blanco' && C.familyOf('#111111') === 'negro' && C.familyOf('#2A9D55') === 'verde', 'familias');
 
+// 10. Lectura de etiquetas (OCR → campos sugeridos; nunca inventa)
+const { parseLabel } = await import('../src/lib/swatchLabel.js');
+const L1 = parseLabel(`GRILON3
+PLA SILK
+Azul Francia
+Diámetro 1.75 mm  Peso neto 1 kg
+Temp. de impresión 190-220°C
+Cama 50-60 °C
+LOTE: A2311
+7 790123 456789`, [{ name: 'Grilon3' }, { name: 'Printalot' }]);
+check(L1.fields.brand === 'Grilon3' && L1.fields.material === 'PLA' && L1.fields.finish === 'silk', 'etiqueta: marca/material/acabado ' + JSON.stringify(L1.fields));
+check(L1.fields.nozzle_min === '190' && L1.fields.nozzle_max === '220' && L1.fields.bed_min === '50' && L1.fields.bed_max === '60', 'etiqueta: temperaturas');
+check(L1.fields.diameter === '1.75' && L1.fields.lot === 'A2311' && L1.fields.barcode === '7790123456789', 'etiqueta: diámetro/lote/EAN');
+check(L1.colorCandidates[0] === 'Azul Francia', 'etiqueta: color candidato ' + L1.colorCandidates);
+const L2 = parseLabel('PETG High Speed Filament 1.75mm Nozzle 230~250℃ Bed 70-80℃ Black', []);
+check(L2.fields.material === 'PETG' && L2.fields.nozzle_min === '230' && L2.fields.bed_max === '80' && L2.fields.props?.includes('alta_velocidad') && !L2.fields.brand, 'etiqueta inglés: PETG HS, sin marca inventada');
+const L3 = parseLabel('texto ilegible ###', [{ name: 'Grilon3' }]);
+check(Object.keys(L3.fields).length === 0 && L3.colorCandidates.length === 0, 'texto basura → nada sugerido');
+
 console.log(`BATSWATCH 096: ${ok} OK, ${bad} fallas`);
 process.exit(bad ? 1 : 0);
