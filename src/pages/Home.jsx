@@ -47,7 +47,9 @@ function FeaturedToolBanner() {
   const tool = !cfg ? recent() : cfg.enabled ? tools.find((t) => t.id === cfg.id) : null;
   if (!tool) return null;
   const isNew = tool.publishedAt && Date.now() - new Date(tool.publishedAt).getTime() < NEW_DAYS * 864e5;
-  const href = tool.url?.startsWith('#/') ? tool.url : '#/ver/' + tool.id;
+  // el enlace puede venir corto (#/batcutter) o completo (https://…/batbox/#/batcutter)
+  const u = tool.url || '', hash = u.startsWith('#/') ? u : /\/batbox\/?#\//.test(u) ? u.slice(u.indexOf('#/')) : null;
+  const href = hash || u || '#/tools';
   return (
     <a className="week-tool" href={href}>
       <div className="week-tool-art">{tool.thumb ? <img src={tool.thumb} alt="" /> : <Icon name={tool.icon || 'wrench'} size={46} />}</div>
