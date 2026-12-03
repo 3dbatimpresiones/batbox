@@ -138,6 +138,12 @@ await test('mango redondeado con letras: una sola pieza, sin restos sueltos', ()
   for (const handle of ['round', 'chamfer']) { const b = buildCutter(M, loops, { ...DEFAULTS, kind: 'imprint', imprintMark: 'cut', handle }); assert.ok(b.manifold.decompose().every((x) => x.volume() >= 0.5), 'sin restos de volumen 0'); b.manifold.delete(); }
 });
 await test('base 0 con marcado no rompe (placa mínima)', () => { const b = buildCutter(M, shapeLoops('heart', 60), { ...DEFAULTS, kind: 'imprint', baseH: 0 }); assert.equal(b.manifold.status(), 'NoError'); b.manifold.delete(); });
+await test('barras centradoras: menos material y una sola pieza', () => {
+  const L = shapeLoops('star', 80), ink = shapeLoops('circle', 30);
+  const v = (cb) => { const b = buildCutter(M, ink, { ...DEFAULTS, kind: 'imprint', imprintMark: 'neg', centerBars: cb, close: 0, draft: false }, L); const r = [b.manifold.volume(), b.manifold.decompose().length]; b.manifold.delete(); return r; };
+  const [vb, nb] = v(true), [vs] = v(false); console.log(`   con barras ${vb.toFixed(0)} mm³ / rellena ${vs.toFixed(0)} mm³`);
+  assert.ok(vb < vs * 0.95, 'no ahorró material'); assert.equal(nb, 1);
+});
 await test('error claro si no hay dibujo', () => assert.throws(() => buildCutter(M, [], DEFAULTS), /ningún dibujo/));
 await test('exporta STL, 3MF y SVG', async () => {
   const mesh = plainMesh(built.manifold), stl = binarySTL(mesh, 'prueba');

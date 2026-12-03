@@ -10,12 +10,12 @@ import { blurField, contourField } from './contour.js';
 export const DEFAULTS = {
   size: 80,            // lado más largo (mm)
   bladeDepth: 12.5,    // altura de la cuchilla sobre la base
-  bladeT: 0.8,         // grosor de la cuchilla
-  sharp: true, tipW: 0.4, chamferH: 2,
+  bladeT: 1.2,         // grosor de la cuchilla
+  sharp: true, tipW: 0.8, chamferH: 2,
   extra: false, extraT: 0.4, extraDepth: 8,
   inward: false,
   baseH: 3.5, baseW: 4, handle: 'rect',   // rect | chamfer | round
-  threshold: 128, invert: false, smooth: 2, close: 0.6, parts: 'largest', outlineMode: 'exact', grow: 3, kind: 'cutter', imprintGap: 3, imprintMark: 'neg', minLine: 0.8, // exact | silhouette
+  threshold: 128, invert: false, smooth: 2, close: 0.6, parts: 'largest', outlineMode: 'exact', grow: 3, kind: 'cutter', imprintGap: 3, imprintMark: 'neg', centerBars: true, minLine: 0.8, // exact | silhouette
   minDetail: 3,        // mm: avisa si hay zonas más angostas
 };
 
@@ -106,6 +106,25 @@ function bevel(outerPolys, amount, zTop, z0 = null, profile = null) {
   };
 }
 const norm = ([x, y]) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+
+// Placa con barras centradoras: en vez de una base rellena, un borde + el dibujo + una rejilla
+// de barras. Ahorra material y tiempo. Si alguna isla queda suelta se achica la rejilla; si aun
+// así no queda todo unido, vuelve a la placa entera.
+function barPlate(CS, keep, outline, need, SEG, issues) {
+  const b = outline.bounds(), x0 = b.min[0], y0 = b.min[1], x1 = b.max[0], y1 = b.max[1];
+  const rim = keep(outline.subtract(keep(outline.offset(-3, 'Round', 2, SEG))));
+  const core = keep(CS.union([rim, keep(need.intersect(outline))]));
+  for (const S of [16, 9]) {
+    const bars = [];
+    for (let x = x0 + ((x1 - x0) % S) / 2; x <= x1; x += S) bars.push(CS.square([2.4, y1 - y0 + 2]).translate([x - 1.2, y0 - 1]));
+    for (let y = y0 + ((y1 - y0) % S) / 2; y <= y1; y += S) bars.push(CS.square([x1 - x0 + 2, 2.4]).translate([x0 - 1, y - 1.2]));
+    const grid = keep(CS.union(bars)); bars.forEach((q) => q.delete());
+    const plate = keep(keep(CS.union([core, keep(grid.intersect(outline))])).intersect(outline));
+    if (plate.decompose().length === 1) return plate;
+  }
+  issues.push({ level: 'info', text: 'Barras centradoras: el dibujo tiene partes sueltas, se usó la placa entera.' });
+  return outline;
+}
 
 // ---------- geometría ----------
 // El modelo sale ESPEJADO en X: se imprime con el filo hacia arriba y al darlo
@@ -200,19 +219,19 @@ export function buildCutter(M, loops, p0 = {}, silLoops = null) {
       if (R0.isEmpty()) issues.push({ level: 'warn', text: 'No quedó dibujo para calar adentro de la silueta.' });
       else {
         const walls = keep(keep(keep(R0.offset(p.bladeT, 'Round', 2, SEG)).subtract(R0)).intersect(outline));
-        solids.push(slab(outline, 0, p.baseH));   // placa entera: mantiene unidas las islas (centros de letras)
+        solids.push(slab(p.centerBars ? barPlate(CS, keep, outline, keep(R0.offset(p.bladeT + 0.6, 'Round', 2, SEG)), SEG, issues) : outline, 0, p.baseH));
         solids.push(slab(walls, p.baseH - 0.01, H));
         const islands = R0.toPolygons().length - R0.decompose().length;
         if (islands > 0) issues.push({ level: 'info', text: `Calado: ${islands} hueco(s) interior(es) de letras (como el centro de la "e" o la "o") se caen al cortar, como en cualquier esténcil.` });
       }
     } else if (p.kind === 'imprint') {
-      solids.push(slab(outline, 0, p.baseH));
       const inside = keep(outline.offset(-0.2, 'Round', 2, SEG));
       let inkIn = keep(ink.intersect(inside));
       // líneas más finas que minLine no se imprimen bien: se engrosan
       if (p.minLine > 0) inkIn = keep(keep(keep(inkIn.offset(p.minLine / 2, 'Round', 2, SEG)).offset(-p.minLine / 2, 'Round', 2, SEG)).intersect(inside));
       const region = p.imprintMark === 'pos' ? keep(inside.subtract(inkIn)) : inkIn;
       const top = Math.max(p.baseH + 1, H - Math.max(0, p.imprintGap));
+      solids.push(slab(p.centerBars && !region.isEmpty() ? barPlate(CS, keep, outline, keep(region.offset(0.8, 'Round', 2, SEG)), SEG, issues) : outline, 0, p.baseH));
       if (!region.isEmpty()) solids.push(slab(region, p.baseH - 0.01, top));
       else issues.push({ level: 'warn', text: 'No quedó dibujo para marcar adentro de la silueta.' });
     }

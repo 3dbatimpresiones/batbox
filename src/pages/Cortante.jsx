@@ -246,6 +246,7 @@ export default function Cortante() {
               {p.imprintMark === 'cut' && <p className="ct-note">Calado: el dibujo se corta de lado a lado y la galletita queda como un esténcil.</p>}
               <Num label="Margen de la silueta" value={p.grow} onChange={set('grow')} min={0.5} max={15} step={0.5} />
               {p.imprintMark !== 'cut' && <Num label="Retroceso del marcado" value={p.imprintGap} onChange={set('imprintGap')} min={0} max={Math.max(1, p.bladeDepth - 1)} step={0.5} hint="Cuánto más bajo que el filo queda el dibujo: con masa de 6 mm y 3 mm de retroceso, marca 3 mm" />}
+              <Toggle label="Barras centradoras (ahorra material)" value={p.centerBars} onChange={set('centerBars')} hint="La placa de atrás se arma con barras en vez de ir rellena: menos plástico y menos tiempo de impresión" />
               <Num label="Grosor mínimo de línea" value={p.minLine} onChange={set('minLine')} min={0} max={3} step={0.1} hint="Las líneas más finas se engrosan para que se impriman y marquen bien" />
             </> : <p className="ct-note">Corta siguiendo el contorno del dibujo. Para formas llenas (siluetas, figuras).</p>}
           </section>
@@ -262,6 +263,7 @@ export default function Cortante() {
             <Toggle label="Filo afilado (chaflán en la punta)" value={p.sharp} onChange={set('sharp')} />
             {p.sharp && <>
               <Num label="Ancho de la punta" value={p.tipW} onChange={set('tipW')} min={0.2} max={Math.max(0.2, p.bladeT)} step={0.05} />
+              {p.tipW < 0.8 && <p className="ct-note">Con menos de 0,8 mm la punta queda de una sola pared y el laminador puede saltearla o llenarla de costuras. Recomendado: 0,8 mm (dos pasadas de boquilla 0,4).</p>}
               <Num label="Alto del chaflán" value={p.chamferH} onChange={set('chamferH')} min={0.5} max={6} step={0.1} />
             </>}
             <Toggle label="Refuerzo en la parte baja" value={p.extra} onChange={set('extra')} hint="Engrosa la cuchilla cerca de la base para que no se doble" />
