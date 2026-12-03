@@ -69,7 +69,7 @@ function Card({ c, inTray }) {
         <div className="sw-card-body">
           <b>{c.color_name}</b>
           <small>{c.brand}{c.line ? ` · ${c.line}` : ''}</small>
-          <div className="sw-card-meta"><span className="chip cat">{c.material}</span>{c.finish !== 'estandar' && <span className="chip">{c.finish}</span>}<span className="sw-n"><Icon name="image" size={12} /> {c.samples}</span></div>
+          <div className="sw-card-meta"><span className="chip cat">{c.material}</span><span className="sw-n"><Icon name="image" size={12} /> {c.samples}</span></div>
         </div>
       </a>
       <button type="button" className={'sw-cmp-btn' + (inTray ? ' on' : '')} onClick={() => toggleTray(c)} title="Comparar">
@@ -83,7 +83,7 @@ function Card({ c, inTray }) {
 function Discover({ query }) {
   const cat = useCatalog();
   const tray = useTray();
-  const [f, setF] = useState({ q: query.q || '', brand: query.marca || '', material: query.material || '', finish: '', family: query.familia || '', opacity: '', prop: '', sort: 'recent' });
+  const [f, setF] = useState({ q: query.q || '', brand: query.marca || '', material: query.material || '', family: query.familia || '', sort: 'recent' });
   const [hex, setHex] = useState(query.hex ? '#' + query.hex.replace('#', '') : '');
   const [res, setRes] = useState(null);
   const [more, setMore] = useState(false);
@@ -145,9 +145,6 @@ function Discover({ query }) {
         <div className="sw-selects">
           <select value={f.brand} onChange={set('brand')}><option value="">Todas las marcas</option>{cat?.brands.filter((b) => b.variants).map((b) => <option key={b.slug} value={b.slug}>{b.name} ({b.variants})</option>)}</select>
           <select value={f.material} onChange={set('material')}><option value="">Todos los materiales</option>{cat?.materials.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select>
-          <select value={f.finish} onChange={set('finish')}><option value="">Todos los acabados</option>{cat?.finishes.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select>
-          <select value={f.opacity} onChange={set('opacity')}><option value="">Cualquier opacidad</option>{OPACITY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <select value={f.prop} onChange={set('prop')}><option value="">Propiedades especiales</option>{cat?.properties.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select>
           {!hex && <select value={f.sort} onChange={set('sort')}><option value="recent">Últimos cargados</option><option value="popular">Más vistos</option><option value="samples">Más muestras</option><option value="name">Nombre</option></select>}
         </div>
         <div className="sw-families">
@@ -245,14 +242,11 @@ function VariantPage({ slug }) {
           <div className="section-label">{v.brand}{v.line ? ` · ${v.line}` : ''}</div>
           <h1>{v.color_name}</h1>
           <div className="chips">
-            <span className="chip cat">{v.material}</span><span className="chip">{v.finish}</span>
-            <span className="chip">{OPACITY.find((o) => o[0] === v.opacity)?.[1]}</span><span className="chip">{v.diameter} mm</span>
-            {v.props.map((p) => <span key={p} className="chip pink">{p}</span>)}
+            <span className="chip cat">{v.material}</span>
+            <span className="chip">{v.diameter} mm</span>
             {v.status === 'hidden' && <span className="chip warn">Oculto</span>}
           </div>
           <dl className="sw-dl">
-            {(v.nozzle[0] || v.nozzle[1]) && <><dt>Boquilla (fabricante)</dt><dd>{v.nozzle.filter(Boolean).join('–')} °C</dd></>}
-            {(v.bed[0] || v.bed[1]) && <><dt>Cama (fabricante)</dt><dd>{v.bed.filter(Boolean).join('–')} °C</dd></>}
             {v.sku && <><dt>SKU</dt><dd>{v.sku}</dd></>}
             {v.barcodes.length > 0 && <><dt>Código</dt><dd>{v.barcodes.join(', ')}</dd></>}
             <dt>Muestras</dt><dd>{v.samples} · {v.views} vistas</dd>
@@ -281,7 +275,7 @@ function VariantPage({ slug }) {
               <Swatch hex={s.hex} size="sm" />
               <div>
                 <b>{s.author}</b> <small>{new Date(s.created_at).toLocaleDateString('es-AR')}</small>
-                <small className="sw-sub-meta">{[s.hex, s.method !== 'foto' && SOURCE[s.method], s.quality != null && `Calidad de foto ${s.quality}/100`, s.printer, s.lot && `Lote ${s.lot}`].filter(Boolean).join(' · ')}</small>
+                <small className="sw-sub-meta">{[s.hex, s.method !== 'foto' && SOURCE[s.method], s.quality != null && `Calidad de foto ${s.quality}/100`].filter(Boolean).join(' · ')}</small>
                 {s.notes && <p>{s.notes}</p>}
                 {s.status === 'hidden' && <small className="sw-err">Oculto (revisión)</small>}
               </div>
@@ -371,7 +365,7 @@ function Compare({ ids }) {
               <div className="sw-cmp-block" style={{ background: c.hex || '#2a335e', color: textOn(c.hex) }}>{c.hex || '—'}</div>
               <div className="sw-cmp-info">
                 <a href={`#/batswatch/f/${c.slug}`}><b>{c.color_name}</b></a>
-                <small>{c.brand} · {c.material}{c.finish !== 'estandar' ? ` ${c.finish}` : ''}</small>
+                <small>{c.brand} · {c.material}</small>
                 <small>{c.samples} {c.samples === 1 ? 'muestra' : 'muestras'}</small>
                 {d != null && <small className="sw-cmp-de">vs. {base.color_name}: ΔE {d.toFixed(1)} · {deltaLabel(d)}</small>}
                 <button type="button" className="btn text" onClick={() => { setTray(getTray().filter((t) => t.id !== c.id)); navigate(`/batswatch/comparar?ids=${cards.filter((x) => x.id !== c.id).map((x) => x.id).join(',')}`); }}><Icon name="x" size={13} /> Quitar</button>
@@ -386,8 +380,7 @@ function Compare({ ids }) {
 }
 
 // ---------------------------------------------------------------- Aportar
-const EMPTY = { brand: '', line: '', material: 'PLA', finish: 'estandar', diameter: '1.75', color_name: '', opacity: 'opaco', props: [], sku: '', barcode: '',
-  nozzle_min: '', nozzle_max: '', bed_min: '', bed_max: '', printer: '', lot: '', notes: '' };
+const EMPTY = { brand: '', line: '', material: 'PLA', diameter: '1.75', color_name: '', sku: '', barcode: '' };
 
 function Contribute({ query }) {
   const { user, signIn, notify, access } = useAuth();
@@ -443,13 +436,15 @@ function Contribute({ query }) {
     try {
       const { readLabel, detectBarcodeInFile } = await loadScan();
       const [text, code] = await Promise.all([readLabel(file, (pr) => setOcr((o) => ({ ...o, progress: pr }))), detectBarcodeInFile(file).catch(() => null)]);
-      const { fields, colorCandidates } = parseLabel(text, cat?.brands || []);
+      const parsed = parseLabel(text, cat?.brands || []);
+      const colorCandidates = parsed.colorCandidates;
+      const fields = Object.fromEntries(Object.entries(parsed.fields).filter(([k]) => ['brand', 'material', 'diameter', 'barcode', 'sku'].includes(k)));
       if (code) fields.barcode = code;
       // Solo completa campos vacíos: nunca pisa lo que el usuario ya escribió.
-      const filled = Object.keys(fields).filter((k) => k === 'props' || !f[k] || f[k] === EMPTY[k]);
+      const filled = Object.keys(fields).filter((k) => !f[k] || f[k] === EMPTY[k]);
       setF((x) => {
         const n = { ...x };
-        for (const k of filled) n[k] = k === 'props' ? [...new Set([...x.props, ...fields.props])] : fields[k];
+        for (const k of filled) n[k] = fields[k];
         return n;
       });
       setDetected((d) => [...new Set([...d, ...filled])]);
@@ -465,7 +460,6 @@ function Contribute({ query }) {
       .map((file, i) => ({ file, url: URL.createObjectURL(file), kind: photos.length + i === 0 ? 'muestra' : 'bobina' }));
     setPhotos([...photos, ...list]);
   };
-  const toggleProp = (code) => setF({ ...f, props: f.props.includes(code) ? f.props.filter((x) => x !== code) : [...f.props, code] });
 
   const send = async () => {
     setErr('');
@@ -477,7 +471,7 @@ function Contribute({ query }) {
       for (const p of photos) up.push({ ...(await uploadSwatchPhoto(user.id, p.file)), kind: p.kind });
       const payload = target ? { variant_id: target.id } : { ...f, family: color ? familyOf(color.hex) : null };
       const r = await swSubmit({
-        ...payload, barcode: f.barcode || null, printer: f.printer, lot: f.lot, notes: f.notes,
+        ...payload, barcode: f.barcode || null,
         hex: color?.hex || null, lab: color?.lab || null, method: color?.method || 'foto', quality: color?.quality ?? null, images: up,
       });
       notify('ok', '¡Gracias! Tu muestra ya está publicada.');
@@ -524,15 +518,10 @@ function Contribute({ query }) {
               <label className={dc('color_name')}>Nombre del color *<input value={f.color_name} onChange={set('color_name')} placeholder="Como figura en la etiqueta" maxLength={60} /></label>
               <label>Línea comercial<input value={f.line} onChange={set('line')} placeholder="Ej.: Silk, Basic, Pro" maxLength={60} /></label>
               <label className={dc('material')}>Material<select value={f.material} onChange={set('material')}>{cat?.materials.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
-              <label className={dc('finish')}>Acabado<select value={f.finish} onChange={set('finish')}>{cat?.finishes.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
-              <label>Opacidad<select value={f.opacity} onChange={set('opacity')}>{OPACITY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
               <label className={dc('diameter')}>Diámetro<select value={f.diameter} onChange={set('diameter')}><option value="1.75">1,75 mm</option><option value="2.85">2,85 mm</option></select></label>
               <label className={dc('barcode')}>Código de barras<input value={f.barcode} onChange={set('barcode')} inputMode="numeric" placeholder="EAN / UPC (opcional)" maxLength={32} /></label>
               <label className={dc('sku')}>SKU / código de producto<input value={f.sku} onChange={set('sku')} maxLength={40} /></label>
-              <label className={dc('nozzle_min')}>Boquilla °C (fabricante)<span className="sw-pair"><input value={f.nozzle_min} onChange={set('nozzle_min')} inputMode="numeric" placeholder="mín" /><input value={f.nozzle_max} onChange={set('nozzle_max')} inputMode="numeric" placeholder="máx" /></span></label>
-              <label className={dc('bed_min')}>Cama °C (fabricante)<span className="sw-pair"><input value={f.bed_min} onChange={set('bed_min')} inputMode="numeric" placeholder="mín" /><input value={f.bed_max} onChange={set('bed_max')} inputMode="numeric" placeholder="máx" /></span></label>
             </div>
-            <div className="sw-props">{cat?.properties.map((p) => <button key={p.code} type="button" className={'chip' + (f.props.includes(p.code) ? ' pink' : '')} onClick={() => toggleProp(p.code)}>{p.name}</button>)}</div>
             {similar.length > 0 && (
               <div className="sw-similar">
                 <b>{similar[0].exact ? 'Este código ya está en BATSWATCH:' : '¿Es alguno de estos? Sumá tu muestra ahí en vez de crear otro:'}</b>
@@ -545,7 +534,7 @@ function Contribute({ query }) {
 
       <section className="card sw-step">
         <h2><span>2</span> Fotos (hasta 4)</h2>
-        <p className="sw-note">Luz blanca, fondo neutro, sin filtros. La primera debería ser la pieza impresa. Se quitan los datos de ubicación de la foto antes de subirla.</p>
+        <p className="sw-note">Luz blanca, fondo neutro, sin filtros. La primera debería ser la pieza impresa o la bobina. Se quitan los datos de ubicación de la foto antes de subirla.</p>
         <div className="sw-up">
           {photos.map((p, i) => (
             <div key={i} className="sw-up-item">
@@ -567,15 +556,6 @@ function Contribute({ query }) {
           <ColorPicker src={photos[0].url} value={color} onChange={setColor} />
         </section>
       )}
-
-      <section className="card sw-step">
-        <h2><span>{photos[0] ? 4 : 3}</span> Datos de tu impresión (opcional)</h2>
-        <div className="sw-fields">
-          <label>Impresora<input value={f.printer} onChange={set('printer')} placeholder="Ej.: Bambu A1" maxLength={60} /></label>
-          <label className={dc('lot')}>Lote<input value={f.lot} onChange={set('lot')} maxLength={40} /></label>
-          <label className="full">Observaciones<textarea value={f.notes} onChange={set('notes')} maxLength={500} rows={3} placeholder="Cómo se ve en persona, si cambia con la luz, temperatura que usaste…" /></label>
-        </div>
-      </section>
 
       {scanOpen && <BarcodeScanner onCode={onCode} onClose={() => setScanOpen(false)} />}
       {err && <p className="sw-err">{err}</p>}
