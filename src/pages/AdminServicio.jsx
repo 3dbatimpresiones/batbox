@@ -4,6 +4,7 @@ import { useContent } from '../data/ContentContext.jsx';
 import * as api from '../lib/adminApi.js';
 import Icon from '../components/Icon.jsx';
 import { Confirm, Empty } from '../components/ui.jsx';
+import { CropEditor, Framed } from '../components/Framed.jsx';
 import { PF_CATEGORIES, pfDelete, pfImg, pfList, pfRemovePhotos, pfSave, pfUpload } from '../lib/servicio.js';
 
 // Panel admin → "Catálogo clientes": trabajos que ve un cliente en #/servicio.
@@ -13,6 +14,7 @@ function Editor({ work, onDone, onCancel }) {
   const { notify } = useAuth();
   const [w, setW] = useState(work);
   const [busy, setBusy] = useState(false);
+  const [frame, setFrame] = useState(null); // { i, crop }
   const [added, setAdded] = useState([]); // fotos subidas en esta edición (se borran si se cancela)
   const set = (k) => (e) => setW({ ...w, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const addPhotos = async (files) => {
@@ -52,8 +54,9 @@ function Editor({ work, onDone, onCancel }) {
       <div className="pf-photos">
         {w.images.map((im, i) => (
           <div key={im.path} className="pf-ph">
-            <img src={pfImg(im.thumb || im.path)} alt="" />
+            <Framed src={pfImg(im.thumb || im.path)} crop={im.crop} />
             {i === 0 && <span>Portada</span>}
+            <button type="button" className="pf-frame-btn" onClick={() => setFrame({ i, crop: im.crop })}>Encuadrar</button>
             <div>
               <button type="button" onClick={() => move(i, -1)} aria-label="Antes"><Icon name="arrowLeft" size={13} /></button>
               <button type="button" onClick={() => setW({ ...w, images: w.images.filter((_, j) => j !== i) })} aria-label="Quitar"><Icon name="trash" size={13} /></button>
@@ -63,6 +66,19 @@ function Editor({ work, onDone, onCancel }) {
         ))}
         {w.images.length < 8 && <label className="pf-add">{busy ? <div className="spinner" /> : <><Icon name="image" size={22} /><small>Sumar fotos</small></>}<input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} /></label>}
       </div>
+      {frame && (
+        <div className="sv-modal" onClick={() => setFrame(null)}>
+          <div className="pf-frame-box" onClick={(e) => e.stopPropagation()}>
+            <b>Encuadrar foto</b>
+            <small>Arrastrá para mover. Con la rueda o la barra acercás o alejás. Así se ve en las tarjetas y en la ficha.</small>
+            <CropEditor src={pfImg(w.images[frame.i].path)} W={w.images[frame.i].w || 1000} H={w.images[frame.i].h || 1000} value={frame.crop} onChange={(c) => { frame.crop = c; }} />
+            <div className="pf-actions">
+              <button type="button" className="btn ghost" onClick={() => setFrame(null)}>Cancelar</button>
+              <button type="button" className="btn primary" onClick={() => { const im = [...w.images]; im[frame.i] = { ...im[frame.i], crop: frame.crop }; setW({ ...w, images: im }); setFrame(null); }}>Listo</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="pf-actions">
         <button type="button" className="btn ghost" onClick={cancel} disabled={busy}>Cancelar</button>
         <button type="button" className="btn primary" onClick={save} disabled={busy}>Guardar</button>
@@ -107,7 +123,7 @@ export default function AdminServicio() {
             <div className="pf-list">
               {list.map((w) => (
                 <div key={w.id} className="card pf-row">
-                  <div className="pf-row-img">{w.images?.[0] ? <img src={pfImg(w.images[0].thumb || w.images[0].path)} alt="" /> : <Icon name="image" size={20} />}</div>
+                  <div className="pf-row-img">{w.images?.[0] ? <Framed src={pfImg(w.images[0].thumb || w.images[0].path)} crop={w.images[0].crop} /> : <Icon name="image" size={20} />}</div>
                   <div className="pf-row-txt">
                     <b>{w.title}</b>
                     <small>{w.category} · {w.images?.length || 0} foto(s){w.featured ? ' · Destacado' : ''}</small>

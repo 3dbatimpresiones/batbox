@@ -3,6 +3,7 @@ import { useContent } from '../data/ContentContext.jsx';
 import { navigate } from '../lib/router.js';
 import Icon from '../components/Icon.jsx';
 import { pfImg, pfList, waLink } from '../lib/servicio.js';
+import { Framed } from '../components/Framed.jsx';
 import portrait from '../sobremi/assets/sobre-mi-retrato.webp';
 import '../styles/servicio.css';
 
@@ -32,7 +33,7 @@ function WorkCard({ w, onOpen }) {
   const cover = w.images?.[0];
   return (
     <button type="button" className="sv-card" onClick={() => onOpen(w)}>
-      <div className="sv-card-img">{cover ? <img src={pfImg(cover.thumb || cover.path)} alt={w.title} loading="lazy" /> : <Icon name="image" size={28} />}</div>
+      <div className="sv-card-img">{cover ? <Framed src={pfImg(cover.thumb || cover.path)} crop={cover.crop} alt={w.title} /> : <Icon name="image" size={28} />}</div>
       <div className="sv-card-body">
         <small>{w.category}</small>
         <b>{w.title}</b>
@@ -56,8 +57,8 @@ function WorkModal({ w, wa, onClose }) {
       <div className="sv-modal-box" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="sv-close" onClick={onClose} aria-label="Cerrar"><Icon name="x" size={18} /></button>
         <div className="sv-gallery">
-          {imgs[i] ? <img src={pfImg(imgs[i].path)} alt={w.title} /> : <div className="sv-noimg"><Icon name="image" size={40} /></div>}
-          {imgs.length > 1 && <div className="sv-thumbs">{imgs.map((im, j) => <button key={j} type="button" className={j === i ? 'on' : ''} onClick={() => setI(j)}><img src={pfImg(im.thumb || im.path)} alt="" /></button>)}</div>}
+          {imgs[i] ? <div className="sv-main"><Framed key={i} src={pfImg(imgs[i].path)} crop={imgs[i].crop} alt={w.title} loading="eager" /></div> : <div className="sv-noimg"><Icon name="image" size={40} /></div>}
+          {imgs.length > 1 && <div className="sv-thumbs">{imgs.map((im, j) => <button key={j} type="button" className={j === i ? 'on' : ''} onClick={() => setI(j)}><Framed src={pfImg(im.thumb || im.path)} crop={im.crop} /></button>)}</div>}
         </div>
         <div className="sv-info">
           <small className="sv-cat">{w.category}</small>

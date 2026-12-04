@@ -73,7 +73,8 @@ export async function pfUpload(file) {
     sb.storage.from(BUCKET).remove([path, thumb_path]).catch(() => {});
     throw new Error((a.error || b.error).message || 'No se pudo subir la foto.');
   }
-  return { path, thumb: thumb_path, w: main.w, h: main.h };
+  const s = Math.min(main.w, main.h);
+  return { path, thumb: thumb_path, w: main.w, h: main.h, crop: { x: (main.w - s) / 2 / main.w, y: (main.h - s) / 2 / main.h, w: s / main.w, h: s / main.h } };
 }
 
 export function pfRemovePhotos(images) {
