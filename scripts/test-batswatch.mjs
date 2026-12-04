@@ -32,6 +32,7 @@ await db.exec(`
     target_type text, target_id text, note text, created_at timestamptz not null default now());
 `);
 await db.exec(readFileSync(join(root, 'supabase/096_batbox_batswatch.sql'), 'utf8'));
+await db.exec(readFileSync(join(root, 'supabase/097_batswatch_editar_autor.sql'), 'utf8'));
 
 const A = '00000000-0000-0000-0000-00000000000a', U = '00000000-0000-0000-0000-00000000000b';
 const role = { ADMIN: `set role authenticated; set test.admin='1'; set test.uid='${A}';`,
@@ -68,6 +69,16 @@ const s2 = await submit(userN('c1'), { brand: ' GRILON3 ', material: 'PLA', colo
 check(s2.variant === s1.variant && !s2.new_variant, 'mismo producto/color → misma variante (sin ficha duplicada)');
 const s3 = await submit(userN('c2'), { barcode: '7790000000011', hex: '#2040A0', lab: [31, 16, -56], images: img('00000000-0000-0000-0000-0000000000c2') });
 check(s3.variant === s1.variant, 'código de barras lleva a la variante existente');
+// 2b. Editar con el lapicito: admin o quien creó el color
+check(await as('USER', 'select public.bb_sw_can_edit($1)', [s1.variant]) === true, 'autor puede editar su color');
+check(await as(userN('c1'), 'select public.bb_sw_can_edit($1)', [s1.variant]) === false, 'otro usuario no puede editar');
+check((await err(userN('c1'), 'select public.bb_sw_edit_variant($1, $2)', [s1.variant, { color_name: 'Hackeado' }]))?.includes('Solo quien creó'), 'otro usuario: edición rechazada');
+check(await as('ANON', 'select public.bb_sw_can_edit($1)', [s1.variant]).catch?.(() => false) !== true, 'anon no edita');
+await as('USER', 'select public.bb_sw_edit_variant($1, $2)', [s1.variant, { color_name: 'Azul Francia', sku: 'GR-AZ1', material: 'PLA' }]);
+check((await db.query('select sku from public.bb_sw_variants where id = $1', [s1.variant])).rows[0].sku === 'GR-AZ1', 'autor editó el SKU');
+await as('ADMIN', 'select public.bb_sw_edit_variant($1, $2)', [s1.variant, { sku: 'GR-AZ2' }]);
+check((await db.query('select sku from public.bb_sw_variants where id = $1', [s1.variant])).rows[0].sku === 'GR-AZ2', 'admin edita cualquier color');
+
 check((await err('USER', 'select public.bb_sw_submit($1)', [{ brand: 'A', color_name: 'B', images: [{ path: 'otro/x.webp' }] }])).includes('foto'), 'foto de otra carpeta rechazada');
 check((await err('USER', 'select public.bb_sw_submit($1)', [{ brand: 'A', color_name: 'B', images: img(U, 5) }])).includes('fotos'), 'más de 4 fotos rechazado');
 check((await err('USER', 'select public.bb_sw_submit($1)', [{ brand: 'A', color_name: 'B', hex: 'rojo', images: img(U) }])).includes('HEX'), 'HEX inválido');

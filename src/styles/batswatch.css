@@ -197,3 +197,10 @@
 .sw-pick-item small { opacity: .7; }
 .sw-pick-item.on { border-color: #22d3ee; background: rgba(34,211,238,.12); }
 .sw-pick-go { align-self: center; position: sticky; bottom: 16px; }
+
+/* Edición rápida (lapicito) */
+.sw-title-edit { display: flex; align-items: center; gap: 6px; }
+.sw-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 10px 0 14px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.sw-edit label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.sw-edit input, .sw-edit select { padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.2); color: inherit; font: inherit; }
+.sw-edit-actions { grid-column: 1 / -1; display: flex; gap: 8px; }

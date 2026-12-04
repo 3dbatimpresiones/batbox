@@ -5,7 +5,7 @@ import { Empty } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import {
   FAMILIES, MAX_COMPARE, deltaE2000, deltaLabel, familyOf, getTray, hexToLab, hexToRgb, rgbToHsl, sampleRegion, setTray, swCards,
-  swCatalog, swDeleteMine, swImg, swLookup, swReport, swSearch, swSubmit, swVariant, swView, toggleTray, uploadSwatchPhoto, removeSwatchPhotos,
+  swCanEdit, swEdit, swCatalog, swDeleteMine, swImg, swLookup, swReport, swSearch, swSubmit, swVariant, swView, toggleTray, uploadSwatchPhoto, removeSwatchPhotos,
 } from '../lib/swatch.js';
 import { parseLabel } from '../lib/swatchLabel.js';
 const loadScan = () => import('../lib/swatchScan.js');
@@ -202,9 +202,11 @@ function PhotoGuide({ compact }) {
 
 // ---------------------------------------------------------------- Ficha
 function VariantPage({ slug }) {
-  const { user, notify } = useAuth();
+  const { user, notify, canEdit } = useAuth();
   const tray = useTray();
   const [v, setV] = useState(undefined);
+  const [edit, setEdit] = useState(null);           // datos en edición (lapicito)
+  const [mine, setMine] = useState(false);          // lo creó quien está mirando
   const [photo, setPhoto] = useState(null);
   const load = () => swVariant(slug).then((d) => {
     if (d?.merged_into) { navigate(`/batswatch/f/${d.merged_into}`); return; }
@@ -212,6 +214,7 @@ function VariantPage({ slug }) {
   }).catch(() => setV(null));
   useEffect(() => { setV(undefined); load(); }, [slug]);
   useEffect(() => { if (v?.id) swView(v.id); }, [v?.id]);
+  useEffect(() => { setMine(false); if (v?.id && user && !canEdit) swCanEdit(v.id).then((r) => setMine(r === true)); }, [v?.id, user, canEdit]);
 
   if (v === undefined) return <div className="empty"><div className="spinner" /></div>;
   if (!v) return <Empty icon="search" title="Color no encontrado" text="Puede que se haya fusionado o quitado." />;
@@ -223,6 +226,10 @@ function VariantPage({ slug }) {
     const detail = window.prompt('¿Qué está mal? (dato incorrecto, duplicado, foto que no corresponde, spam…)');
     if (detail == null) return;
     try { await swReport(type, id, 'otro', detail); notify('ok', 'Gracias, lo revisamos.'); } catch (e) { notify('err', e.message); }
+  };
+  const saveEdit = async () => {
+    if (!edit.color_name.trim()) { notify('err', 'El nombre del color no puede quedar vacío.'); return; }
+    try { await swEdit(v.id, edit); notify('ok', 'Color actualizado.'); setEdit(null); load(); } catch (e) { notify('err', e.message); }
   };
   const del = async (id) => {
     if (!window.confirm('¿Borrar tu aporte y sus fotos?')) return;
@@ -240,7 +247,18 @@ function VariantPage({ slug }) {
         </div>
         <div className="sw-detail-info">
           <div className="section-label">{v.brand}{v.line ? ` · ${v.line}` : ''}</div>
-          <h1>{v.color_name}</h1>
+          <h1 className="sw-title-edit">{v.color_name}
+            {(canEdit || mine) && !edit && <button type="button" className="btn text" title="Editar datos" aria-label="Editar datos" onClick={() => setEdit({ color_name: v.color_name, line: v.line || '', material: v.material, sku: v.sku || '' })}><Icon name="edit" size={18} /></button>}
+          </h1>
+          {edit && (
+            <div className="sw-edit">
+              <label>Nombre del color<input value={edit.color_name} maxLength={60} onChange={(e) => setEdit({ ...edit, color_name: e.target.value })} /></label>
+              <label>Línea comercial<input value={edit.line} maxLength={60} placeholder="Opcional" onChange={(e) => setEdit({ ...edit, line: e.target.value })} /></label>
+              <label>Material<select value={edit.material} onChange={(e) => setEdit({ ...edit, material: e.target.value })}>{FALLBACK_MATERIALS.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
+              <label>SKU<input value={edit.sku} maxLength={40} placeholder="Opcional" onChange={(e) => setEdit({ ...edit, sku: e.target.value })} /></label>
+              <div className="sw-edit-actions"><button type="button" className="btn primary" onClick={saveEdit}><Icon name="check" size={15} /> Guardar</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancelar</button></div>
+            </div>
+          )}
           <div className="chips">
             <span className="chip cat">{v.material}</span>
             <span className="chip">{v.diameter} mm</span>
