@@ -4,6 +4,7 @@ import { useContent } from '../data/ContentContext.jsx';
 import * as api from '../lib/adminApi.js';
 import Icon from '../components/Icon.jsx';
 import { Confirm, Empty } from '../components/ui.jsx';
+import '../styles/servicio.css';
 import { CropEditor, Framed } from '../components/Framed.jsx';
 import { PF_CATEGORIES, pfDelete, pfImg, pfList, pfRemovePhotos, pfSave, pfUpload } from '../lib/servicio.js';
 
