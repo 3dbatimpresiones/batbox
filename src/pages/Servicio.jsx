@@ -103,12 +103,17 @@ export default function Servicio({ route }) {
   const open = works?.find((w) => w.slug === slug) || null;
   const cats = useMemo(() => [...new Set((works || []).map((w) => w.category))], [works]);
   const list = (works || []).filter((w) => !cat || w.category === cat);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const on = () => setScrolled(window.scrollY > 260); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   useEffect(() => { document.title = '3DBAT · Impresión 3D a medida'; return () => { document.title = 'BATBOX'; }; }, []);
 
   return (
     <div className="sv">
       <header className="sv-top">
-        <a className="sv-brand" href="#/servicio"><img src={logoH} alt="3DBAT Impresiones" /></a>
+        <div className="sv-left">
+          <a className={'sv-brand' + (scrolled ? ' on' : '')} href="#/servicio" aria-hidden={!scrolled} tabIndex={scrolled ? 0 : -1}><img src={logoH} alt="3DBAT Impresiones" /></a>
+          <span className={'sv-ship' + (scrolled ? '' : ' on')}><Icon name="send" size={14} /> Envíos a todo el país</span>
+        </div>
         <nav>
           <a href="#sv-trabajos">Trabajos</a>
           <a href="#sv-como">Cómo funciona</a>
@@ -119,7 +124,7 @@ export default function Servicio({ route }) {
       <section className="sv-hero">
         <img className="sv-hero-logo" src={logoH} alt="3DBAT Impresiones" />
         <span className="sv-kicker">SERVICIO DE IMPRESIÓN 3D</span>
-        <h1>Tu idea, impresa en 3D.</h1>
+        <h1>Tu idea, hecha realidad.</h1>
         <p>Regalos personalizados, llaveros y merchandising para tu marca, repuestos, piezas técnicas y prototipos. Si no tenés el modelo, lo diseño yo.</p>
         <div className="sv-hero-cta">
           <a className="sv-btn" href="#sv-presupuesto" onClick={(e) => { e.preventDefault(); document.getElementById('sv-presupuesto')?.scrollIntoView({ behavior: 'smooth' }); }}><Icon name="sparkles" size={17} /> Pedir presupuesto</a>

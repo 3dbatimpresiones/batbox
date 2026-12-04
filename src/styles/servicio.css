@@ -139,3 +139,8 @@
 .sv-hero-logo { display: block; height: clamp(70px, 12vw, 120px); width: auto; margin: 0 auto 22px; }
 .app:has(.sv) { overflow-x: clip; }
 body:has(.sv) { background-image: none; }
+.sv-left { position: relative; height: 34px; display: flex; align-items: center; min-width: 190px; }
+.sv-left > * { position: absolute; left: 0; transition: opacity .25s, transform .25s; opacity: 0; transform: translateY(6px); pointer-events: none; }
+.sv-left > .on { opacity: 1; transform: none; pointer-events: auto; }
+.sv-ship { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(93,218,219,.35); color: var(--cyan); font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 720px) { .sv-left { min-width: 0; flex: 1; } }
