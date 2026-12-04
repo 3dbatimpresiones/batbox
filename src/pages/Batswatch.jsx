@@ -72,6 +72,7 @@ function Card({ c, inTray }) {
           <b>{c.color_name}</b>
           <small>{c.brand}{c.line ? ` · ${c.line}` : ''}</small>
           <div className="sw-card-meta"><span className="chip cat">{c.material}</span><span className="sw-n"><Icon name="image" size={12} /> {c.samples}</span></div>
+          {c.author && <em className="sw-credit sw-card-credit"><Avatar author={{ name: c.author, avatar: c.avatar }} size={18} />Foto de {c.author}</em>}
         </div>
       </a>
       <button type="button" className={'sw-cmp-btn' + (inTray ? ' on' : '')} onClick={() => toggleTray(c)} title="Comparar">
