@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
+import { Avatar } from '../components/Community.jsx';
 import { Empty } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import {
@@ -301,7 +302,7 @@ function VariantPage({ slug }) {
       {photos.length > 0 && (
         <section className="block">
           <div className="section-label">FOTOS DE LA COMUNIDAD</div>
-          <div className="sw-photos">{photos.map((p, i) => <button key={i} type="button" onClick={() => setPhoto(p)}><img src={swImg(p.thumb || p.path)} alt={p.kind} loading="lazy" /><span>{KIND.find((k) => k[0] === p.kind)?.[1]}</span></button>)}</div>
+          <div className="sw-photos">{photos.map((p, i) => <button key={i} type="button" onClick={() => setPhoto(p)}><img src={swImg(p.thumb || p.path)} alt={p.kind} loading="lazy" /><span>{KIND.find((k) => k[0] === p.kind)?.[1]}</span><em className="sw-credit"><Avatar author={{ name: p.sub.author, avatar: p.sub.avatar }} size={18} />{p.sub.author}</em></button>)}</div>
         </section>
       )}
 
@@ -310,6 +311,7 @@ function VariantPage({ slug }) {
         <div className="sw-subs">
           {v.submissions.map((s) => (
             <div key={s.id} className={'sw-sub card' + (s.status === 'hidden' ? ' hidden' : '')}>
+              <Avatar author={{ name: s.author, avatar: s.avatar }} size={34} />
               <Swatch hex={s.hex} size="sm" />
               <div>
                 <b>{s.author}</b> <small>{new Date(s.created_at).toLocaleDateString('es-AR')}</small>
@@ -329,7 +331,7 @@ function VariantPage({ slug }) {
       {photo && (
         <div className="sw-lightbox" onClick={() => setPhoto(null)}>
           <img src={swImg(photo.path)} alt="" />
-          <span>{photo.sub.author} · {photo.sub.hex || ''}</span>
+          <span className="sw-credit"><Avatar author={{ name: photo.sub.author, avatar: photo.sub.avatar }} size={24} />Foto de {photo.sub.author}{photo.sub.hex ? ` · ${photo.sub.hex}` : ''}</span>
         </div>
       )}
     </>
@@ -437,7 +439,7 @@ function Compare({ ids }) {
           const d = idx > 0 && base.lab && c.lab ? deltaE2000(base.lab, c.lab) : null;
           return (
             <div key={c.id} className="sw-cmp-col">
-              <div className="sw-cmp-photo">{cur ? <img src={swImg(cur.path)} alt={c.color_name} /> : <span>Sin foto de {KIND.find((k) => k[0] === kind)?.[1].toLowerCase()}</span>}</div>
+              <div className="sw-cmp-photo">{cur ? <img src={swImg(cur.path)} alt={c.color_name} /> : <span>Sin foto de {KIND.find((k) => k[0] === kind)?.[1].toLowerCase()}</span>}{cur?.author && <em className="sw-credit sw-cmp-credit"><Avatar author={{ name: cur.author, avatar: cur.avatar }} size={20} />Foto de {cur.author}</em>}</div>
               {ph.length > 1 && <div className="sw-cmp-dots">{ph.slice(0, 8).map((p, i) => <button key={i} type="button" className={(pick[c.id] || 0) === i ? 'on' : ''} onClick={() => setPick({ ...pick, [c.id]: i })}><img src={swImg(p.thumb || p.path)} alt="" /></button>)}</div>}
               <div className="sw-cmp-block" style={{ background: c.hex || '#2a335e', color: textOn(c.hex) }}>{c.hex || '—'}</div>
               <div className="sw-cmp-info">

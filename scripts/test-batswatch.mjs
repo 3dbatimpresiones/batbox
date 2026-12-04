@@ -34,6 +34,7 @@ await db.exec(`
 await db.exec(readFileSync(join(root, 'supabase/096_batbox_batswatch.sql'), 'utf8'));
 await db.exec(readFileSync(join(root, 'supabase/097_batswatch_editar_autor.sql'), 'utf8'));
 await db.exec(readFileSync(join(root, 'supabase/098_batswatch_cambiar_foto.sql'), 'utf8'));
+await db.exec(readFileSync(join(root, 'supabase/099_batswatch_credito_fotos.sql'), 'utf8'));
 
 const A = '00000000-0000-0000-0000-00000000000a', U = '00000000-0000-0000-0000-00000000000b';
 const role = { ADMIN: `set role authenticated; set test.admin='1'; set test.uid='${A}';`,
