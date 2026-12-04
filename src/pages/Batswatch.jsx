@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
+import FeedbackButton from '../components/FeedbackButton.jsx';
 import { Avatar } from '../components/Community.jsx';
 import { Empty } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
@@ -126,6 +127,7 @@ function Discover({ query }) {
         <div className="sw-hero-actions">
           <a className="btn primary" href="#/batswatch/aportar"><Icon name="image" size={17} /> Aportar una muestra</a>
           <a className="btn ghost" href="#/batswatch/comparar"><Icon name="grid" size={17} /> Comparador</a>
+          <FeedbackButton source="batswatch" />
         </div>
         <div className="sw-stats">
           <span><b>{st.variants ?? '–'}</b> colores</span><span><b>{st.samples ?? '–'}</b> muestras</span>

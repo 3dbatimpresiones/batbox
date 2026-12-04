@@ -11,6 +11,8 @@ export const FEEDBACK_TOOLS = {
   'peso-carretes-vacios': { label: 'Peso de Carretes Vacíos', back: 'https://3dbatimpresiones.github.io/dbcarretesvacios/' },
   'huecos-pines': { label: 'Creador de Huecos para Pines', back: '#/tools' },
   'cotizador-pro': { label: 'Cotizador 3DBAT PRO 2.0', back: 'https://3dbatimpresiones.github.io/cotizador-3dbat-pro/' },
+  'batswatch': { label: 'BATSWATCH', back: '#/batswatch' },
+  'batcutter': { label: 'BATCUTTER', back: '#/batcutter' },
   'cotizador-free': { label: 'Cotizador 3DBAT FREE', back: 'https://3dbatimpresiones.github.io/cotizador-3dbat-free/' },
 };
 
