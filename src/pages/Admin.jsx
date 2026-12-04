@@ -16,6 +16,7 @@ import AdminBatswatch from './AdminBatswatch.jsx';
 import AdminPartners from './AdminPartners.jsx';
 import AdminBiblioteca from './AdminBiblioteca.jsx';
 import AdminRifas from './AdminRifas.jsx';
+import AdminServicio from './AdminServicio.jsx';
 import { navigate } from '../lib/router.js';
 import { matches } from '../lib/text.js';
 import { isHttpUrl, parseMediaUrl, slugify, thumbSrc, ytThumb } from '../lib/media.js';
@@ -107,7 +108,7 @@ function Dashboard({ initialTab }) {
         text={isAdmin ? 'Contenidos, miembros de Makers Club y redes de BATBOX, todo en un solo lugar.' : 'Contenidos, WikiBAT, comentarios y redes de BATBOX.'} />
       <nav className="admin-groups" aria-label="Secciones del panel">
         {[
-          ['Contenido', [['content', 'Contenidos'], ['wiki', 'WikiBAT'], ['comments', 'Comentarios'], ['featured', 'Destacada', 1], ['socials', 'Redes']]],
+          ['Contenido', [['content', 'Contenidos'], ['wiki', 'WikiBAT'], ['comments', 'Comentarios'], ['servicio', 'Catálogo clientes', 1], ['featured', 'Destacada', 1], ['socials', 'Redes']]],
           ['Personas', [['members', 'Miembros', 1], ['subs', 'Suscripciones', 1], ['group', 'WhatsApp', 1], ['activity', 'Actividad', 1], ['feedback', 'Sugerencias', 1]]],
           ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1], ['partners', 'Patrocinadores', 1]]],
         ].map(([g, items]) => {
@@ -123,6 +124,7 @@ function Dashboard({ initialTab }) {
       {tab === 'content' && <ContentList />}
       {tab === 'socials' && <SocialsEditor key={JSON.stringify(socials)} />}
       {tab === 'featured' && isAdmin && <FeaturedToolEditor />}
+      {tab === 'servicio' && isAdmin && <AdminServicio />}
       {tab === 'members' && isAdmin && <AdminMembers />}
       {tab === 'comments' && <AdminComments />}
       {tab === 'wiki' && <AdminWiki />}

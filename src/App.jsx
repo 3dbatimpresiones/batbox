@@ -21,6 +21,7 @@ const Chops = lazy(() => import('./pages/Chops.jsx'));
 const Production = lazy(() => import('./pages/Production.jsx'));
 const Rollers = lazy(() => import('./pages/Rollers.jsx'));
 const Split = lazy(() => import('./pages/Split.jsx'));
+const Servicio = lazy(() => import('./pages/Servicio.jsx'));
 const Support = lazy(() => import('./pages/Support.jsx'));
 const Texture = lazy(() => import('./pages/Texture.jsx'));
 const Cortante = lazy(() => import('./pages/Cortante.jsx'));
@@ -99,6 +100,9 @@ export default function App() {
   useLive();
   // Al cambiar de sección se arranca arriba (no al filtrar ni al buscar).
   useEffect(() => { window.scrollTo(0, 0); }, [route.path]);
+
+  // Modo cliente: página aparte, sin el menú ni los avisos de makers.
+  if (route.parts[0] === 'servicio') return <div className="app"><Suspense fallback={<Loading />}><Servicio route={route} /></Suspense><Toast /></div>;
 
   return (
     <div className="app">

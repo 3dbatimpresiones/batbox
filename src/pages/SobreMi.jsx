@@ -4,6 +4,7 @@ import Hero from '../sobremi/components/sections/Hero.jsx';
 import StatsBand from '../sobremi/components/sections/StatsBand.jsx';
 import AboutMe from '../sobremi/components/sections/AboutMe.jsx';
 import css from '../sobremi/sobremi.css?inline';
+import { ServicioTeaser } from './Servicio.jsx';
 
 // Pestaña "Sobre mí" (#/sobre-mi): la portada que antes estaba en 3dbat.com.ar
 // (presentación, impresora animada, la comunidad en números y quién está detrás de 3DBAT).
@@ -22,5 +23,5 @@ export default function SobreMi() {
     root.render(<><Hero /><StatsBand /><AboutMe /></>);
     return () => { setTimeout(() => root.unmount(), 0); };
   }, []);
-  return <div ref={host} className="sobremi-host" />;
+  return <><div ref={host} className="sobremi-host" /><ServicioTeaser /></>;
 }
