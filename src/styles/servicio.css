@@ -171,3 +171,7 @@ body:has(.sv) { background-image: none; }
   .sv-intro-left .sv-hero { padding: 20px 0; }
 }
 @media (max-width: 520px) { .sv-box .sv-steps { grid-template-columns: 1fr; } .sv-box.sv-about { grid-template-columns: 72px 1fr; } .sv-box.sv-about img { width: 72px; height: 72px; } }
+.sv-intro-left { position: static; display: grid; gap: 14px; }
+.sv-intro-left .sv-hero { padding: 26px 0 18px; }
+.sv-intro { align-items: stretch; }
+.sv-intro-right { align-content: start; }

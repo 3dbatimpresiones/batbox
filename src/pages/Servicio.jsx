@@ -86,10 +86,10 @@ function QuoteForm({ wa }) {
   return (
     <form className="sv-form" onSubmit={(e) => { e.preventDefault(); if (ok) window.open(waLink(wa, msg), '_blank', 'noopener'); }}>
       <label>Tu nombre<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={60} /></label>
-      <label className="wide">¿Qué necesitás? *<textarea rows={3} value={f.what} onChange={(e) => setF({ ...f, what: e.target.value })} maxLength={600} placeholder="Ej.: 50 llaveros con el logo de mi marca, un repuesto para una aspiradora, una figura para regalar…" required /></label>
       <label>Cantidad<input type="number" min="1" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></label>
+      <label className="wide">¿Qué necesitás? *<textarea rows={3} value={f.what} onChange={(e) => setF({ ...f, what: e.target.value })} maxLength={600} placeholder="Ej.: 50 llaveros con el logo de mi marca, un repuesto para una aspiradora, una figura para regalar…" required /></label>
       <label>¿Tenés el archivo 3D?<select value={f.file} onChange={(e) => setF({ ...f, file: e.target.value })}><option>No tengo archivo</option><option>Sí, tengo el STL/3MF</option><option>Tengo una foto o un dibujo</option></select></label>
-      <label className="wide">¿Para cuándo lo necesitás?<input value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} maxLength={60} placeholder="Opcional" /></label>
+      <label>¿Para cuándo lo necesitás?<input value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} maxLength={60} placeholder="Opcional" /></label>
       <button type="submit" className="sv-btn wa wide" disabled={!ok}><Icon name="send" size={17} /> Enviar por WhatsApp</button>
     </form>
   );
@@ -136,8 +136,6 @@ export default function Servicio({ route }) {
             <a className="sv-btn ghost" href="#sv-trabajos" onClick={(e) => { e.preventDefault(); document.getElementById('sv-trabajos')?.scrollIntoView({ behavior: 'smooth' }); }}>Ver trabajos</a>
           </div>
         </section>
-        </div>
-        <div className="sv-intro-right">
           <section className="sv-box sv-about">
             <img src={portrait} alt="Facundo Colace" />
             <div>
@@ -146,6 +144,8 @@ export default function Servicio({ route }) {
               <p>Diseño y produzco piezas únicas y personalizadas con impresión 3D. Aprendí de forma autodidacta todo lo necesario para crear productos físicos, funcionales y decorativos. Cada pieza es una solución a medida de lo que necesitás.</p>
             </div>
           </section>
+        </div>
+        <div className="sv-intro-right">
           <section id="sv-como" className="sv-box">
             <h2>Cómo funciona</h2>
             <ol className="sv-steps">{STEPS.map(([ic, t, d], i) => <li key={t}><span className="sv-step-n">{i + 1}</span><Icon name={ic} size={20} /><b>{t}</b><p>{d}</p></li>)}</ol>
