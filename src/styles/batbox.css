@@ -1081,3 +1081,9 @@
 .cl-whatsapp, .gc-ico.cl-whatsapp { color: #25D366; }
 .cl-telegram .gc-ico { color: #229ED9; }
 .cl-discord .gc-ico { color: #5865F2; }
+/* Panel admin: pestañas agrupadas, sin scroll horizontal */
+.admin-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.admin-group { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 12px; }
+.admin-group-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin: 0 0 8px 4px; }
+.admin-group-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-group-btns .seg:not(.active):hover { background: rgba(255,255,255,.08); }

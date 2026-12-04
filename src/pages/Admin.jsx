@@ -105,24 +105,21 @@ function Dashboard({ initialTab }) {
     <div>
       <PageHead icon="shield" label="ADMINISTRACIÓN" title={isAdmin ? 'Panel admin' : 'Panel de editor'}
         text={isAdmin ? 'Contenidos, miembros de Makers Club y redes de BATBOX, todo en un solo lugar.' : 'Contenidos, WikiBAT, comentarios y redes de BATBOX.'} />
-      <div className="view-toggle admin-tabs">
-        <button className={'seg' + (tab === 'content' ? ' active' : '')} onClick={() => setTab('content')}>Contenidos</button>
-        {isAdmin && <button className={'seg' + (tab === 'members' ? ' active' : '')} onClick={() => setTab('members')}>Miembros</button>}
-        {isAdmin && <button className={'seg' + (tab === 'subs' ? ' active' : '')} onClick={() => setTab('subs')}>Suscripciones</button>}
-        {isAdmin && <button className={'seg' + (tab === 'group' ? ' active' : '')} onClick={() => setTab('group')}>WhatsApp</button>}
-        {isAdmin && <button className={'seg' + (tab === 'activity' ? ' active' : '')} onClick={() => setTab('activity')}>Actividad</button>}
-        {isAdmin && <button className={'seg' + (tab === 'feedback' ? ' active' : '')} onClick={() => setTab('feedback')}>Sugerencias</button>}
-        <button className={'seg' + (tab === 'tycoon' ? ' active' : '')} onClick={() => setTab('tycoon')}>Maker Tycoon</button>
-        <button className={'seg' + (tab === 'community' ? ' active' : '')} onClick={() => setTab('community')}>Comunidad</button>
-        <button className={'seg' + (tab === 'batswatch' ? ' active' : '')} onClick={() => setTab('batswatch')}>BATSWATCH</button>
-        {isAdmin && <button className={'seg' + (tab === 'library3d' ? ' active' : '')} onClick={() => setTab('library3d')}>Biblioteca 3D</button>}
-        {isAdmin && <button className={'seg' + (tab === 'partners' ? ' active' : '')} onClick={() => setTab('partners')}>Patrocinadores</button>}
-        {isAdmin && <button className={'seg' + (tab === 'rifas' ? ' active' : '')} onClick={() => setTab('rifas')}>Rifas</button>}
-        <button className={'seg' + (tab === 'wiki' ? ' active' : '')} onClick={() => setTab('wiki')}>WikiBAT</button>
-        <button className={'seg' + (tab === 'comments' ? ' active' : '')} onClick={() => setTab('comments')}>Comentarios</button>
-        <button className={'seg' + (tab === 'socials' ? ' active' : '')} onClick={() => setTab('socials')}>Redes</button>
-        {isAdmin && <button className={'seg' + (tab === 'featured' ? ' active' : '')} onClick={() => setTab('featured')}>Destacada</button>}
-      </div>
+      <nav className="admin-groups" aria-label="Secciones del panel">
+        {[
+          ['Contenido', [['content', 'Contenidos'], ['wiki', 'WikiBAT'], ['comments', 'Comentarios'], ['featured', 'Destacada', 1], ['socials', 'Redes']]],
+          ['Personas', [['members', 'Miembros', 1], ['subs', 'Suscripciones', 1], ['group', 'WhatsApp', 1], ['activity', 'Actividad', 1], ['feedback', 'Sugerencias', 1]]],
+          ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1], ['partners', 'Patrocinadores', 1]]],
+        ].map(([g, items]) => {
+          const vis = items.filter(([, , adm]) => !adm || isAdmin);
+          return vis.length > 0 && (
+            <div key={g} className="admin-group">
+              <span className="admin-group-label">{g}</span>
+              <div className="admin-group-btns">{vis.map(([k, l]) => <button key={k} type="button" className={'seg' + (tab === k ? ' active' : '')} onClick={() => setTab(k)}>{l}</button>)}</div>
+            </div>
+          );
+        })}
+      </nav>
       {tab === 'content' && <ContentList />}
       {tab === 'socials' && <SocialsEditor key={JSON.stringify(socials)} />}
       {tab === 'featured' && isAdmin && <FeaturedToolEditor />}
