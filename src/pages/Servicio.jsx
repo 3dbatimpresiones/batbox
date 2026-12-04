@@ -124,16 +124,39 @@ export default function Servicio({ route }) {
         </nav>
       </header>
 
-      <section className="sv-hero">
-        <img className="sv-hero-logo" src={logoH} alt="3DBAT Impresiones" />
-        <span className="sv-kicker">SERVICIO DE IMPRESIÓN 3D</span>
-        <h1>Tu idea, hecha realidad.</h1>
-        <p>Regalos personalizados, llaveros y merchandising para tu marca, repuestos, piezas técnicas y prototipos. Si no tenés el modelo, lo diseño yo.</p>
-        <div className="sv-hero-cta">
-          <a className="sv-btn" href="#sv-presupuesto" onClick={(e) => { e.preventDefault(); document.getElementById('sv-presupuesto')?.scrollIntoView({ behavior: 'smooth' }); }}><Icon name="sparkles" size={17} /> Pedir presupuesto</a>
-          <a className="sv-btn ghost" href="#sv-trabajos" onClick={(e) => { e.preventDefault(); document.getElementById('sv-trabajos')?.scrollIntoView({ behavior: 'smooth' }); }}>Ver trabajos</a>
+      <div className="sv-intro">
+        <div className="sv-intro-left">
+        <section className="sv-hero">
+          <img className="sv-hero-logo" src={logoH} alt="3DBAT Impresiones" />
+          <span className="sv-kicker">SERVICIO DE IMPRESIÓN 3D</span>
+          <h1>Tu idea, hecha realidad.</h1>
+          <p>Regalos personalizados, llaveros y merchandising para tu marca, repuestos, piezas técnicas y prototipos. Si no tenés el modelo, lo diseño yo.</p>
+          <div className="sv-hero-cta">
+            <a className="sv-btn" href="#sv-presupuesto" onClick={(e) => { e.preventDefault(); document.getElementById('sv-presupuesto')?.scrollIntoView({ behavior: 'smooth' }); }}><Icon name="sparkles" size={17} /> Pedir presupuesto</a>
+            <a className="sv-btn ghost" href="#sv-trabajos" onClick={(e) => { e.preventDefault(); document.getElementById('sv-trabajos')?.scrollIntoView({ behavior: 'smooth' }); }}>Ver trabajos</a>
+          </div>
+        </section>
         </div>
-      </section>
+        <div className="sv-intro-right">
+          <section className="sv-box sv-about">
+            <img src={portrait} alt="Facundo Colace" />
+            <div>
+              <span className="sv-kicker">SOBRE MÍ</span>
+              <h2>Soy Facundo Colace, creador de 3DBAT Impresiones</h2>
+              <p>Diseño y produzco piezas únicas y personalizadas con impresión 3D. Aprendí de forma autodidacta todo lo necesario para crear productos físicos, funcionales y decorativos. Cada pieza es una solución a medida de lo que necesitás.</p>
+            </div>
+          </section>
+          <section id="sv-como" className="sv-box">
+            <h2>Cómo funciona</h2>
+            <ol className="sv-steps">{STEPS.map(([ic, t, d], i) => <li key={t}><span className="sv-step-n">{i + 1}</span><Icon name={ic} size={20} /><b>{t}</b><p>{d}</p></li>)}</ol>
+          </section>
+          <section id="sv-presupuesto" className="sv-box sv-quote">
+            <h2>Pedí tu presupuesto</h2>
+            <p>Completá lo que sepas y se abre WhatsApp con el mensaje listo.</p>
+            <QuoteForm wa={wa} />
+          </section>
+        </div>
+      </div>
 
       <section id="sv-trabajos" className="sv-sec">
         <h2>Trabajos realizados</h2>
@@ -148,26 +171,6 @@ export default function Servicio({ route }) {
             : <div className="sv-grid">{list.map((w) => <WorkCard key={w.id} w={w} onOpen={(x) => navigate(`/servicio/${x.slug}`)} />)}</div>}
       </section>
 
-      <section className="sv-sec sv-about">
-        <img src={portrait} alt="Facundo Colace" />
-        <div>
-          <span className="sv-kicker">SOBRE MÍ</span>
-          <h2>Soy Facundo Colace, creador de 3DBAT Impresiones</h2>
-          <p>Diseño y produzco piezas únicas y personalizadas con impresión 3D. Aprendí de forma autodidacta todo lo necesario para crear productos físicos, tanto funcionales como decorativos.</p>
-          <p>Cada pieza refleja dedicación y creatividad: soluciones a medida que se adaptan a lo que necesitás y a tu gusto.</p>
-        </div>
-      </section>
-
-      <section id="sv-como" className="sv-sec">
-        <h2>Cómo funciona</h2>
-        <ol className="sv-steps">{STEPS.map(([ic, t, d], i) => <li key={t}><span className="sv-step-n">{i + 1}</span><Icon name={ic} size={22} /><b>{t}</b><p>{d}</p></li>)}</ol>
-      </section>
-
-      <section id="sv-presupuesto" className="sv-sec sv-quote">
-        <h2>Pedí tu presupuesto</h2>
-        <p>Completá lo que sepas y se abre WhatsApp con el mensaje listo para enviar.</p>
-        <QuoteForm wa={wa} />
-      </section>
 
       <footer className="sv-foot">
         <a href={waLink(wa, '¡Hola! Quiero consultar por una impresión 3D.')} target="_blank" rel="noopener noreferrer"><Icon name="message" size={16} /> WhatsApp</a>

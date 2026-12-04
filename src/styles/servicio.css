@@ -144,3 +144,30 @@ body:has(.sv) { background-image: none; }
 .sv-left > .on { opacity: 1; transform: none; pointer-events: auto; }
 .sv-ship { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(93,218,219,.35); color: var(--cyan); font-size: 13px; font-weight: 700; white-space: nowrap; }
 @media (max-width: 720px) { .sv-left { min-width: 0; flex: 1; } }
+/* Presentación a la izquierda + info (sobre mí, cómo funciona, presupuesto) a la derecha */
+.sv-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: start; padding: 28px 0 10px; }
+.sv-intro-left { position: sticky; top: 80px; }
+.sv-intro-left .sv-hero { padding: 40px 0; }
+.sv-intro-right { display: grid; gap: 14px; }
+.sv-box { padding: 18px; border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); scroll-margin-top: 80px; }
+.sv-box > h2 { font-size: 19px; margin: 0 0 12px; }
+.sv-box.sv-about { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; }
+.sv-box.sv-about img { width: 96px; height: 96px; border-radius: 16px; }
+.sv-box.sv-about h2 { font-size: 17px; margin: 0 0 6px; }
+.sv-box.sv-about p { font-size: 13.5px; margin: 0; }
+.sv-box.sv-about .sv-kicker { margin-bottom: 4px; font-size: 11px; }
+.sv-box .sv-steps { grid-template-columns: 1fr 1fr; gap: 10px; }
+.sv-box .sv-steps li { padding: 12px 14px; gap: 5px; }
+.sv-box .sv-steps b { font-size: 14.5px; }
+.sv-box .sv-steps p { font-size: 12.5px; }
+.sv-box .sv-step-n { font-size: 22px; top: 8px; right: 12px; }
+.sv-box.sv-quote > p { margin: -6px 0 12px; font-size: 13px; }
+.sv-box .sv-form { padding: 0; background: none; border: 0; gap: 10px; }
+.sv-box .sv-form input, .sv-box .sv-form textarea, .sv-box .sv-form select { padding: 9px 11px; }
+#sv-trabajos { scroll-margin-top: 80px; }
+@media (max-width: 960px) {
+  .sv-intro { grid-template-columns: 1fr; gap: 14px; }
+  .sv-intro-left { position: static; }
+  .sv-intro-left .sv-hero { padding: 20px 0; }
+}
+@media (max-width: 520px) { .sv-box .sv-steps { grid-template-columns: 1fr; } .sv-box.sv-about { grid-template-columns: 72px 1fr; } .sv-box.sv-about img { width: 72px; height: 72px; } }
