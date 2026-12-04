@@ -39,7 +39,7 @@ function useTray() {
 }
 
 // Etapa "solo admins": mientras sea true, el resto ve "Próximamente" (la base también lo bloquea: bb_sw_admin_only).
-const ADMIN_ONLY = true;
+const ADMIN_ONLY = false;
 
 export default function Batswatch({ route }) {
   const { canEdit, access } = useAuth();
