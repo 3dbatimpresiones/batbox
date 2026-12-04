@@ -387,11 +387,47 @@ function VariantPage({ slug }) {
 }
 
 // ---------------------------------------------------------------- Comparador (fotos lado a lado)
+function TrayPalette({ tray, onClose }) {
+  const [items, setItems] = useState(null);
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => swSearch({ q: q.trim() || undefined, limit: 60 }).then((r) => setItems(r.items)).catch(() => setItems([])), 250);
+    return () => clearTimeout(t);
+  }, [q]);
+  const add = (c) => {
+    if (tray.some((t) => t.id === c.id)) setTray(tray.filter((t) => t.id !== c.id));
+    else if (tray.length < MAX_COMPARE) setTray([...tray, { id: c.id, name: c.color_name, brand: c.brand, hex: c.hex }]);
+  };
+  return (
+    <div className="sw-tray-pal">
+      <div className="sw-tray-pal-head">
+        <input type="search" placeholder="Buscar marca o color…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+        <button type="button" className="btn text" onClick={onClose} aria-label="Cerrar"><Icon name="x" size={16} /></button>
+      </div>
+      {!items ? <div className="empty"><div className="spinner" /></div> : !items.length ? <small>No hay colores.</small> : (
+        <div className="sw-pick-grid">
+          {items.map((c) => {
+            const on = tray.some((t) => t.id === c.id);
+            return (
+              <button key={c.id} type="button" className={'sw-pick-item' + (on ? ' on' : '')} onClick={() => add(c)}>
+                <Swatch hex={c.hex} size="sm" /><span><b>{c.color_name}</b><small>{c.brand} · {c.material}</small></span>
+                {on && <Icon name="check" size={16} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CompareTray({ hide }) {
   const tray = useTray();
+  const [pal, setPal] = useState(false);
   if (hide || !tray.length) return null;
   return (
     <div className="sw-tray">
+      {pal && <TrayPalette tray={tray} onClose={() => setPal(false)} />}
       <div className="sw-tray-items">
         {tray.map((t) => (
           <span key={t.id} className="sw-tray-item">
@@ -399,7 +435,7 @@ function CompareTray({ hide }) {
             <button type="button" onClick={() => setTray(tray.filter((x) => x.id !== t.id))} aria-label="Quitar"><Icon name="x" size={12} /></button>
           </span>
         ))}
-        {tray.length < MAX_COMPARE && <a className="btn ghost sw-tray-add" href={`#/batswatch/comparar?ids=${tray.map((t) => t.id).join(',')}`}><Icon name="search" size={14} /> Sumar otro color</a>}
+        {tray.length < MAX_COMPARE && <button type="button" className="btn ghost sw-tray-add" onClick={() => setPal((v) => !v)}><Icon name="search" size={14} /> Sumar otro color</button>}
       </div>
       <a className="btn primary" href={`#/batswatch/comparar?ids=${tray.map((t) => t.id).join(',')}`}>
         <Icon name="grid" size={16} /> Comparar {tray.length}
