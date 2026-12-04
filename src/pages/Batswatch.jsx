@@ -320,6 +320,41 @@ function CompareTray({ hide }) {
   );
 }
 
+// Sin 2 colores elegidos: se muestran los del catálogo para tildar ahí mismo.
+function ComparePicker({ start }) {
+  const [items, setItems] = useState(null);
+  const [sel, setSel] = useState(() => [...new Set([...start, ...getTray().map((t) => t.id)])].slice(0, MAX_COMPARE));
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => swSearch({ q: q.trim() || undefined, limit: 60 }).then((r) => setItems(r.items)).catch(() => setItems([])), 250);
+    return () => clearTimeout(t);
+  }, [q]);
+  const flip = (c) => setSel((s) => (s.includes(c.id) ? s.filter((x) => x !== c.id) : s.length < MAX_COMPARE ? [...s, c.id] : s));
+  const go = () => {
+    const chosen = items.filter((c) => sel.includes(c.id));
+    setTray(chosen.map((c) => ({ id: c.id, name: c.color_name, brand: c.brand, hex: c.hex })));
+    navigate(`/batswatch/comparar?ids=${sel.join(',')}`);
+  };
+  return (
+    <div className="sw-pick">
+      <h1>Comparar lado a lado</h1>
+      <p className="sw-note">Tocá de 2 a {MAX_COMPARE} colores (por ejemplo, el azul de una marca y el de otra).</p>
+      <input className="sw-pick-q" type="search" placeholder="Buscar marca o color…" value={q} onChange={(e) => setQ(e.target.value)} />
+      {!items ? <div className="empty"><div className="spinner" /></div> : !items.length ? <Empty icon="grid" title="Todavía no hay colores cargados" text="Sumá muestras desde «Aportar»." /> : (
+        <div className="sw-pick-grid">
+          {items.map((c) => (
+            <button key={c.id} type="button" className={'sw-pick-item' + (sel.includes(c.id) ? ' on' : '')} onClick={() => flip(c)}>
+              <Swatch hex={c.hex} size="sm" /><span><b>{c.color_name}</b><small>{c.brand} · {c.material}</small></span>
+              {sel.includes(c.id) && <Icon name="check" size={16} />}
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="btn primary sw-pick-go" disabled={sel.length < 2} onClick={go}><Icon name="grid" size={16} /> Comparar {sel.length}</button>
+    </div>
+  );
+}
+
 function Compare({ ids }) {
   const { notify } = useAuth();
   const [cards, setCards] = useState(null);
@@ -334,7 +369,7 @@ function Compare({ ids }) {
     return (
       <>
         <a className="btn text sw-back" href="#/batswatch"><Icon name="home" size={15} /> BATSWATCH</a>
-        <Empty icon="grid" title="Elegí al menos 2 colores" text="Tocá «Comparar» en las tarjetas o fichas (por ejemplo, el azul de una marca y el de otra) y volvé acá." />
+        <ComparePicker start={cards.map((c) => c.id)} />
       </>
     );
   }

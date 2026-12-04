@@ -186,3 +186,14 @@
 .sw-scanner-view i { position: absolute; left: 12%; right: 12%; top: 34%; bottom: 34%; border: 3px solid var(--cyan); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
 .sw-scanner-off { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: var(--muted); border: 2px dashed var(--indigo); border-radius: 16px; }
 .sw-scanner-act { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* Comparador: elegir colores ahí mismo */
+.sw-pick { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.sw-pick h1 { margin: 0; }
+.sw-pick-q { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: inherit; font: inherit; }
+.sw-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.sw-pick-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sw-pick-item span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sw-pick-item small { opacity: .7; }
+.sw-pick-item.on { border-color: #22d3ee; background: rgba(34,211,238,.12); }
+.sw-pick-go { align-self: center; position: sticky; bottom: 16px; }
