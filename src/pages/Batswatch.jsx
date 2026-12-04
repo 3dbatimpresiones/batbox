@@ -60,6 +60,46 @@ export default function Batswatch({ route }) {
 function Swatch({ hex, size = 'md' }) {
   return <div className={'sw-chip sw-' + size} style={{ background: hex || 'repeating-linear-gradient(45deg,#2a335e 0 8px,#222b52 8px 16px)' }} />;
 }
+// ---------------------------------------------------------------- Tutorial paso a paso
+const TUTORIAL = [
+  ['sparkles', '¿Qué es BATSWATCH?', 'Un banco de muestras de filamentos hecho por la comunidad. Cada color tiene fotos reales de piezas impresas, bobinas y cajas, para que veas cómo queda de verdad antes de comprarlo.'],
+  ['search', '1. Buscá un color', 'En el inicio usá el buscador (marca, color o código) y los filtros de material y familia de color. Cada tarjeta muestra el color, la marca, el material, cuántas muestras tiene y quién subió la foto.'],
+  ['image', '2. Mirá la ficha', 'Tocá una tarjeta para abrir la ficha: fotos de la comunidad (pieza impresa, bobina, caja, etiqueta), el color medido, los colores parecidos y cada aporte con el nombre de quien lo subió.'],
+  ['grid', '3. Compará colores', 'Tocá "Comparar" en 2 a 4 tarjetas y después el botón "Comparar" que aparece abajo. Los ves lado a lado; arriba elegís qué tipo de foto comparar (pieza impresa, bobina, caja…) y el color de fondo.'],
+  ['star', '4. Entendé el ΔE', 'En el comparador, el ΔE dice cuánto se parecen dos colores: menos de 2 casi iguales, de 2 a 5 parecidos, más de 5 se nota la diferencia. Es una referencia: las fotos vienen de distintas cámaras y luces.'],
+  ['clipboard', '5. Aportá una muestra', 'Tocá "Aportar una muestra". Con "Leer etiqueta o caja" sacale una foto a la etiqueta y se completan solos marca, material, color, diámetro y código. Revisá los datos antes de seguir.'],
+  ['image', '6. Sacá buenas fotos', 'Luz blanca, fondo neutro y sin filtros. La primera foto conviene que sea la pieza impresa. Después tocá sobre una zona plana de la pieza, sin brillos ni sombras, para medir el color.'],
+  ['edit', '7. Editá o corregí', 'Si subiste un color, el lápiz ✏️ de la ficha te deja corregir nombre, línea, material, código y cambiar la foto o la zona del color. Si ves algo mal en un aporte ajeno, usá la bandera para reportarlo.'],
+  ['message', '8. Proponé mejoras', '¿Falta algo o anda mal? Tocá "Sugerencias" y contanos. Así BATSWATCH crece con lo que la comunidad necesita.'],
+];
+
+function Tutorial({ onClose }) {
+  const [i, setI] = useState(0);
+  const [ic, t, d] = TUTORIAL[i];
+  const last = i === TUTORIAL.length - 1;
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') setI((x) => Math.min(x + 1, TUTORIAL.length - 1)); if (e.key === 'ArrowLeft') setI((x) => Math.max(x - 1, 0)); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, []);
+  return (
+    <div className="sw-tut" role="dialog" aria-modal="true" aria-label="Tutorial de BATSWATCH" onClick={onClose}>
+      <div className="sw-tut-box" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="sw-tut-x" onClick={onClose} aria-label="Cerrar"><Icon name="x" size={18} /></button>
+        <div className="sw-tut-ic"><Icon name={ic} size={30} /></div>
+        <small className="sw-tut-n">PASO {i + 1} DE {TUTORIAL.length}</small>
+        <h2>{t}</h2>
+        <p>{d}</p>
+        <div className="sw-tut-dots">{TUTORIAL.map((_, j) => <button key={j} type="button" className={j === i ? 'on' : ''} onClick={() => setI(j)} aria-label={`Paso ${j + 1}`} />)}</div>
+        <div className="sw-tut-nav">
+          <button type="button" className="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)}><Icon name="arrowLeft" size={15} /> Anterior</button>
+          {last ? <button type="button" className="btn primary" onClick={onClose}><Icon name="check" size={15} /> ¡Entendido!</button>
+            : <button type="button" className="btn primary" onClick={() => setI(i + 1)}>Siguiente <Icon name="arrowRight" size={15} /></button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Card({ c, inTray }) {
   return (
     <div className="sw-card">
@@ -86,6 +126,9 @@ function Card({ c, inTray }) {
 function Discover({ query }) {
   const cat = useCatalog();
   const tray = useTray();
+  // Tutorial: se abre solo la primera vez y después con el botón.
+  const [tut, setTut] = useState(() => { try { return !localStorage.getItem('batswatch.tutorial'); } catch { return false; } });
+  const closeTut = () => { setTut(false); try { localStorage.setItem('batswatch.tutorial', '1'); } catch { /* sin almacenamiento */ } };
   const [f, setF] = useState({ q: query.q || '', brand: query.marca || '', material: query.material || '', family: query.familia || '', sort: 'recent' });
   const [hex, setHex] = useState(query.hex ? '#' + query.hex.replace('#', '') : '');
   const [res, setRes] = useState(null);
@@ -120,6 +163,7 @@ function Discover({ query }) {
 
   return (
     <>
+      {tut && <Tutorial onClose={closeTut} />}
       <section className="sw-hero">
         <div className="sw-hero-strip">{FAMILIES.map(([k, , c]) => <i key={k} style={{ background: c }} />)}</div>
         <div className="section-label">BATSWATCH by 3DBAT · GRATIS</div>
@@ -128,6 +172,7 @@ function Discover({ query }) {
         <div className="sw-hero-actions">
           <a className="btn primary" href="#/batswatch/aportar"><Icon name="image" size={17} /> Aportar una muestra</a>
           <a className="btn ghost" href="#/batswatch/comparar"><Icon name="grid" size={17} /> Comparador</a>
+          <button type="button" className="btn ghost" onClick={() => setTut(true)}><Icon name="book" size={17} /> Tutorial</button>
           <FeedbackButton source="batswatch" />
         </div>
         <div className="sw-stats">
