@@ -95,6 +95,9 @@ function QuoteForm({ wa }) {
   );
 }
 
+// Ir a una parte de la página sin cambiar la ruta (el router usa el #).
+const go = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
+
 export default function Servicio({ route }) {
   const works = useWorks();
   const { wa, ig } = useContact();
@@ -115,9 +118,9 @@ export default function Servicio({ route }) {
           <span className={'sv-ship' + (scrolled ? '' : ' on')}><Icon name="send" size={14} /> Envíos a todo el país</span>
         </div>
         <nav>
-          <a href="#sv-trabajos">Trabajos</a>
-          <a href="#sv-como">Cómo funciona</a>
-          <a className="sv-btn sm" href="#sv-presupuesto">Pedir presupuesto</a>
+          <a href="#sv-trabajos" onClick={go('sv-trabajos')}>Trabajos</a>
+          <a href="#sv-como" onClick={go('sv-como')}>Cómo funciona</a>
+          <a className="sv-btn sm" href="#sv-presupuesto" onClick={go('sv-presupuesto')}>Pedir presupuesto</a>
         </nav>
       </header>
 
