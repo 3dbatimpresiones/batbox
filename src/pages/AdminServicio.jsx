@@ -104,6 +104,28 @@ function Contact() {
   );
 }
 
+const CLIENT_URL = 'https://3dbat.com.ar/batbox/#/servicio';
+
+// Link para clientes, bien a la vista.
+function ClientLink() {
+  const { notify } = useAuth();
+  const copy = () => navigator.clipboard.writeText(CLIENT_URL).then(() => notify('ok', 'Link copiado. Pegalo donde quieras.'));
+  return (
+    <div className="pf-link">
+      <div className="pf-link-txt">
+        <small>LINK PARA CLIENTES</small>
+        <b>{CLIENT_URL.replace('https://', '')}</b>
+        <span>Mandaselo a quien quiera encargarte algo. Los primeros 6 trabajos también salen en Sobre mí.</span>
+      </div>
+      <div className="pf-link-btns">
+        <button type="button" className="btn primary" onClick={copy}><Icon name="clipboard" size={15} /> Copiar link</button>
+        <a className="btn ghost" href={CLIENT_URL} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} /> Abrir</a>
+        <a className="btn ghost" href={`https://wa.me/?text=${encodeURIComponent(`Mirá mis trabajos de impresión 3D y pedime presupuesto: ${CLIENT_URL}`)}`} target="_blank" rel="noopener noreferrer"><Icon name="message" size={15} /> Compartir por WhatsApp</a>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminServicio() {
   const { notify } = useAuth();
   const [list, setList] = useState(null);
@@ -115,7 +137,7 @@ export default function AdminServicio() {
   return (
     <div className="pf-admin">
       <div className="pf-head">
-        <p className="ed-hint">Trabajos que ve un cliente en <a href="#/servicio" target="_blank" rel="noopener noreferrer">3dbat.com.ar/batbox/#/servicio</a> (y los primeros 6 en Sobre mí). Mandale ese link a quien quiera encargarte algo.</p>
+        <ClientLink />
         <button type="button" className="btn primary" onClick={() => setEdit({ ...BLANK })}><Icon name="sparkles" size={15} /> Nuevo trabajo</button>
       </div>
       <Contact />
@@ -132,6 +154,7 @@ export default function AdminServicio() {
                     {!w.published && <span className="chip muted">Borrador</span>}
                   </div>
                   <button type="button" className="btn text" onClick={() => setEdit({ ...BLANK, ...w })}><Icon name="edit" size={15} /></button>
+                  <button type="button" className="btn text" title="Copiar link de este trabajo" onClick={() => navigator.clipboard.writeText(`${CLIENT_URL}/${w.slug}`).then(() => notify('ok', 'Link del trabajo copiado.'))}><Icon name="link" size={15} /></button>
                   <button type="button" className="btn text" onClick={() => setDel(w)}><Icon name="trash" size={15} /></button>
                 </div>
               ))}
