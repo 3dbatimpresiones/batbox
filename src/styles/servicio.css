@@ -121,3 +121,5 @@
 .crop-adj { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .crop-adj small { width: 34px; text-align: right; color: var(--muted); }
 .pf-frame-box { max-height: 92vh; overflow: auto; }
+.pf-ph.off > span:first-child, .pf-ph.off img { opacity: .35; }
+.pf-ph > .pf-hid { background: var(--muted); color: var(--dark); }

@@ -30,7 +30,7 @@ function useContact() {
 }
 
 function WorkCard({ w, onOpen }) {
-  const cover = w.images?.[0];
+  const cover = (w.images || []).find((x) => !x.hidden);
   return (
     <button type="button" className="sv-card" onClick={() => onOpen(w)}>
       <div className="sv-card-img">{cover ? <Framed src={pfImg(cover.thumb || cover.path)} crop={cover.crop} adj={cover.adj} alt={w.title} /> : <Icon name="image" size={28} />}</div>
@@ -45,7 +45,7 @@ function WorkCard({ w, onOpen }) {
 
 function WorkModal({ w, wa, onClose }) {
   const [i, setI] = useState(0);
-  const imgs = w.images || [];
+  const imgs = (w.images || []).filter((x) => !x.hidden);
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') setI((x) => (x + 1) % Math.max(1, imgs.length)); if (e.key === 'ArrowLeft') setI((x) => (x - 1 + imgs.length) % Math.max(1, imgs.length)); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);

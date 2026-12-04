@@ -54,12 +54,13 @@ function Editor({ work, onDone, onCancel }) {
       </div>
       <div className="pf-photos">
         {w.images.map((im, i) => (
-          <div key={im.path} className="pf-ph">
+          <div key={im.path} className={'pf-ph' + (im.hidden ? ' off' : '')}>
             <Framed src={pfImg(im.thumb || im.path)} crop={im.crop} adj={im.adj} />
-            {i === 0 && <span>Portada</span>}
+            {im.hidden ? <span className="pf-hid">Oculta</span> : i === w.images.findIndex((x) => !x.hidden) && <span>Portada</span>}
             <button type="button" className="pf-frame-btn" onClick={() => setFrame({ i, crop: im.crop, adj: im.adj || null })}>Editar</button>
             <div>
               <button type="button" onClick={() => move(i, -1)} aria-label="Antes"><Icon name="arrowLeft" size={13} /></button>
+              <button type="button" onClick={() => setW({ ...w, images: w.images.map((x, j) => (j === i ? { ...x, hidden: !x.hidden } : x)) })} title={im.hidden ? 'Mostrar' : 'Ocultar'} aria-label={im.hidden ? 'Mostrar' : 'Ocultar'}>{im.hidden ? '👁' : '🚫'}</button>
               <button type="button" onClick={() => setW({ ...w, images: w.images.filter((_, j) => j !== i) })} aria-label="Quitar"><Icon name="trash" size={13} /></button>
               <button type="button" onClick={() => move(i, 1)} aria-label="Después"><Icon name="arrowRight" size={13} /></button>
             </div>
