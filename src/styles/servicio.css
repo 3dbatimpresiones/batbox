@@ -175,3 +175,18 @@ body:has(.sv) { background-image: none; }
 .sv-intro-left .sv-hero { padding: 26px 0 18px; }
 .sv-intro { align-items: stretch; }
 .sv-intro-right { align-content: start; }
+/* Escritorio: grilla 2×2 alineada (presentación | sobre mí / cómo funciona | presupuesto) */
+@media (min-width: 961px) {
+  .sv-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto; gap: 18px 32px; }
+  .sv-intro-left, .sv-intro-right { display: contents; }
+  .sv-intro-left .sv-hero { grid-column: 1; grid-row: 1; align-self: center; }
+  .sv-intro-right .sv-about { grid-column: 2; grid-row: 1; }
+  #sv-como { grid-column: 1; grid-row: 2; }
+  .sv-intro-right .sv-quote { grid-column: 2; grid-row: 2; }
+  .sv-intro-right .sv-box.sv-about { grid-template-columns: 230px 1fr; gap: 22px; padding: 20px; align-items: stretch; }
+  .sv-intro-right .sv-box.sv-about img { width: 230px; height: 100%; min-height: 260px; border-radius: 18px; object-fit: cover; }
+  .sv-intro-right .sv-box.sv-about > div { align-self: center; }
+  .sv-intro-right .sv-box.sv-about h2 { font-size: 21px; margin-bottom: 10px; }
+  .sv-intro-right .sv-box.sv-about p { font-size: 14.5px; line-height: 1.6; margin-bottom: 8px; }
+}
+@media (min-width: 961px) { #sv-como { display: flex; flex-direction: column; } #sv-como .sv-steps { flex: 1; grid-auto-rows: 1fr; } }
