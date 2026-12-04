@@ -118,3 +118,6 @@
 .crop-box:active { cursor: grabbing; }
 .crop-zoom { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
 .crop-zoom input { flex: 1; }
+.crop-adj { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.crop-adj small { width: 34px; text-align: right; color: var(--muted); }
+.pf-frame-box { max-height: 92vh; overflow: auto; }

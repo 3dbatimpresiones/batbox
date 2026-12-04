@@ -55,9 +55,9 @@ function Editor({ work, onDone, onCancel }) {
       <div className="pf-photos">
         {w.images.map((im, i) => (
           <div key={im.path} className="pf-ph">
-            <Framed src={pfImg(im.thumb || im.path)} crop={im.crop} />
+            <Framed src={pfImg(im.thumb || im.path)} crop={im.crop} adj={im.adj} />
             {i === 0 && <span>Portada</span>}
-            <button type="button" className="pf-frame-btn" onClick={() => setFrame({ i, crop: im.crop })}>Encuadrar</button>
+            <button type="button" className="pf-frame-btn" onClick={() => setFrame({ i, crop: im.crop, adj: im.adj || null })}>Editar</button>
             <div>
               <button type="button" onClick={() => move(i, -1)} aria-label="Antes"><Icon name="arrowLeft" size={13} /></button>
               <button type="button" onClick={() => setW({ ...w, images: w.images.filter((_, j) => j !== i) })} aria-label="Quitar"><Icon name="trash" size={13} /></button>
@@ -70,12 +70,12 @@ function Editor({ work, onDone, onCancel }) {
       {frame && (
         <div className="sv-modal" onClick={() => setFrame(null)}>
           <div className="pf-frame-box" onClick={(e) => e.stopPropagation()}>
-            <b>Encuadrar foto</b>
+            <b>Editar foto</b>
             <small>Arrastrá para mover. Con la rueda o la barra acercás o alejás. Así se ve en las tarjetas y en la ficha.</small>
-            <CropEditor src={pfImg(w.images[frame.i].path)} W={w.images[frame.i].w || 1000} H={w.images[frame.i].h || 1000} value={frame.crop} onChange={(c) => { frame.crop = c; }} />
+            <CropEditor src={pfImg(w.images[frame.i].path)} W={w.images[frame.i].w || 1000} H={w.images[frame.i].h || 1000} value={frame.crop} onChange={(c) => { frame.crop = c; }} adj={frame.adj} onAdj={(a) => setFrame((f) => ({ ...f, adj: a }))} />
             <div className="pf-actions">
               <button type="button" className="btn ghost" onClick={() => setFrame(null)}>Cancelar</button>
-              <button type="button" className="btn primary" onClick={() => { const im = [...w.images]; im[frame.i] = { ...im[frame.i], crop: frame.crop }; setW({ ...w, images: im }); setFrame(null); }}>Listo</button>
+              <button type="button" className="btn primary" onClick={() => { const im = [...w.images]; im[frame.i] = { ...im[frame.i], crop: frame.crop, adj: frame.adj }; setW({ ...w, images: im }); setFrame(null); }}>Listo</button>
             </div>
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function AdminServicio() {
             <div className="pf-list">
               {list.map((w) => (
                 <div key={w.id} className="card pf-row">
-                  <div className="pf-row-img">{w.images?.[0] ? <Framed src={pfImg(w.images[0].thumb || w.images[0].path)} crop={w.images[0].crop} /> : <Icon name="image" size={20} />}</div>
+                  <div className="pf-row-img">{w.images?.[0] ? <Framed src={pfImg(w.images[0].thumb || w.images[0].path)} crop={w.images[0].crop} adj={w.images[0].adj} /> : <Icon name="image" size={20} />}</div>
                   <div className="pf-row-txt">
                     <b>{w.title}</b>
                     <small>{w.category} · {w.images?.length || 0} foto(s){w.featured ? ' · Destacado' : ''}</small>

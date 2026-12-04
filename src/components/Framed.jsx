@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 
 // Foto con encuadre propio dentro de un marco cuadrado.
 // crop = { x, y, w, h } en fracciones de la foto original (cuadrado en píxeles). Sin crop: recorte centrado (cover).
-export function Framed({ src, crop, alt = '', className = '', loading = 'lazy' }) {
-  if (!crop) return <img className={className} src={src} alt={alt} loading={loading} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
-  const st = { position: 'absolute', maxWidth: 'none', width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` };
+// adj = { b, c, s } brillo/contraste/saturación en % (100 = sin cambio).
+export const adjFilter = (a) => (a ? `brightness(${a.b ?? 100}%) contrast(${a.c ?? 100}%) saturate(${a.s ?? 100}%)` : undefined);
+export function Framed({ src, crop, adj, alt = '', className = '', loading = 'lazy' }) {
+  const filter = adjFilter(adj);
+  if (!crop) return <img className={className} src={src} alt={alt} loading={loading} style={{ width: '100%', height: '100%', objectFit: 'cover', filter }} />;
+  const st = { filter, position: 'absolute', maxWidth: 'none', width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` };
   return <span className={className} style={{ position: 'relative', display: 'block', width: '100%', height: '100%', overflow: 'hidden' }}><img src={src} alt={alt} loading={loading} style={st} draggable={false} /></span>;
 }
 
@@ -15,7 +18,7 @@ export function defaultCrop(W, H) {
 }
 
 // Editor: arrastrar para mover, rueda o barra para acercar/alejar.
-export function CropEditor({ src, W, H, value, onChange }) {
+export function CropEditor({ src, W, H, value, onChange, adj, onAdj }) {
   const box = useRef(null);
   const drag = useRef(null);
   const [c, setC] = useState(value || defaultCrop(W, H));
@@ -38,12 +41,23 @@ export function CropEditor({ src, W, H, value, onChange }) {
     <div className="crop-ed">
       <div ref={box} className="crop-box" onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }}
         onWheel={(e) => { e.preventDefault(); zoomTo(c.w * (e.deltaY > 0 ? 1.08 : 0.92)); }}>
-        <Framed src={src} crop={c} loading="eager" />
+        <Framed src={src} crop={c} adj={adj} loading="eager" />
       </div>
       <label className="crop-zoom">Zoom
         <input type="range" min={100} max={600} value={zoomPct} onChange={(e) => zoomTo(maxW / (Number(e.target.value) / 100))} />
       </label>
-      <button type="button" className="btn text" onClick={() => setC(defaultCrop(W, H))}>Centrar</button>
+      <button type="button" className="btn text" onClick={() => setC(defaultCrop(W, H))}>Centrar encuadre</button>
+      {onAdj && (
+        <div className="crop-adj">
+          {[['b', 'Brillo'], ['c', 'Contraste'], ['s', 'Saturación']].map(([k, l]) => (
+            <label key={k} className="crop-zoom">{l}
+              <input type="range" min={50} max={150} value={adj?.[k] ?? 100} onChange={(e) => onAdj({ b: 100, c: 100, s: 100, ...adj, [k]: Number(e.target.value) })} />
+              <small>{(adj?.[k] ?? 100) - 100 > 0 ? '+' : ''}{(adj?.[k] ?? 100) - 100}</small>
+            </label>
+          ))}
+          <button type="button" className="btn text" onClick={() => onAdj(null)}>Restablecer colores</button>
+        </div>
+      )}
     </div>
   );
 }
