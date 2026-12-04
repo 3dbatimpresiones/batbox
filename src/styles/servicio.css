@@ -69,6 +69,9 @@
 .sv-teaser > p { color: var(--muted); margin: 0 0 22px; }
 .sv-teaser .sv-grid { margin-bottom: 22px; text-align: left; }
 @media (max-width: 720px) {
+  .sv-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sv-card-body { padding: 9px 10px 11px; }
+  .sv-card-body b { font-size: 14px; }
   .sv-top nav a:not(.sv-btn) { display: none; }
   .sv-form { grid-template-columns: 1fr; }
   .sv-modal-box { grid-template-columns: 1fr; }
