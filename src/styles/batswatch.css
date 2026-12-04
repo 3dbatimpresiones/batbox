@@ -204,3 +204,5 @@
 .sw-edit label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
 .sw-edit input, .sw-edit select { padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.2); color: inherit; font: inherit; }
 .sw-edit-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+.sw-edit-photo { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sw-edit-photo > label.btn { cursor: pointer; }

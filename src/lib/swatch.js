@@ -38,6 +38,7 @@ export const swLookup = ({ barcode, brand, color, material }) => rpc('bb_sw_look
 export const swSubmit = (p) => rpc('bb_sw_submit', { p });
 export const swEdit = (id, p) => rpc('bb_sw_edit_variant', { p_id: id, p });
 export const swCanEdit = (id) => rpc('bb_sw_can_edit', { p_id: id }).catch(() => false);
+export const swReplacePhoto = (id, p) => rpc('bb_sw_replace_photo', { p_variant: id, p });
 export const swReport = (type, id, reason, detail) => rpc('bb_sw_report', { p_type: type, p_id: id, p_reason: reason, p_detail: detail || null });
 export async function swDeleteMine(id) {
   const paths = await rpc('bb_sw_delete_mine', { p_submission: id });

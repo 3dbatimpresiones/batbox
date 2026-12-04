@@ -33,6 +33,7 @@ await db.exec(`
 `);
 await db.exec(readFileSync(join(root, 'supabase/096_batbox_batswatch.sql'), 'utf8'));
 await db.exec(readFileSync(join(root, 'supabase/097_batswatch_editar_autor.sql'), 'utf8'));
+await db.exec(readFileSync(join(root, 'supabase/098_batswatch_cambiar_foto.sql'), 'utf8'));
 
 const A = '00000000-0000-0000-0000-00000000000a', U = '00000000-0000-0000-0000-00000000000b';
 const role = { ADMIN: `set role authenticated; set test.admin='1'; set test.uid='${A}';`,
@@ -78,6 +79,13 @@ await as('USER', 'select public.bb_sw_edit_variant($1, $2)', [s1.variant, { colo
 check((await db.query('select sku from public.bb_sw_variants where id = $1', [s1.variant])).rows[0].sku === 'GR-AZ1', 'autor editó el SKU');
 await as('ADMIN', 'select public.bb_sw_edit_variant($1, $2)', [s1.variant, { sku: 'GR-AZ2' }]);
 check((await db.query('select sku from public.bb_sw_variants where id = $1', [s1.variant])).rows[0].sku === 'GR-AZ2', 'admin edita cualquier color');
+const nimg = [{ kind: 'muestra', path: `${U}/nueva.webp`, thumb_path: `${U}/nueva_t.webp`, w: 1200, h: 900 }];
+const old = await as('USER', 'select public.bb_sw_replace_photo($1, $2)', [s1.variant, { images: nimg, hex: '#102080', lab: [20, 20, -60] }]);
+check(Array.isArray(old) && old.length === 2 && old[0].path.startsWith(U), 'cambiar foto: devuelve las 2 fotos viejas');
+check((await db.query("select count(*)::int n from public.bb_sw_images i join public.bb_sw_submissions s on s.id = i.submission_id where s.variant_id = $1 and s.user_id = $2", [s1.variant, U])).rows[0].n === 1, 'cambiar foto: queda solo la nueva');
+check((await err(userN('c1'), 'select public.bb_sw_replace_photo($1, $2)', [s1.variant, { images: img('00000000-0000-0000-0000-0000000000c1') }]))?.includes('Solo quien creó'), 'cambiar foto: otro usuario rechazado');
+check((await err('USER', 'select public.bb_sw_replace_photo($1, $2)', [s1.variant, { images: img(A) }]))?.includes('no es válida'), 'cambiar foto: ruta ajena rechazada');
+
 
 check((await err('USER', 'select public.bb_sw_submit($1)', [{ brand: 'A', color_name: 'B', images: [{ path: 'otro/x.webp' }] }])).includes('foto'), 'foto de otra carpeta rechazada');
 check((await err('USER', 'select public.bb_sw_submit($1)', [{ brand: 'A', color_name: 'B', images: img(U, 5) }])).includes('fotos'), 'más de 4 fotos rechazado');
@@ -96,7 +104,7 @@ check((await as('ANON', "select public.bb_sw_search(null, null, 'PETG')")).total
 check((await as('ANON', "select public.bb_sw_search(p_family => 'azul')")).total === 2, 'filtro familia');
 check((await as('ANON', 'select public.bb_sw_search($1)', ['7790000000011'])).total === 1, 'búsqueda por código de barras');
 const cmp = await as('ANON', 'select public.bb_sw_cards($1)', [[s4.variant, s1.variant]]);
-check(cmp.length === 2 && cmp[0].brand === 'Printalot' && cmp[1].photos.length === 4, 'comparador: orden pedido y fotos de todos los aportes');
+check(cmp.length === 2 && cmp[0].brand === 'Printalot' && cmp[1].photos.length === 3, 'comparador: orden pedido y fotos de todos los aportes');
 const lk = await as('ANON', 'select public.bb_sw_lookup($1)', ['7790000000011']);
 check(lk.exact?.slug === s1.slug, 'lookup exacto por código');
 check((await as('ANON', "select public.bb_sw_lookup(null, 'grilon3', 'azul')")).similar.length === 1, 'lookup similares');

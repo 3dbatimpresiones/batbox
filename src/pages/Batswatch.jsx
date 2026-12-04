@@ -5,7 +5,7 @@ import { Empty } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import {
   FAMILIES, MAX_COMPARE, deltaE2000, deltaLabel, familyOf, getTray, hexToLab, hexToRgb, rgbToHsl, sampleRegion, setTray, swCards,
-  swCanEdit, swEdit, swCatalog, swDeleteMine, swImg, swLookup, swReport, swSearch, swSubmit, swVariant, swView, toggleTray, uploadSwatchPhoto, removeSwatchPhotos,
+  swCanEdit, swEdit, swReplacePhoto, swCatalog, swDeleteMine, swImg, swLookup, swReport, swSearch, swSubmit, swVariant, swView, toggleTray, uploadSwatchPhoto, removeSwatchPhotos,
 } from '../lib/swatch.js';
 import { parseLabel } from '../lib/swatchLabel.js';
 const loadScan = () => import('../lib/swatchScan.js');
@@ -227,9 +227,23 @@ function VariantPage({ slug }) {
     if (detail == null) return;
     try { await swReport(type, id, 'otro', detail); notify('ok', 'Gracias, lo revisamos.'); } catch (e) { notify('err', e.message); }
   };
+  const closeEdit = () => { if (edit?.photo) URL.revokeObjectURL(edit.photo.url); setEdit(null); };
   const saveEdit = async () => {
     if (!edit.color_name.trim()) { notify('err', 'El nombre del color no puede quedar vacío.'); return; }
-    try { await swEdit(v.id, edit); notify('ok', 'Color actualizado.'); setEdit(null); load(); } catch (e) { notify('err', e.message); }
+    setEdit({ ...edit, saving: true });
+    try {
+      const { photo, color, saving, ...data } = edit;
+      await swEdit(v.id, data);
+      if (photo) {
+        const up = await uploadSwatchPhoto(user.id, photo.file);
+        try {
+          const old = await swReplacePhoto(v.id, { images: [{ ...up, kind: 'muestra' }], hex: color?.hex || null, lab: color?.lab || null,
+            method: color?.method || 'foto', quality: color?.quality ?? null, family: color ? familyOf(color.hex) : null });
+          removeSwatchPhotos(old || []);
+        } catch (e) { removeSwatchPhotos([up]); throw e; }
+      }
+      notify('ok', 'Color actualizado.'); closeEdit(); load();
+    } catch (e) { notify('err', e.message); setEdit((x) => x && { ...x, saving: false }); }
   };
   const del = async (id) => {
     if (!window.confirm('¿Borrar tu aporte y sus fotos?')) return;
@@ -256,7 +270,13 @@ function VariantPage({ slug }) {
               <label>Línea comercial<input value={edit.line} maxLength={60} placeholder="Opcional" onChange={(e) => setEdit({ ...edit, line: e.target.value })} /></label>
               <label>Material<select value={edit.material} onChange={(e) => setEdit({ ...edit, material: e.target.value })}>{FALLBACK_MATERIALS.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></label>
               <label>SKU<input value={edit.sku} maxLength={40} placeholder="Opcional" onChange={(e) => setEdit({ ...edit, sku: e.target.value })} /></label>
-              <div className="sw-edit-actions"><button type="button" className="btn primary" onClick={saveEdit}><Icon name="check" size={15} /> Guardar</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancelar</button></div>
+              <div className="sw-edit-photo">
+                <label className="btn ghost"><Icon name="image" size={15} /> {edit.photo ? 'Elegir otra foto' : 'Cambiar foto'}
+                  <input type="file" accept="image/*" hidden onChange={(e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; if (edit.photo) URL.revokeObjectURL(edit.photo.url); setEdit({ ...edit, photo: { file, url: URL.createObjectURL(file) }, color: null }); }} />
+                </label>
+                {edit.photo && <ColorPicker src={edit.photo.url} value={edit.color} onChange={(c) => setEdit((x) => ({ ...x, color: c }))} />}
+              </div>
+              <div className="sw-edit-actions"><button type="button" className="btn primary" disabled={edit.saving} onClick={saveEdit}><Icon name="check" size={15} /> {edit.saving ? 'Guardando…' : 'Guardar'}</button><button type="button" className="btn ghost" disabled={edit.saving} onClick={closeEdit}>Cancelar</button></div>
             </div>
           )}
           <div className="chips">
