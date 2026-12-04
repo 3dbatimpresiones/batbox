@@ -206,3 +206,6 @@
 .sw-edit-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
 .sw-edit-photo { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .sw-edit-photo > label.btn { cursor: pointer; }
+.sw-cmp-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.sw-cmp-kinds button{border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sw-cmp-kinds button.on{background:var(--accent,#3b82f6);border-color:transparent;color:#fff}

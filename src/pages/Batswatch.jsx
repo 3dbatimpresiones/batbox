@@ -398,6 +398,7 @@ function Compare({ ids }) {
   const [cards, setCards] = useState(null);
   const [pick, setPick] = useState({});
   const [bg, setBg] = useState('#808080');
+  const [kindSel, setKind] = useState('muestra');
   useEffect(() => {
     if (ids.length < 1) { setCards([]); return; }
     swCards(ids.slice(0, MAX_COMPARE)).then(setCards).catch(() => setCards([]));
@@ -412,6 +413,8 @@ function Compare({ ids }) {
     );
   }
   const base = cards[0];
+  const kinds = KIND.filter(([k]) => cards.some((c) => (c.photos || []).some((p) => p.kind === k)));
+  const kind = kinds.some(([k]) => k === kindSel) ? kindSel : (kinds[0]?.[0] || 'muestra');
   const share = () => {
     const url = `${window.location.origin}${window.location.pathname}#/batswatch/comparar?ids=${cards.map((c) => c.id).join(',')}`;
     (navigator.share ? navigator.share({ title: 'Comparación BATSWATCH', url }) : navigator.clipboard.writeText(url).then(() => notify('ok', 'Link copiado.'))).catch(() => {});
@@ -422,18 +425,19 @@ function Compare({ ids }) {
         <a className="btn text sw-back" href="#/batswatch"><Icon name="home" size={15} /> BATSWATCH</a>
         <h1>Comparar lado a lado</h1>
         <div className="sw-cmp-tools">
+          <div className="sw-cmp-kinds">{kinds.length > 1 && kinds.map(([k, l]) => <button key={k} type="button" className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setPick({}); }}>{l}</button>)}</div>
           <label className="sw-bg">Fondo <select value={bg} onChange={(e) => setBg(e.target.value)}><option value="#808080">Gris neutro</option><option value="#ffffff">Blanco</option><option value="#131D47">Oscuro</option></select></label>
           <button type="button" className="btn ghost" onClick={share}><Icon name="link" size={15} /> Compartir</button>
         </div>
       </div>
       <div className="sw-cmp" style={{ '--n': cards.length, background: bg }}>
         {cards.map((c, idx) => {
-          const ph = c.photos || [];
+          const ph = (c.photos || []).filter((p) => p.kind === kind);
           const cur = ph[pick[c.id] || 0];
           const d = idx > 0 && base.lab && c.lab ? deltaE2000(base.lab, c.lab) : null;
           return (
             <div key={c.id} className="sw-cmp-col">
-              <div className="sw-cmp-photo">{cur ? <img src={swImg(cur.path)} alt={c.color_name} /> : <span>Sin foto</span>}</div>
+              <div className="sw-cmp-photo">{cur ? <img src={swImg(cur.path)} alt={c.color_name} /> : <span>Sin foto de {KIND.find((k) => k[0] === kind)?.[1].toLowerCase()}</span>}</div>
               {ph.length > 1 && <div className="sw-cmp-dots">{ph.slice(0, 8).map((p, i) => <button key={i} type="button" className={(pick[c.id] || 0) === i ? 'on' : ''} onClick={() => setPick({ ...pick, [c.id]: i })}><img src={swImg(p.thumb || p.path)} alt="" /></button>)}</div>}
               <div className="sw-cmp-block" style={{ background: c.hex || '#2a335e', color: textOn(c.hex) }}>{c.hex || '—'}</div>
               <div className="sw-cmp-info">
