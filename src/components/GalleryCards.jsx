@@ -56,7 +56,7 @@ export function GalleryCard({ p, author, compact }) {
 }
 
 // Cuadrícula con carga progresiva. `filters` = { q, category, sort, state, author, saved, featured, drafts }.
-export function GalleryGrid({ filters, limit = 12, empty, compact, bare }) {
+export function GalleryGrid({ filters, limit = 12, empty, compact, bare, action }) {
   const [items, setItems] = useState([]);
   const [authors, setAuthors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -85,7 +85,9 @@ export function GalleryGrid({ filters, limit = 12, empty, compact, bare }) {
   if (items.length === 0) return bare ? null : empty || <Empty icon="image" title="No encontramos proyectos" text="Probá con otros filtros o publicá el tuyo." />;
   return (
     <>
-      <div className={'ga-grid' + (compact ? ' compact' : '')}>{items.map((p) => <GalleryCard key={p.id} p={p} author={authors[p.user_id]} compact={compact} />)}</div>
+      <div className={'ga-grid' + (compact ? ' compact' : '')}>{items.map((p) => action
+        ? <div key={p.id} className="ga-act-wrap"><GalleryCard p={p} author={authors[p.user_id]} compact={compact} />{action(p, () => load(true, 0))}</div>
+        : <GalleryCard key={p.id} p={p} author={authors[p.user_id]} compact={compact} />)}</div>
       {!done && <div className="cm-sentinel"><button type="button" className="btn ghost" onClick={() => load(false, items.length)}>Ver más</button></div>}
     </>
   );

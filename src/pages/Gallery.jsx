@@ -24,6 +24,7 @@ const TABS = [{ value: 'all', label: 'Galería' }, { value: 'saved', label: 'Gua
 const STATES = [{ value: '', label: 'Todos' }, { value: 'done', label: 'Terminados' }, { value: 'wip', label: 'En desarrollo' }];
 
 function Home({ cats, userId }) {
+  const { canEdit } = useAuth();
   const [tab, setTab] = useState('all');
   const [sort, setSort] = useState('recent');
   const [state, setState] = useState('');
@@ -35,7 +36,14 @@ function Home({ cats, userId }) {
   const filters = { q, category, sort, state, saved: tab === 'saved', drafts: tab === 'drafts', author: tab === 'mine' ? userId : null };
   return (
     <>
-      <Options value={tab} onChange={setTab} options={TABS} />
+      <Options value={tab} onChange={setTab} options={canEdit ? [...TABS, { value: 'hidden', label: 'Ocultas' }] : TABS} />
+      {tab === 'hidden' && canEdit ? (
+        <>
+          <p className="cm-date">Publicaciones ocultas por moderación. Solo las ven los admins. Restituí la que quieras volver a mostrar.</p>
+          <GalleryGrid filters={{ featured: 'hidden' }} empty={<Empty icon="image" title="No hay publicaciones ocultas" text="Todo lo de la Galería está a la vista." />}
+            action={(p, reload) => <button type="button" className="btn primary ga-restore" onClick={async () => { await api.modPostSet({ id: p.id, status: 'published', note: 'restituido' }); reload(); }}><Icon name="refresh" size={15} /> Restituir</button>} />
+        </>
+      ) : <>
       {browsing && <>
         <GalleryGrid filters={{ featured: 'week_pick' }} limit={1} bare compact />
         <section className="ga-section"><h2 className="fo-h2"><Icon name="star" size={16} /> Selección 3DBAT</h2><GalleryGrid filters={{ featured: 'pick' }} limit={4} bare compact /></section>
@@ -52,6 +60,7 @@ function Home({ cats, userId }) {
       </div>
       <GalleryGrid filters={filters} empty={<Empty icon="image" title={tab === 'drafts' ? 'No tenés borradores' : tab === 'mine' ? 'Todavía no publicaste creaciones' : tab === 'saved' ? 'Todavía no guardaste proyectos' : 'No encontramos proyectos'}
         text={tab === 'all' && !q && !category ? 'Sé la primera persona en mostrar lo que hiciste.' : 'Probá con otros filtros.'} />} />
+      </>}
     </>
   );
 }
