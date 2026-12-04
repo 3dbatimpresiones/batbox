@@ -130,3 +130,12 @@
 .pf-link-txt span { color: var(--muted); font-size: 13px; }
 .pf-link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .pf-link-btns .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+/* Fondo continuo (sin cortes) y barra a todo el ancho */
+.sv { position: relative; }
+.sv::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 600px at 15% 0%, rgba(52,55,162,.55), transparent 70%), radial-gradient(800px 600px at 90% 30%, rgba(139,92,246,.25), transparent 70%), radial-gradient(700px 500px at 50% 100%, rgba(93,218,219,.12), transparent 70%), var(--dark); }
+.sv-top { margin: 0 calc(50% - 50vw); padding: 12px max(18px, calc(50vw - 50% + 18px)); background: rgba(19,29,71,.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.06); }
+.sv-brand img { height: 34px; width: auto; display: block; }
+.sv-hero-logo { display: block; height: clamp(70px, 12vw, 120px); width: auto; margin: 0 auto 22px; }
+.app:has(.sv) { overflow-x: clip; }
+body:has(.sv) { background-image: none; }

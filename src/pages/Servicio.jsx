@@ -4,6 +4,7 @@ import { navigate } from '../lib/router.js';
 import Icon from '../components/Icon.jsx';
 import { pfImg, pfList, waLink } from '../lib/servicio.js';
 import { Framed } from '../components/Framed.jsx';
+import logoH from '../assets/logo-3dbat-horizontal.webp';
 import portrait from '../sobremi/assets/sobre-mi-retrato.webp';
 import '../styles/servicio.css';
 
@@ -107,7 +108,7 @@ export default function Servicio({ route }) {
   return (
     <div className="sv">
       <header className="sv-top">
-        <a className="sv-brand" href="#/servicio"><span className="sv-logo"><Icon name="box" size={20} /></span><b>3DBAT</b><small>IMPRESIONES</small></a>
+        <a className="sv-brand" href="#/servicio"><img src={logoH} alt="3DBAT Impresiones" /></a>
         <nav>
           <a href="#sv-trabajos">Trabajos</a>
           <a href="#sv-como">Cómo funciona</a>
@@ -116,6 +117,7 @@ export default function Servicio({ route }) {
       </header>
 
       <section className="sv-hero">
+        <img className="sv-hero-logo" src={logoH} alt="3DBAT Impresiones" />
         <span className="sv-kicker">SERVICIO DE IMPRESIÓN 3D</span>
         <h1>Tu idea, impresa en 3D.</h1>
         <p>Regalos personalizados, llaveros y merchandising para tu marca, repuestos, piezas técnicas y prototipos. Si no tenés el modelo, lo diseño yo.</p>
