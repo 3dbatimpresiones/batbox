@@ -190,3 +190,5 @@ body:has(.sv) { background-image: none; }
   .sv-intro-right .sv-box.sv-about p { font-size: 14.5px; line-height: 1.6; margin-bottom: 8px; }
 }
 @media (min-width: 961px) { #sv-como { display: flex; flex-direction: column; } #sv-como .sv-steps { flex: 1; grid-auto-rows: 1fr; } }
+@media (min-width: 961px) { .sv-intro-right .sv-box.sv-about { align-items: center; } .sv-intro-right .sv-box.sv-about img { height: auto; min-height: 0; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; } }
+@media (min-width: 961px) { .sv-intro-right .sv-box.sv-about { grid-template-columns: 300px 1fr; } .sv-intro-right .sv-box.sv-about img { width: 300px; } .sv-intro-right .sv-box.sv-about p { font-size: 14px; } }
