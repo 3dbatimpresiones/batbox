@@ -399,9 +399,9 @@ function CompareTray({ hide }) {
             <button type="button" onClick={() => setTray(tray.filter((x) => x.id !== t.id))} aria-label="Quitar"><Icon name="x" size={12} /></button>
           </span>
         ))}
-        {tray.length < MAX_COMPARE && <small className="sw-tray-hint">Elegí hasta {MAX_COMPARE}</small>}
+        {tray.length < MAX_COMPARE && <a className="btn ghost sw-tray-add" href={`#/batswatch/comparar?ids=${tray.map((t) => t.id).join(',')}`}><Icon name="search" size={14} /> Sumar otro color</a>}
       </div>
-      <a className={'btn primary' + (tray.length < 2 ? ' disabled' : '')} href={tray.length >= 2 ? `#/batswatch/comparar?ids=${tray.map((t) => t.id).join(',')}` : undefined}>
+      <a className="btn primary" href={`#/batswatch/comparar?ids=${tray.map((t) => t.id).join(',')}`}>
         <Icon name="grid" size={16} /> Comparar {tray.length}
       </a>
     </div>

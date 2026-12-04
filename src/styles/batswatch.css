@@ -226,3 +226,4 @@
 .sw-tut-dots button.on { width: 22px; border-radius: 999px; background: var(--cyan); }
 .sw-tut-nav { display: flex; justify-content: space-between; gap: 10px; }
 .sw-tut-nav .btn { display: inline-flex; align-items: center; gap: 6px; }
+.sw-tray-add { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
