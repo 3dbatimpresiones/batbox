@@ -2,10 +2,11 @@
 import { sb } from './supabase.js';
 
 const BUCKET = 'bb-portfolio';
-export const PF_CATEGORIES = ['Llaveros personalizados', 'Merchandising para marcas y eventos', 'Productos personalizados', 'Cartelería', 'Piezas y soluciones a medida', 'Regalos', 'Otros'];
+export const PF_CATEGORIES = ['Llaveros personalizados', 'Merchandising para marcas y eventos', 'Productos personalizados', 'Cartelería', 'Piezas y soluciones a medida', 'Eventos y celebraciones', 'Regalos', 'Otros'];
 export const DEFAULT_WHATSAPP = '5491132523503';
 
-export const pfImg = (path) => (path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null);
+// 'static/…' = foto incluida en la web (public/servicio); el resto vive en el bucket.
+export const pfImg = (path) => (!path ? null : path.startsWith('static/') ? import.meta.env.BASE_URL + path.slice(7) : sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
 
 export function waLink(number, text) {
   const n = String(number || DEFAULT_WHATSAPP).replace(/\D/g, '');
@@ -76,6 +77,6 @@ export async function pfUpload(file) {
 }
 
 export function pfRemovePhotos(images) {
-  const paths = images.flatMap((i) => [i.path, i.thumb]).filter(Boolean);
+  const paths = images.flatMap((i) => [i.path, i.thumb]).filter((p) => p && !p.startsWith('static/'));
   return paths.length ? sb.storage.from(BUCKET).remove(paths).catch(() => {}) : Promise.resolve();
 }
