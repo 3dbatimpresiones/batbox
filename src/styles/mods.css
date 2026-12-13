@@ -77,3 +77,4 @@
 /* Misma altura por fila (la nota ya va plegada); botones siempre abajo */
 .mods-grid { align-items: stretch; }
 .mod-links { margin-top: auto; padding-top: 10px; }
+.mw-logo { width: 18px; height: 17px; object-fit: contain; }

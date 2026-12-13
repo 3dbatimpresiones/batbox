@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import * as api from '../lib/modsApi.js';
 import '../styles/mods.css';
+import mwLogo from '../assets/makerworld.png';
 
 // BATMODS (#/mods): recopilación de mods probados, editable por admins.
 // Abierta a todos; editar solo admins.
@@ -86,7 +87,7 @@ function ModCard({ m, isAdmin, onEdit, onDelete }) {
         <div className="mod-links">
           {(m.links || []).map((l) => (
             <a key={l.url + l.label} className="btn primary small" href={l.url} target="_blank" rel="noopener noreferrer">
-              <Icon name="download" size={15} /> {l.label === 'MakerWorld' ? 'Descargar en MakerWorld' : l.label}
+              <Icon name="download" size={15} /> {l.label === 'MakerWorld' ? <>Descargar en MakerWorld <img className="mw-logo" src={mwLogo} alt="" /></> : l.label}
             </a>
           ))}
         </div>
