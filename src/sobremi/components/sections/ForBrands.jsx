@@ -31,18 +31,13 @@ export default function ForBrands() {
         </div>
         <div className="section-label brands-sub">MARCAS QUE CONFIARON</div>
         <ul className="brands-logos">
-          {BRANDS.friends.map((b) => {
-            const logo = b.url
-              ? <img src={`https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(b.url)}`} alt="" width="28" height="28" loading="lazy" />
-              : <span className="brands-ini">{b.name[0]}</span>;
-            return (
-              <li key={b.name}>
-                {b.url
-                  ? <a href={b.url} target="_blank" rel="noopener noreferrer">{logo}<span>{b.name}</span></a>
-                  : <span className="brands-nolink">{logo}<span>{b.name}</span></span>}
-              </li>
-            );
-          })}
+          {BRANDS.friends.map((b) => (
+            <li key={b.name}>
+              <a href={b.url} target="_blank" rel="noopener noreferrer" title={b.name}>
+                <img src={b.logo} alt={b.name} loading="lazy" />
+              </a>
+            </li>
+          ))}
         </ul>
         <div className="section-cta">
           <Button href={BRANDS.whatsapp} icon="messageCircle">Escribime por WhatsApp</Button>
