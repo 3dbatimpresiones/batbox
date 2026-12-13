@@ -34,7 +34,7 @@ export default function ForBrands() {
           {BRANDS.friends.map((b) => (
             <li key={b.name}>
               <a href={b.url} target="_blank" rel="noopener noreferrer" title={b.name}>
-                <img src={b.logo} alt={b.name} loading="lazy" />
+                <img src={b.logo} alt={b.name} loading="lazy" className={b.invert ? "inv" : undefined} />
               </a>
             </li>
           ))}
