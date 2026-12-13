@@ -5,6 +5,7 @@ import { safeUrl } from '../lib/safeUrl.js';
 import { FILACOLOR, SCORE_LABELS, fcUrl } from '../data/filacolor.js';
 import { GAME_URL } from '../lib/mtApi.js';
 import fcLogo from '../assets/filacolor-logo.png';
+import FilacolorFlyer from '../components/FilacolorFlyer.jsx';
 
 // =====================================================================
 // #/filacolor — Abastecimiento oficial · FILACOLOR
@@ -45,6 +46,8 @@ export default function Filacolor() {
           <a className="fc-btn alt" href={fcUrl(FILACOLOR.links.servicio)} target="_blank" rel="noopener noreferrer"><Icon name="shield" size={16} /> Servicio técnico</a>
         </div>
       </section>
+
+      <FilacolorFlyer />
 
       {extra?.banner?.text && (
         <a className="fc-banner" href={hlLink(extra.banner)} target="_blank" rel="noopener noreferrer">{extra.banner.text} <Icon name="external" size={15} /></a>
