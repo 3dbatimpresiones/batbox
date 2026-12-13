@@ -82,7 +82,7 @@ function ModCard({ m, isAdmin, onEdit, onDelete }) {
         <h3>{m.title}</h3>
         {m.author && <p className="mod-author">por {m.author_url ? <a href={m.author_url} target="_blank" rel="noopener noreferrer">{m.author}</a> : <b>{m.author}</b>}</p>}
         {m.note && (open
-          ? <p className="mod-note">{m.note} <button type="button" className="cm-link" onClick={() => setOpen(false)}>Ocultar</button></p>
+          ? <p className="mod-note">{m.note} <button type="button" className="mod-hide" onClick={() => setOpen(false)}>Ocultar</button></p>
           : <button type="button" className="mod-note-btn" onClick={() => setOpen(true)}>Ver instrucciones</button>)}
         <div className="mod-links">
           {(m.links || []).map((l) => (
