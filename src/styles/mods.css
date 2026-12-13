@@ -74,3 +74,6 @@
 @media (prefers-reduced-motion: reduce) { .mod-note-btn { animation: none; } }
 .mod-hide { margin-left: 6px; padding: 3px 10px; border-radius: 999px; border: 0; background: var(--pink); color: var(--dark); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .mods-printer img { width: 84px; height: 84px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
+/* Misma altura por fila (la nota ya va plegada); botones siempre abajo */
+.mods-grid { align-items: stretch; }
+.mod-links { margin-top: auto; padding-top: 10px; }
