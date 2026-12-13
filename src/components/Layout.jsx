@@ -39,6 +39,7 @@ function useNav() {
   const { isMember, isAdmin } = useAuth();
   const flags = useCommunityFlags();
   return NAV.filter((n) => !n.rifas || !RIFAS_ADMIN_ONLY || isAdmin)
+    .filter((n) => !n.adminOnly || isAdmin)
     .filter((n) => !n.flag || ((isMember || n.public) && flags?.[n.flag]))
     // Hasta el lanzamiento la Biblioteca 3D aparece como "Lanzamiento hoy" con contador, sin decir qué es.
     .map((n) => (n.key === 'biblioteca' && !isAdmin && !flags?.biblioteca

@@ -27,6 +27,7 @@ const Texture = lazy(() => import('./pages/Texture.jsx'));
 const Cortante = lazy(() => import('./pages/Cortante.jsx'));
 const Batcard = lazy(() => import('./pages/Batcard.jsx'));
 const Rifas = lazy(() => import('./pages/Rifas.jsx'));
+const Mods = lazy(() => import('./pages/Mods.jsx'));
 const SobreMi = lazy(() => import('./pages/SobreMi.jsx'));
 const Feed = lazy(() => import('./pages/Feed.jsx'));
 const Forum = lazy(() => import('./pages/Forum.jsx'));
@@ -77,6 +78,7 @@ function Page({ route }) {
     case 'galeria': return <Suspense fallback={<Loading />}><Gallery route={route} /></Suspense>;
     case 'batcard': return <Suspense fallback={<Loading />}><Batcard /></Suspense>;
     case 'sobre-mi': return <Suspense fallback={<Loading />}><SobreMi /></Suspense>;
+    case 'mods': return <Suspense fallback={<Loading />}><Mods /></Suspense>;
     case 'rifas': return <Suspense fallback={<Loading />}><Rifas route={route} /></Suspense>;
     case 'juego': return <Juego query={query} />;
     case 'batswatch': return <Suspense fallback={<Loading />}><Batswatch route={route} /></Suspense>;
