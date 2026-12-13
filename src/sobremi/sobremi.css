@@ -342,3 +342,8 @@ a.item-card:hover { border-color: rgba(93,218,219,.45); transform: translateY(-1
 .brands-sub { margin-top: 36px; }
 .brands-logos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .brands-logos li { padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); font-weight: 700; color: var(--soft); }
+.brands-logos li { padding: 0; }
+.brands-logos a, .brands-nolink { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: #fff; text-decoration: none; }
+.brands-logos a:hover { color: var(--cyan); }
+.brands-logos img { width: 28px; height: 28px; border-radius: 8px; background: #fff; padding: 2px; object-fit: contain; }
+.brands-ini { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--cyan); color: var(--dark); font-weight: 800; }
