@@ -36,7 +36,7 @@ export default function Mods() {
       <div className="mods-printers">
         {[{ id: '', label: 'Todas' }, ...api.PRINTERS].map((p) => (
           <button key={p.id} type="button" className={'mods-printer' + (printer === p.id ? ' on' : '')} onClick={() => setPrinter(p.id)}>
-            {p.id && <img src={api.imgUrl(`mods/printer-${p.id}.webp`)} alt="" />}
+            {p.id && <img src={api.imgUrl(`mods/printer-${p.id}-v2.webp`)} alt="" />}
             <span>{p.id ? 'Bambu Lab ' + p.label : 'Todas las impresoras'}</span>
           </button>
         ))}
