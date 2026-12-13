@@ -63,26 +63,27 @@ export default function Mods() {
 
 function ModCard({ m, isAdmin, onEdit, onDelete }) {
   const [i, setI] = useState(0);
-  const [pause, setPause] = useState(false);
+  const [open, setOpen] = useState(false);
   const imgs = m.images || [];
-  // Las fotos pasan solas cada 3,5 s (se frena con el mouse encima).
-  useEffect(() => {
-    if (imgs.length < 2 || pause) return undefined;
-    const t = setInterval(() => setI((k) => (k + 1) % imgs.length), 3500);
-    return () => clearInterval(t);
-  }, [imgs.length, pause]);
+  const go = (d) => setI((k) => (k + d + imgs.length) % imgs.length);
   return (
     <article className={'mod-card' + (m.published ? '' : ' draft')}>
-      <div className="mod-media" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}>
+      <div className="mod-media">
         {imgs.length ? <img src={api.imgUrl(imgs[i])} alt={m.title} loading="lazy" /> : <div className="mod-noimg"><Icon name="image" /></div>}
-        {imgs.length > 1 && <div className="mod-dots">{imgs.map((_, k) => <button key={k} type="button" aria-label={'Foto ' + (k + 1)} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}</div>}
+        {imgs.length > 1 && <>
+          <button type="button" className="mod-arrow prev" aria-label="Foto anterior" onClick={() => go(-1)}>‹</button>
+          <button type="button" className="mod-arrow next" aria-label="Foto siguiente" onClick={() => go(1)}>›</button>
+          <span className="mod-count">{i + 1}/{imgs.length}</span>
+        </>}
         <div className="mod-badges">{m.printers.map((p) => <span key={p}>{api.printerLabel(p)}</span>)}</div>
       </div>
       <div className="mod-body">
         <span className="mod-cat">{m.category}{!m.published && ' · borrador'}</span>
         <h3>{m.title}</h3>
         {m.author && <p className="mod-author">por {m.author_url ? <a href={m.author_url} target="_blank" rel="noopener noreferrer">{m.author}</a> : <b>{m.author}</b>}</p>}
-        {m.note && <p className="mod-note">{m.note}</p>}
+        {m.note && (open
+          ? <p className="mod-note">{m.note} <button type="button" className="cm-link" onClick={() => setOpen(false)}>Ocultar</button></p>
+          : <button type="button" className="mod-note-btn" onClick={() => setOpen(true)}>Ver instrucciones</button>)}
         <div className="mod-links">
           {(m.links || []).map((l) => (
             <a key={l.url + l.label} className="btn primary small" href={l.url} target="_blank" rel="noopener noreferrer">
