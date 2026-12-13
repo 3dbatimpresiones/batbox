@@ -355,3 +355,5 @@ a.item-card:hover { border-color: rgba(93,218,219,.45); transform: translateY(-1
 .brands-logos a { background: rgba(52,55,162,.28); border: 1px solid var(--line); border-radius: 999px; padding: 16px 26px; }
 .brands-logos a:hover { border-color: var(--cyan); }
 .brands-logos img.inv { filter: brightness(0) invert(1); }
+.brands-logos img.neg { filter: invert(1); }
+.brands-logos img.glow { filter: brightness(1.6) saturate(1.3); }

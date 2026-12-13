@@ -17,10 +17,10 @@ export const BRANDS = {
   friends: [
     { name: 'Grupo Senz', logo: senz, url: 'https://gruposenz.com.ar/' },
     { name: 'Hellbot', logo: hellbot, invert: true, url: 'https://hellbot.com.ar/' },
-    { name: 'PrintaLot (PAL)', logo: pal, url: 'https://printalot.com.ar/' },
+    { name: 'PrintaLot (PAL)', logo: pal, glow: true, url: 'https://printalot.com.ar/' },
     { name: 'Wisboo', logo: wisboo, url: 'https://wisboo.com/' },
     { name: 'Filatek', logo: filatek, url: 'https://www.filatek.com.ar/' },
-    { name: 'Pega Tutti', logo: tutti, invert: true, url: 'https://tuttifacil.com/' },
+    { name: 'Pega Tutti', logo: tutti, url: 'https://tuttifacil.com/' },
   ],
   whatsapp: 'https://wa.me/5491132523503',
   email: '3dbatimpresiones@gmail.com',
