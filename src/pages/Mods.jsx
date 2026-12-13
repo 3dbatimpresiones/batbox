@@ -6,7 +6,7 @@ import * as api from '../lib/modsApi.js';
 import '../styles/mods.css';
 
 // BATMODS (#/mods): recopilación de mods probados, editable por admins.
-// Por ahora la pestaña solo la ven admins (data/nav.js: adminOnly).
+// Abierta a todos; editar solo admins.
 export default function Mods() {
   const { isAdmin } = useAuth();
   const [list, setList] = useState(null);
@@ -24,7 +24,6 @@ export default function Mods() {
   const shown = (list || []).filter((m) => (!printer || m.printers.includes(printer)) && (!cat || m.category === cat)
     && (!q || (m.title + ' ' + (m.author || '')).toLowerCase().includes(q.toLowerCase())));
 
-  if (!isAdmin) return <PageHead icon="wrench" label="BATMODS" title="Muy pronto" text="Estamos preparando esta sección." />;
 
   return (
     <div className="mods">
