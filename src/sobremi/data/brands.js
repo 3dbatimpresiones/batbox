@@ -10,8 +10,8 @@ import tutti from '../assets/marcas/tutti.png';
 export const BRANDS = {
   intro: 'Contenido maker real, probado en el taller, para una comunidad que imprime todos los días. Reseñas, tutoriales y colaboraciones con marcas del mundo 3D.',
   reach: [
-    { id: 'instagram', icon: 'instagram', label: 'seguidores en Instagram', value: 43000, url: 'https://www.instagram.com/3dbat.impresiones' },
-    { id: 'tiktok', icon: 'music', label: 'seguidores en TikTok', value: 9000, url: 'https://www.tiktok.com/@3dbat.impresiones' },
+    { id: 'instagram', icon: 'instagram', label: 'seguidores en Instagram', value: 45000, url: 'https://www.instagram.com/3dbat.impresiones' },
+    { id: 'tiktok', icon: 'music', label: 'seguidores en TikTok', value: 12000, url: 'https://www.tiktok.com/@3dbat.impresiones' },
   ],
   // logo: tomado de la web oficial de cada marca (2026-12-13). Pega Tutti = tuttifacil.com.
   friends: [
