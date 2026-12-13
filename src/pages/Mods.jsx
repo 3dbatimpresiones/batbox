@@ -63,10 +63,17 @@ export default function Mods() {
 
 function ModCard({ m, isAdmin, onEdit, onDelete }) {
   const [i, setI] = useState(0);
+  const [pause, setPause] = useState(false);
   const imgs = m.images || [];
+  // Las fotos pasan solas cada 3,5 s (se frena con el mouse encima).
+  useEffect(() => {
+    if (imgs.length < 2 || pause) return undefined;
+    const t = setInterval(() => setI((k) => (k + 1) % imgs.length), 3500);
+    return () => clearInterval(t);
+  }, [imgs.length, pause]);
   return (
     <article className={'mod-card' + (m.published ? '' : ' draft')}>
-      <div className="mod-media">
+      <div className="mod-media" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}>
         {imgs.length ? <img src={api.imgUrl(imgs[i])} alt={m.title} loading="lazy" /> : <div className="mod-noimg"><Icon name="image" /></div>}
         {imgs.length > 1 && <div className="mod-dots">{imgs.map((_, k) => <button key={k} type="button" aria-label={'Foto ' + (k + 1)} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}</div>}
         <div className="mod-badges">{m.printers.map((p) => <span key={p}>{api.printerLabel(p)}</span>)}</div>

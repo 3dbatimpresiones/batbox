@@ -47,3 +47,7 @@
 .mf-add { width: 96px; height: 72px; display: grid; place-items: center; border-radius: 8px; border: 1px dashed rgba(255,255,255,.3); color: #cbd5e1; cursor: pointer; font-size: 13px; font-weight: 700; }
 .mf-pub { display: flex; gap: 8px; align-items: center; color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
 @media (max-width: 600px) { .mf-row { flex-direction: column; } .mods-search { flex: 1 1 100%; } }
+/* Altura fija de la foto: en columna flex el aspect-ratio se estiraba con la imagen */
+.mod-media { flex: none; aspect-ratio: auto; height: 0; padding-top: 75%; overflow: hidden; }
+.mod-media > img, .mod-media > .mod-noimg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mod-media > img { transition: opacity .35s; }
