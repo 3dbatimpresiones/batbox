@@ -569,3 +569,8 @@ a.rf-set-tile { text-decoration: none; }
 .rf-mailnote-ico { font-size: 26px; line-height: 1; }
 
 .rf-reset { margin-top: 12px; border: 2px solid #ef4444; display: grid; gap: 8px; }
+/* Rifa activa: "Organizada junto a" compacto en una sola línea */
+.hero-in:has(.rf-hero2) .pt-banner { flex-direction: row; justify-content: center; gap: 10px; margin: -8px 0 8px; padding-bottom: 8px; }
+.hero-in:has(.rf-hero2) .pt-banner-label { font-size: 10px; }
+.hero-in:has(.rf-hero2) .pt-banner-item .pt-logo.bare { height: 30px !important; }
+.hero-in:has(.rf-hero2) .rf-hero2 { margin-top: 0; }
