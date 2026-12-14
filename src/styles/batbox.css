@@ -10,7 +10,7 @@
 /* ---------- Header ---------- */
 .bb-top { position: sticky; top: 0; z-index: 50; background: rgba(19,29,71,.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line); }
-.bb-top-in { max-width: 1560px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; gap: 16px; } /* más ancho que el contenido: el menú tiene 8 secciones + botón 3DBAT */
+.bb-top-in { width: fit-content; min-width: min(1560px, 100%); max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; gap: 16px; } /* más ancho que el contenido: el menú tiene 8 secciones + botón 3DBAT */
 .brand { display: flex; align-items: center; gap: 12px; flex: none; }
 .brand-logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff;
   background: linear-gradient(135deg, var(--pink), var(--violet) 55%, var(--indigo)); box-shadow: 0 8px 24px rgba(139,92,246,.3); }
