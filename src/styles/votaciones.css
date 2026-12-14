@@ -62,3 +62,4 @@
 .stlh-card:hover { transform: translateY(-3px); } .stlh-card.win { border-color: #facc15; }
 .stlh-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .stlh-t { display: flex; flex-direction: column; padding: 10px 12px; color: #fff; font-weight: 800; font-size: 14px; } .stlh-t small { color: #94a3b8; font-weight: 600; }
+.stlv-myvote { display: flex; flex-direction: column; gap: 6px; align-items: stretch; } .stlv-myvote > span { color: var(--pink); font-weight: 800; text-align: center; }

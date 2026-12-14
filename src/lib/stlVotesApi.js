@@ -13,7 +13,7 @@ export async function listRounds() {
 export async function loadRound(roundId, userId) {
   const [noms, votes, results, voters] = await Promise.all([
     sb.from('bb_stl_nominations').select('*').eq('round_id', roundId).order('created_at'),
-    sb.from('bb_stl_votes').select('nomination_id').eq('round_id', roundId).eq('user_id', userId),
+    sb.from('bb_stl_votes').select('nomination_id, weight').eq('round_id', roundId).eq('user_id', userId),
     sb.rpc('bb_stl_results', { p_round: roundId }),
     sb.rpc('bb_stl_voters', { p_round: roundId }),
   ]);
@@ -21,7 +21,7 @@ export async function loadRound(roundId, userId) {
   const counts = Object.fromEntries((results.data || []).map((r) => [r.nomination_id, r.votes]));
   return {
     noms: noms.data || [],
-    mine: new Set((votes.data || []).map((v) => v.nomination_id)),
+    mine: new Map((votes.data || []).map((v) => [v.nomination_id, v.weight || 1])),
     counts: results.data?.length ? counts : null,
     voters: voters.data || 0,
   };
