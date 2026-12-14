@@ -133,3 +133,8 @@ export async function previewLink(raw) {
   } catch { /* sin vista previa: queda lo que sale de la dirección */ }
   return out;
 }
+
+// Solo admins: quién votó un modelo.
+export async function voterList(nominationId) {
+  const { data, error } = await sb.rpc('bb_stl_voter_list', { p_nomination: nominationId }); err(error); return data || [];
+}

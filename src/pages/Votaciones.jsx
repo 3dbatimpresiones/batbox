@@ -23,6 +23,7 @@ export default function Votaciones() {
   const [roundEdit, setRoundEdit] = useState(null);
   const [del, setDel] = useState(null);
   const [busy, setBusy] = useState('');
+  const [voters, setVoters] = useState(null);
 
   const loadRounds = () => api.listRounds().then((r) => { setRounds(r); setRid((cur) => cur && r.some((x) => x.id === cur) ? cur : r[0]?.id || ''); }).catch((e) => { setError(e.message); setRounds([]); });
   const loadData = () => rid && user && api.loadRound(rid, user.id).then(setData).catch((e) => setError(e.message));
@@ -101,7 +102,7 @@ export default function Votaciones() {
                     <a className="btn small" href={n.model_url} target="_blank" rel="noopener noreferrer"><Icon name="link" size={14} /> Ver en {api.siteOf(n.model_url)}</a>
                     {n.ref_url && <a className="btn small text" href={n.ref_url} target="_blank" rel="noopener noreferrer">Ver en {api.siteOf(n.ref_url)}</a>}
                   </div>
-                  {data.counts && <div className="stlv-votes"><b>{data.counts[n.id] || 0}</b> voto(s)</div>}
+                  {data.counts && <div className="stlv-votes"><span><b>{data.counts[n.id] || 0}</b> voto(s)</span>{isAdmin && (data.counts[n.id] || 0) > 0 && <button type="button" className="cm-link" onClick={() => setVoters(n)}>Ver votantes</button>}</div>}
                   {canVote && <button type="button" disabled={busy === n.id || (!data.mine.has(n.id) && used >= round.winners)}
                     className={'btn ' + (data.mine.has(n.id) ? 'club' : 'primary') + ' stlv-vote'} onClick={() => toggle(n)}>
                     {busy === n.id ? <span className="spinner xs" /> : data.mine.has(n.id) ? '✓ Votaste · quitar voto' : 'Votar este modelo'}
@@ -118,6 +119,7 @@ export default function Votaciones() {
 
       {form && <NominateForm userId={user.id} onCancel={() => setForm(false)}
         onSave={async (f) => { await api.nominate(rid, f); setForm(false); notify?.('ok', '¡Modelo postulado!'); loadData(); }} />}
+      {voters && <VotersModal n={voters} onClose={() => setVoters(null)} />}
       {roundEdit && <RoundForm initial={roundEdit} onCancel={() => setRoundEdit(null)} onSaved={() => { setRoundEdit(null); loadRounds(); loadData(); }} />}
       <Confirm open={!!del} danger title="¿Borrar esta postulación?" text={del?.title} yes="Borrar"
         onNo={() => setDel(null)} onYes={() => api.deleteNomination(del.id).then(() => { setDel(null); loadData(); }).catch((e) => setError(e.message))} />
@@ -209,6 +211,28 @@ function RoundForm({ initial, onCancel, onSaved }) {
         {err && <p className="stlv-err">{err}</p>}
         <div className="modal-actions"><button type="button" className="btn text" onClick={onCancel}>Cancelar</button>
           <button type="button" className="btn primary" disabled={busy || r.title.trim().length < 3} onClick={save}>Guardar</button></div>
+      </div>
+    </div>
+  );
+}
+
+// Solo admins: lista de quién votó un modelo.
+function VotersModal({ n, onClose }) {
+  const [list, setList] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { api.voterList(n.id).then(setList).catch((e) => setErr(e.message)); }, [n.id]);
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal stlv-form" onClick={(e) => e.stopPropagation()}>
+        <span className="stlv-admin-tag">Solo administradores</span>
+        <h2>Votantes · {n.title}</h2>
+        {err && <p className="stlv-err">{err}</p>}
+        {!list ? <div className="cm-loading"><span className="spinner" /></div>
+          : !list.length ? <p className="stlv-muted">Nadie votó este modelo todavía.</p>
+          : <ol className="stlv-voters">{list.map((v, i) => (
+            <li key={i}><b>{v.name}</b>{v.instagram && <span> · @{v.instagram.replace(/^@/, '')}</span>}<small>{fmt(v.voted_at)}</small></li>
+          ))}</ol>}
+        <div className="modal-actions"><button type="button" className="btn primary" onClick={onClose}>Cerrar</button></div>
       </div>
     </div>
   );
