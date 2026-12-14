@@ -205,7 +205,7 @@ function RoundForm({ initial, onCancel, onSaved }) {
           <label className="mf"><span>Postulación hasta (opcional)</span><input type="datetime-local" value={r.post_until || ''} onChange={(e) => set('post_until', e.target.value)} /></label>
           <label className="mf"><span>Votación hasta (opcional)</span><input type="datetime-local" value={r.vote_until || ''} onChange={(e) => set('vote_until', e.target.value)} /></label>
         </div>
-        <p className="stlv-muted">Las etapas se cambian a mano: al terminar la postulación pasala a «Votación abierta», y al final a «Cerrada» para mostrar los resultados.</p>
+        <p className="stlv-muted">Las etapas se cambian a mano: al terminar la postulación pasala a «Votaciones en curso», y al final a «Votaciones cerradas» para mostrar los resultados.</p>
         {err && <p className="stlv-err">{err}</p>}
         <div className="modal-actions"><button type="button" className="btn text" onClick={onCancel}>Cancelar</button>
           <button type="button" className="btn primary" disabled={busy || r.title.trim().length < 3} onClick={save}>Guardar</button></div>

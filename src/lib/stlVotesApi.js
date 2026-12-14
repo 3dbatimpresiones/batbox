@@ -3,7 +3,7 @@ import { sb } from './supabase.js';
 // VOTACIONES STL (#/votaciones). Migración 106: bb_stl_rounds, bb_stl_nominations, bb_stl_votes.
 const err = (e) => { if (e) throw new Error(e.message); };
 
-export const STATUS = { postulacion: 'Postulaciones abiertas', votacion: 'Votación abierta', cerrada: 'Cerrada' };
+export const STATUS = { postulacion: 'Postulaciones abiertas', votacion: 'Votaciones en curso', cerrada: 'Votaciones cerradas' };
 
 export async function listRounds() {
   const { data, error } = await sb.from('bb_stl_rounds').select('*').order('created_at', { ascending: false });
