@@ -30,7 +30,7 @@ export default function Votaciones() {
   useEffect(() => { if (auth.isMember) loadRounds(); }, [auth.isMember]);
   useEffect(() => { setData(null); loadData(); }, [rid]);
 
-  const gate = gateView({ ...auth, enabled: true, flagsLoaded: true, to: '/votaciones', icon: 'trophy', title: 'Votaciones STL', text: TEXT });
+  const gate = gateView({ ...auth, enabled: true, flagsLoaded: true, to: '/votaciones', icon: 'trophy', title: 'Votaciones STL y Membresía', text: TEXT });
   if (gate) return gate;
 
   const round = rounds?.find((r) => r.id === rid);
@@ -49,7 +49,7 @@ export default function Votaciones() {
 
   return (
     <div className="stlv">
-      <PageHead icon="trophy" label="COMUNIDAD MAKERS 3DBAT" title="Votaciones STL" text={TEXT}>
+      <PageHead icon="trophy" label="COMUNIDAD MAKERS 3DBAT" title="Votaciones STL y Membresía" text={TEXT}>
         {isAdmin && <button type="button" className="btn" onClick={() => setRoundEdit({ title: '', note: '', status: 'postulacion', winners: 1, max_per_user: 3 })}>+ Nueva ronda</button>}
       </PageHead>
 
