@@ -161,14 +161,15 @@ function NominateForm({ userId, onCancel, onSave }) {
         onPaste={(e) => { const img = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/')); if (img) { e.preventDefault(); upload(img); } }}>
         <h2>Postular un modelo</h2>
         <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
-        <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos el nombre (y el creador si el link lo trae). La foto: copiala de la página y pegala con Ctrl + V.'}</small></label>
+        <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos el nombre (y el creador si el link lo trae).'}</small></label>
         <label className="mf"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
         <label className="mf"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Se completa solo desde el link" /></label>
         <div className="mf"><span className="req">Imagen del modelo *</span>
+          <p className="stlv-howto">En la página del modelo (Cults, Thangs, Patreon o la que sea) hacé <b>clic derecho sobre la imagen → «Copiar imagen»</b>, volvé a esta página y apretá <b>Ctrl + V</b> para pegarla. También podés subirla desde tu compu.</p>
           <div className="stlv-up">
             {f.image_url && <img src={f.image_url} alt="" />}
             <label className="btn small">{busy ? <span className="spinner xs" /> : f.image_url ? 'Cambiar imagen' : 'Subir imagen'}<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files[0])} /></label>
-            <small className="stlv-hint">o copiá la imagen y pegala acá con <b>Ctrl + V</b></small>
+            
           </div>
         </div>
         <label className="mf"><span>Reel o TikTok donde se vea el modelo (opcional)</span><input value={f.ref_url} onChange={(e) => set('ref_url', e.target.value)} placeholder="https://www.instagram.com/reel/…" /></label>
