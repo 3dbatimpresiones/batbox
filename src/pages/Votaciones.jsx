@@ -80,7 +80,7 @@ export default function Votaciones() {
                 : <span className="stlv-muted">El período de postulación terminó.</span>}
             </div>}
             {round.status === 'votacion' && <div className="stlv-cta">
-              <p>Cada miembro tiene <b>solo {round.winners} voto(s)</b>. Podés repartirlos entre modelos o darle todos a tu favorito. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los resultados se ven al cerrar.</p>
+              <p>Cada miembro tiene <b>solo {round.winners} voto(s)</b>. Un voto por modelo: tus votos tienen que ir a modelos distintos. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los resultados se ven al cerrar.</p>
               <span className="stlv-muted">{data?.voters || 0} maker(s) votaron hasta ahora.</span>
             </div>}
           </section>
@@ -105,11 +105,7 @@ export default function Votaciones() {
                     const mine = data.mine.get(n.id) || 0; const left = round.winners - used;
                     if (busy === n.id) return <button type="button" disabled className="btn primary stlv-vote"><span className="spinner xs" /></button>;
                     if (!mine) return <button type="button" disabled={left <= 0} className="btn primary stlv-vote" onClick={() => toggle(n, true)}>Votar este modelo</button>;
-                    return <div className="stlv-myvote">
-                      <span>✓ Le diste {mine} voto{mine > 1 ? 's' : ''}</span>
-                      {left > 0 && <button type="button" className="btn club stlv-vote" onClick={() => toggle(n, true)}>{left === 1 ? 'Sumar mi último voto' : 'Sumar otro voto'}</button>}
-                      <button type="button" className="cm-link" onClick={() => toggle(n, false)}>Quitar un voto</button>
-                    </div>;
+                    return <button type="button" className="btn club stlv-vote" onClick={() => toggle(n, false)}>✓ Votaste · quitar voto</button>;
                   })()}
                   {(isAdmin || (n.user_id === user.id && round.status === 'postulacion')) && <div className="stlv-admin">
                     {isAdmin && <button type="button" className="cm-link" onClick={() => api.setNomination(n.id, { winner: !n.winner }).then(loadData).catch((e) => setError(e.message))}>{n.winner ? 'Quitar ganador' : 'Marcar ganador'}</button>}
@@ -236,7 +232,7 @@ function VotersModal({ n, onClose }) {
         {!list ? <div className="cm-loading"><span className="spinner" /></div>
           : !list.length ? <p className="stlv-muted">Nadie votó este modelo todavía.</p>
           : <ol className="stlv-voters">{list.map((v, i) => (
-            <li key={i}><b>{v.name}</b>{v.instagram && <span> · @{v.instagram.replace(/^@/, '')}</span>}{v.votes > 1 && <span> · {v.votes} votos</span>}<small>{fmt(v.voted_at)}</small></li>
+            <li key={i}><b>{v.name}</b>{v.instagram && <span> · @{v.instagram.replace(/^@/, '')}</span>}<small>{fmt(v.voted_at)}</small></li>
           ))}</ol>}
         <div className="modal-actions"><button type="button" className="btn primary" onClick={onClose}>Cerrar</button></div>
       </div>
