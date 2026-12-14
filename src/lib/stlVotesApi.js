@@ -1,0 +1,95 @@
+import { sb } from './supabase.js';
+
+// VOTACIONES STL (#/votaciones). Migración 106: bb_stl_rounds, bb_stl_nominations, bb_stl_votes.
+const err = (e) => { if (e) throw new Error(e.message); };
+
+export const STATUS = { postulacion: 'Postulaciones abiertas', votacion: 'Votación abierta', cerrada: 'Cerrada' };
+
+export async function listRounds() {
+  const { data, error } = await sb.from('bb_stl_rounds').select('*').order('created_at', { ascending: false });
+  err(error); return data || [];
+}
+
+export async function loadRound(roundId, userId) {
+  const [noms, votes, results, voters] = await Promise.all([
+    sb.from('bb_stl_nominations').select('*').eq('round_id', roundId).order('created_at'),
+    sb.from('bb_stl_votes').select('nomination_id').eq('round_id', roundId).eq('user_id', userId),
+    sb.rpc('bb_stl_results', { p_round: roundId }),
+    sb.rpc('bb_stl_voters', { p_round: roundId }),
+  ]);
+  err(noms.error); err(votes.error); err(results.error);
+  const counts = Object.fromEntries((results.data || []).map((r) => [r.nomination_id, r.votes]));
+  return {
+    noms: noms.data || [],
+    mine: new Set((votes.data || []).map((v) => v.nomination_id)),
+    counts: results.data?.length ? counts : null,
+    voters: voters.data || 0,
+  };
+}
+
+export async function vote(nominationId, on) {
+  const { error } = await sb.rpc('bb_stl_vote', { p_nomination: nominationId, p_on: on }); err(error);
+}
+
+// Achica la foto a 1200 px y la pasa a WebP antes de subirla (el bucket solo acepta WebP ≤ 600 KB).
+async function toWebp(file) {
+  if (!file.type.startsWith('image/')) throw new Error('Tiene que ser una imagen.');
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  for (const q of [0.85, 0.7, 0.55]) {
+    const b = await new Promise((r) => c.toBlob(r, 'image/webp', q));
+    if (b && b.size < 600 * 1024) return b;
+  }
+  throw new Error('La imagen es muy pesada. Probá con otra.');
+}
+
+export async function uploadImage(file, userId) {
+  const blob = await toWebp(file);
+  const path = `${userId}/${Date.now()}.webp`;
+  const { error } = await sb.storage.from('bb-stl').upload(path, blob, { contentType: 'image/webp' });
+  err(error);
+  return sb.storage.from('bb-stl').getPublicUrl(path).data.publicUrl;
+}
+
+const url = (s) => {
+  const v = (s || '').trim();
+  if (!v) return null;
+  return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+};
+
+export async function nominate(roundId, f) {
+  const row = { round_id: roundId, title: f.title.trim(), model_url: url(f.model_url), image_url: f.image_url, ref_url: url(f.ref_url), note: f.note?.trim() || null };
+  const { error } = await sb.from('bb_stl_nominations').insert(row);
+  if (error && /row-level security/i.test(error.message)) throw new Error('No se pudo postular: la etapa de postulación terminó o ya llegaste al máximo de modelos.');
+  err(error);
+}
+
+export async function deleteNomination(id) {
+  const { error } = await sb.from('bb_stl_nominations').delete().eq('id', id); err(error);
+}
+
+export async function setNomination(id, patch) {
+  const { error } = await sb.from('bb_stl_nominations').update(patch).eq('id', id); err(error);
+}
+
+export async function saveRound(r) {
+  const row = {
+    title: r.title.trim(), note: r.note?.trim() || null, status: r.status,
+    winners: Number(r.winners) || 1, max_per_user: Number(r.max_per_user) || 3,
+    post_until: r.post_until ? new Date(r.post_until).toISOString() : null,
+    vote_until: r.vote_until ? new Date(r.vote_until).toISOString() : null,
+  };
+  const q = r.id ? sb.from('bb_stl_rounds').update(row).eq('id', r.id) : sb.from('bb_stl_rounds').insert(row);
+  const { error } = await q; err(error);
+}
+
+export function siteOf(u) {
+  try {
+    const h = new URL(u).hostname.replace(/^www\./, '');
+    const known = { 'cults3d.com': 'Cults', 'patreon.com': 'Patreon', 'thangs.com': 'Thangs', 'makerworld.com': 'MakerWorld', 'printables.com': 'Printables', 'thingiverse.com': 'Thingiverse', 'cgtrader.com': 'CGTrader', 'myminifactory.com': 'MyMiniFactory', 'instagram.com': 'Instagram', 'tiktok.com': 'TikTok', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube' };
+    return known[h] || Object.entries(known).find(([k]) => h.endsWith('.' + k))?.[1] || h;
+  } catch { return 'Enlace'; }
+}

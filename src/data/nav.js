@@ -7,6 +7,8 @@ export const NAV = [
   // Mods: BATMODS, abierto a todos (2026-12-13).
   { to: '/mods', key: 'mods', label: 'Mods', short: 'Mods', icon: 'wrench' },
   // Rifas: brilla cuando hay una rifa activa (Layout.jsx). En etapa de prueba solo la ven admins.
+  // Votaciones STL: postular y votar modelos para comprar (solo Makers Club; migración 106).
+  { to: '/votaciones', key: 'votaciones', label: 'Votaciones STL', short: 'Votaciones', icon: 'trophy' },
   { to: '/rifas', key: 'rifas', label: 'Rifas', short: 'Rifas', icon: 'trophy', rifas: true },
   { to: '/juego', key: 'juego', label: 'Juegos', short: 'Juegos', icon: 'gamepad' },
   { to: '/academy', key: 'academy', label: 'Tutoriales', short: 'Tutoriales', icon: 'graduation' },
