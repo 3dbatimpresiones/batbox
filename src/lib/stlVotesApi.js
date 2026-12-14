@@ -138,3 +138,17 @@ export async function previewLink(raw) {
 export async function voterList(nominationId) {
   const { data, error } = await sb.rpc('bb_stl_voter_list', { p_nomination: nominationId }); err(error); return data || [];
 }
+
+// Texto de fechas de la etapa actual y la próxima.
+const day = (d) => new Date(d).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' h';
+export function stageInfo(r) {
+  if (r.status === 'postulacion') return {
+    now: r.post_until ? `Postulaciones abiertas desde el ${day(r.created_at)} hasta el ${day(r.post_until)}` : `Postulaciones abiertas desde el ${day(r.created_at)}`,
+    next: r.post_until ? `Próxima etapa: votación desde el ${day(r.post_until)}${r.vote_until ? ' hasta el ' + day(r.vote_until) : ''}` : 'Próxima etapa: votación (fecha a confirmar)',
+  };
+  if (r.status === 'votacion') return {
+    now: `Votación en curso${r.post_until ? ' desde el ' + day(r.post_until) : ''}${r.vote_until ? ' hasta el ' + day(r.vote_until) : ''}`,
+    next: r.vote_until ? `Ganadores el ${day(r.vote_until)}` : 'Ganadores: fecha a confirmar',
+  };
+  return { now: 'Votación cerrada', next: '' };
+}

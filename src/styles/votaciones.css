@@ -51,3 +51,14 @@
 .stlv-howto { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.25); color: #cbd5e1; font-size: 13px; line-height: 1.5; } .stlv-howto b { color: var(--cyan); }
 .stlv-upbtn { cursor: pointer; padding: 12px 20px; font-size: 15px; font-weight: 800; }
 .stlv-up { padding: 12px; border: 2px dashed rgba(0,212,255,.35); border-radius: 14px; flex-wrap: wrap; }
+.stlv-dates { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 4px; padding: 10px 14px; border-radius: 12px; background: rgba(19,29,71,.55); color: #e2e8f0; font-size: 14px; font-weight: 700; }
+.stlh { padding: 20px 22px; border-radius: 22px; background: rgba(52,55,162,.28); border: 1px solid rgba(255,255,255,.12); }
+.stlh-head { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.stlh-head h2 { margin: 8px 0 4px; color: #fff; } .stlh-head p { margin: 0; color: #cbd5e1; font-size: 14px; } .stlh-head p b { color: var(--cyan); }
+.stlh-cta { padding: 12px 22px; font-size: 15px; }
+.stlh-label { display: block; margin-bottom: 10px; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; }
+.stlh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.stlh-card { position: relative; display: block; border-radius: 16px; overflow: hidden; background: #141a44; border: 1px solid rgba(255,255,255,.1); text-decoration: none; transition: transform .2s; }
+.stlh-card:hover { transform: translateY(-3px); } .stlh-card.win { border-color: #facc15; }
+.stlh-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.stlh-t { display: flex; flex-direction: column; padding: 10px 12px; color: #fff; font-weight: 800; font-size: 14px; } .stlh-t small { color: #94a3b8; font-weight: 600; }

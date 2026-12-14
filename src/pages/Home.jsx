@@ -16,6 +16,7 @@ import { safeUrl } from '../lib/safeUrl.js';
 import { TycoonHomeBlock } from '../components/Tycoon.jsx';
 import { useCommunityFlags } from '../lib/communityApi.js';
 import FilacolorFlyer from '../components/FilacolorFlyer.jsx';
+import StlVotesHome from '../components/StlVotesHome.jsx';
 
 // Cartel de lanzamiento de la Biblioteca 3D: 14 días después de abrirla, hasta que la persona lo cierra.
 const LAUNCH_KEY = 'bb_lib_launch_seen';
@@ -143,6 +144,8 @@ export default function Home() {
         </div>
       </section>
       <FilacolorFlyer />
+
+      <StlVotesHome />
 
       <LibraryLaunchBanner />
 

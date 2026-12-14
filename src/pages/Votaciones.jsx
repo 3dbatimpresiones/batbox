@@ -68,6 +68,7 @@ export default function Votaciones() {
             </div>
             <h2>{round.title}</h2>
             {round.note && <p className="stlv-note">{round.note}</p>}
+            {(() => { const i = api.stageInfo(round); return <div className="stlv-dates"><span>📅 {i.now}</span>{i.next && <span>⏭️ {i.next}</span>}</div>; })()}
             <div className="stlv-steps">
               <Step n="1" on={round.status === 'postulacion'} done={round.status !== 'postulacion'} title="Postulación" when={round.post_until && 'Hasta el ' + fmt(round.post_until)} />
               <Step n="2" on={round.status === 'votacion'} done={round.status === 'cerrada'} title="Votación" when={round.vote_until && 'Hasta el ' + fmt(round.vote_until)} />
@@ -79,7 +80,7 @@ export default function Votaciones() {
                 : <span className="stlv-muted">El período de postulación terminó.</span>}
             </div>}
             {round.status === 'votacion' && <div className="stlv-cta">
-              <p>Tenés <b>{round.winners} voto(s)</b>: elegí {round.winners > 1 ? `los ${round.winners} modelos` : 'el modelo'} que querés que compremos. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los resultados se ven al cerrar.</p>
+              <p>Cada miembro tiene <b>solo {round.winners} voto(s)</b>, uno por modelo: elegí {round.winners > 1 ? `los ${round.winners} modelos` : 'el modelo'} que querés que compremos. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los resultados se ven al cerrar.</p>
               <span className="stlv-muted">{data?.voters || 0} maker(s) votaron hasta ahora.</span>
             </div>}
           </section>
