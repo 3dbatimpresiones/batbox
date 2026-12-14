@@ -168,7 +168,7 @@ function NominateForm({ userId, onCancel, onSave }) {
           <p className="stlv-howto">En la página del modelo (Cults, Thangs, Patreon o la que sea) hacé <b>clic derecho sobre la imagen → «Copiar imagen»</b>, volvé a esta página y apretá <b>Ctrl + V</b> para pegarla. También podés subirla desde tu compu.</p>
           <div className="stlv-up">
             {f.image_url && <img src={f.image_url} alt="" />}
-            <label className="btn small">{busy ? <span className="spinner xs" /> : f.image_url ? 'Cambiar imagen' : 'Subir imagen'}<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files[0])} /></label>
+            <label className="btn primary stlv-upbtn">{busy ? <span className="spinner xs" /> : f.image_url ? '🖼️ Cambiar imagen' : '📤 Subir imagen desde tu compu'}<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files[0])} /></label>
             
           </div>
         </div>

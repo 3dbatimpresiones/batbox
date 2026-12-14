@@ -49,3 +49,5 @@
 .stlv-voters { margin: 10px 0; padding-left: 22px; max-height: 55vh; overflow: auto; color: #e2e8f0; }
 .stlv-voters li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); } .stlv-voters span { color: var(--cyan); } .stlv-voters small { display: block; color: #94a3b8; font-size: 12px; }
 .stlv-howto { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.25); color: #cbd5e1; font-size: 13px; line-height: 1.5; } .stlv-howto b { color: var(--cyan); }
+.stlv-upbtn { cursor: pointer; padding: 12px 20px; font-size: 15px; font-weight: 800; }
+.stlv-up { padding: 12px; border: 2px dashed rgba(0,212,255,.35); border-radius: 14px; flex-wrap: wrap; }
