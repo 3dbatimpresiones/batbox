@@ -163,7 +163,7 @@ function NominateForm({ userId, onCancel, onSave }) {
         <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
         <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos el nombre (y el creador si el link lo trae).'}</small></label>
         <label className="mf"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
-        <label className="mf"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Se completa solo desde el link" /></label>
+        <label className="mf"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Se completa solo si el sitio lo permite; si no, escribilo a mano" /></label>
         <div className="mf"><span className="req">Imagen del modelo *</span>
           <p className="stlv-howto">En la página del modelo (Cults, Thangs, Patreon o la que sea) hacé <b>clic derecho sobre la imagen → «Copiar imagen»</b>, volvé a esta página y apretá <b>Ctrl + V</b> para pegarla. También podés subirla desde tu compu.</p>
           <div className="stlv-up">
