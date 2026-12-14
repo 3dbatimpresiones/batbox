@@ -42,3 +42,5 @@
 @media (max-width: 560px) { .mf-row { flex-direction: column; gap: 0; } }
 .mf > span.req { color: var(--pink); }
 .stlv-req-note { margin: -4px 0 14px; font-size: 13px; color: #cbd5e1; } .stlv-req-note b { color: var(--pink); }
+.stlv-hint { font-size: 12px; color: #94a3b8; }
+.stlv-creator { margin: 0; font-size: 13px; color: #cbd5e1; } .stlv-creator b { color: var(--cyan); }

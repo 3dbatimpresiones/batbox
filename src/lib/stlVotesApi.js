@@ -61,7 +61,7 @@ const url = (s) => {
 };
 
 export async function nominate(roundId, f) {
-  const row = { round_id: roundId, title: f.title.trim(), model_url: url(f.model_url), image_url: f.image_url, ref_url: url(f.ref_url), note: f.note?.trim() || null };
+  const row = { round_id: roundId, title: f.title.trim(), model_url: url(f.model_url), image_url: f.image_url, ref_url: url(f.ref_url), note: f.note?.trim() || null, creator: f.creator?.trim() || null };
   const { error } = await sb.from('bb_stl_nominations').insert(row);
   if (error && /row-level security/i.test(error.message)) throw new Error('No se pudo postular: la etapa de postulación terminó o ya llegaste al máximo de modelos.');
   err(error);
@@ -92,4 +92,44 @@ export function siteOf(u) {
     const known = { 'cults3d.com': 'Cults', 'patreon.com': 'Patreon', 'thangs.com': 'Thangs', 'makerworld.com': 'MakerWorld', 'printables.com': 'Printables', 'thingiverse.com': 'Thingiverse', 'cgtrader.com': 'CGTrader', 'myminifactory.com': 'MyMiniFactory', 'instagram.com': 'Instagram', 'tiktok.com': 'TikTok', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube' };
     return known[h] || Object.entries(known).find(([k]) => h.endsWith('.' + k))?.[1] || h;
   } catch { return 'Enlace'; }
+}
+
+// Lee el link del modelo: nombre, creador y foto. Primero adivina desde la dirección
+// (Cults y Thangs no dejan leer su página) y después completa con la vista previa del servidor.
+const nice = (t) => decodeURIComponent(t || '').replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase());
+export function guessFromUrl(raw) {
+  let u; try { u = new URL(/^https?:/i.test(raw) ? raw : 'https://' + raw.trim()); } catch { return {}; }
+  const h = u.hostname.replace(/^www\./, ''); const seg = u.pathname.split('/').filter(Boolean);
+  const out = {};
+  if (h.endsWith('cults3d.com')) {
+    const i = seg.indexOf('3d-model'); if (i >= 0 && seg[i + 2]) out.title = nice(seg[i + 2]);
+    const j = seg.indexOf('users'); if (j >= 0 && seg[j + 1]) out.creator = decodeURIComponent(seg[j + 1]);
+  } else if (h.endsWith('thangs.com')) {
+    const d = seg.indexOf('designer'); if (d >= 0 && seg[d + 1]) out.creator = decodeURIComponent(seg[d + 1]);
+    const m = seg.indexOf('3d-model'); if (m >= 0 && seg[m + 1]) out.title = nice(seg[m + 1].replace(/-\d+$/, ''));
+  } else if (h.endsWith('patreon.com')) {
+    if (seg[0] === 'posts' && seg[1]) out.title = nice(seg[1].replace(/-\d+$/, ''));
+    else if (seg[0] === 'c' && seg[1]) out.creator = decodeURIComponent(seg[1]);
+    else if (seg[0] && !['posts', 'collection', 'cw', 'checkout'].includes(seg[0])) out.creator = decodeURIComponent(seg[0]);
+  } else if (h.endsWith('makerworld.com') || h.endsWith('printables.com')) {
+    const m = seg.findIndex((x) => x === 'models' || x === 'model'); if (m >= 0 && seg[m + 1]) out.title = nice(seg[m + 1].replace(/^\d+-?/, '').replace(/-\d+$/, '')) || undefined;
+  }
+  return out;
+}
+
+export async function previewLink(raw) {
+  const href = /^https?:/i.test(raw.trim()) ? raw.trim() : 'https://' + raw.trim();
+  const out = guessFromUrl(href);
+  try {
+    const { data, error } = await sb.functions.invoke('bb-link-preview', { body: { url: href, mode: 'stl' } });
+    if (!error && data && !data.error) {
+      const site = siteOf(href);
+      let t = (data.title || '').replace(new RegExp('\\s*[|·–—-]\\s*' + site + '.*$', 'i'), '').trim();
+      if (site === 'Patreon' && /\s—\s/.test(t) && !out.title) { out.creator = out.creator || t.split(' — ')[0]; t = ''; }
+      if (t && !/^(just a moment|attention required|access denied)/i.test(t)) out.title = t;
+      if (data.author && !out.creator) out.creator = data.author.replace(/^@/, '');
+      if (data.thumb) out.image = data.thumb;
+    }
+  } catch { /* sin vista previa: queda lo que sale de la dirección */ }
+  return out;
 }

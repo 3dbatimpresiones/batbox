@@ -94,6 +94,7 @@ export default function Votaciones() {
                 {n.winner && <span className="stlv-badge"><Icon name="trophy" size={14} /> Ganador</span>}
                 <div className="stlv-body">
                   <h3>{n.title}</h3>
+                  {n.creator && <p className="stlv-creator">Diseño de <b>{n.creator}</b></p>}
                   <p className="stlv-by">Postulado por <b>{n.author_name || 'Maker'}</b>{n.hidden && ' · oculto'}</p>
                   {n.note && <p className="stlv-txt">{n.note}</p>}
                   <div className="stlv-links">
@@ -129,7 +130,17 @@ function Step({ n, on, done, title, when }) {
 }
 
 function NominateForm({ userId, onCancel, onSave }) {
-  const [f, setF] = useState({ title: '', model_url: '', image_url: '', ref_url: '', note: '' });
+  const [f, setF] = useState({ title: '', model_url: '', image_url: '', ref_url: '', note: '', creator: '' });
+  const [reading, setReading] = useState(false);
+  const [lastUrl, setLastUrl] = useState('');
+  async function readLink() {
+    const u = f.model_url.trim();
+    if (u.length < 8 || u === lastUrl) return;
+    setLastUrl(u); setReading(true);
+    const g = await api.previewLink(u);
+    setF((o) => ({ ...o, title: o.title || g.title || '', creator: o.creator || g.creator || '', image_url: o.image_url || g.image || '' }));
+    setReading(false);
+  }
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }));
@@ -150,8 +161,9 @@ function NominateForm({ userId, onCancel, onSave }) {
       <div className="modal stlv-form" onClick={(e) => e.stopPropagation()}>
         <h2>Postular un modelo</h2>
         <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
+        <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos solos el nombre, el creador y la foto (podés corregirlos).'}</small></label>
         <label className="mf"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
-        <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} placeholder="https://cults3d.com/…" /></label>
+        <label className="mf"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Se completa solo desde el link" /></label>
         <div className="mf"><span className="req">Imagen del modelo *</span>
           <div className="stlv-up">
             {f.image_url && <img src={f.image_url} alt="" />}
