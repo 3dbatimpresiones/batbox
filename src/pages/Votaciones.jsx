@@ -149,16 +149,17 @@ function NominateForm({ userId, onCancel, onSave }) {
     <div className="modal-back" onClick={onCancel}>
       <div className="modal stlv-form" onClick={(e) => e.stopPropagation()}>
         <h2>Postular un modelo</h2>
-        <label className="mf"><span>Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
-        <label className="mf"><span>Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} placeholder="https://cults3d.com/…" /></label>
-        <div className="mf"><span>Imagen del modelo *</span>
+        <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
+        <label className="mf"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
+        <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} placeholder="https://cults3d.com/…" /></label>
+        <div className="mf"><span className="req">Imagen del modelo *</span>
           <div className="stlv-up">
             {f.image_url && <img src={f.image_url} alt="" />}
             <label className="btn small">{busy ? <span className="spinner xs" /> : f.image_url ? 'Cambiar imagen' : 'Subir imagen'}<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files[0])} /></label>
           </div>
         </div>
         <label className="mf"><span>Reel o TikTok donde se vea el modelo (opcional)</span><input value={f.ref_url} onChange={(e) => set('ref_url', e.target.value)} placeholder="https://www.instagram.com/reel/…" /></label>
-        <label className="mf"><span>¿Por qué lo querés? (opcional)</span><textarea rows={2} maxLength={400} value={f.note} onChange={(e) => set('note', e.target.value)} /></label>
+        <label className="mf"><span>¿Por qué lo querés? (opcional, pero recomendado)</span><textarea rows={2} maxLength={400} value={f.note} onChange={(e) => set('note', e.target.value)} /></label>
         {err && <p className="stlv-err">{err}</p>}
         <div className="modal-actions"><button type="button" className="btn text" onClick={onCancel}>Cancelar</button>
           <button type="button" className="btn primary" disabled={busy || !ok} onClick={save}>Postular</button></div>

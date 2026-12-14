@@ -40,3 +40,5 @@
 .stlv-up { display: flex; gap: 12px; align-items: center; }
 .stlv-up img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; }
 @media (max-width: 560px) { .mf-row { flex-direction: column; gap: 0; } }
+.mf > span.req { color: var(--pink); }
+.stlv-req-note { margin: -4px 0 14px; font-size: 13px; color: #cbd5e1; } .stlv-req-note b { color: var(--pink); }
