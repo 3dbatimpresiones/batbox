@@ -37,7 +37,6 @@ export default function Votaciones() {
   const now = Date.now();
   const canPost = round?.status === 'postulacion' && (!round.post_until || new Date(round.post_until) > now);
   const canVote = round?.status === 'votacion' && (!round.vote_until || new Date(round.vote_until) > now);
-  const myCount = data?.noms.filter((n) => n.user_id === user.id).length || 0;
   const used = data?.mine.size || 0;
   let noms = data?.noms || [];
   if (data?.counts) noms = [...noms].sort((a, b) => (b.winner - a.winner) || ((data.counts[b.id] || 0) - (data.counts[a.id] || 0)));
@@ -75,10 +74,8 @@ export default function Votaciones() {
               <Step n="3" on={round.status === 'cerrada'} title={round.winners > 1 ? `${round.winners} ganadores` : 'Ganador'} when="Se compra el modelo" />
             </div>
             {round.status === 'postulacion' && <div className="stlv-cta">
-              <p>Para postular necesitás: <b>link de Cults, Patreon, Thangs o similar</b> y <b>una imagen del modelo</b>. Opcional: un Reel o TikTok donde se vea el modelo (suma para ver mejor el archivo). Podés postular hasta {round.max_per_user} modelo(s); llevás {myCount}.</p>
-              {canPost ? (myCount < round.max_per_user
-                ? <button type="button" className="btn primary" onClick={() => setForm(true)}>+ Postular un modelo</button>
-                : <span className="stlv-muted">Ya postulaste el máximo de modelos.</span>)
+              <p>Para postular necesitás: <b>link de Cults, Patreon, Thangs o similar</b> y <b>una imagen del modelo</b>. Opcional: un Reel o TikTok donde se vea el modelo (suma para ver mejor el archivo).</p>
+              {canPost ? <button type="button" className="btn primary" onClick={() => setForm(true)}>+ Postular un modelo</button>
                 : <span className="stlv-muted">El período de postulación terminó.</span>}
             </div>}
             {round.status === 'votacion' && <div className="stlv-cta">
@@ -203,7 +200,6 @@ function RoundForm({ initial, onCancel, onSaved }) {
           {Object.entries(api.STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <div className="mf-row">
           <label className="mf"><span>Ganadores (= votos por miembro)</span><input type="number" min={1} max={10} value={r.winners} onChange={(e) => set('winners', e.target.value)} /></label>
-          <label className="mf"><span>Postulaciones por miembro</span><input type="number" min={1} max={20} value={r.max_per_user} onChange={(e) => set('max_per_user', e.target.value)} /></label>
         </div>
         <div className="mf-row">
           <label className="mf"><span>Postulación hasta (opcional)</span><input type="datetime-local" value={r.post_until || ''} onChange={(e) => set('post_until', e.target.value)} /></label>

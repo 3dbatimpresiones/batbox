@@ -63,7 +63,7 @@ const url = (s) => {
 export async function nominate(roundId, f) {
   const row = { round_id: roundId, title: f.title.trim(), model_url: url(f.model_url), image_url: f.image_url, ref_url: url(f.ref_url), note: f.note?.trim() || null, creator: f.creator?.trim() || null };
   const { error } = await sb.from('bb_stl_nominations').insert(row);
-  if (error && /row-level security/i.test(error.message)) throw new Error('No se pudo postular: la etapa de postulación terminó o ya llegaste al máximo de modelos.');
+  if (error && /row-level security/i.test(error.message)) throw new Error('No se pudo postular: la etapa de postulación terminó.');
   err(error);
 }
 
