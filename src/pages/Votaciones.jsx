@@ -160,13 +160,13 @@ function NominateForm({ userId, onCancel, onSave }) {
 
   return (
     <div className="modal-back" onClick={onCancel}>
-      <div className="modal stlv-form" onClick={(e) => e.stopPropagation()}
+      <div className="modal stlv-form stlv-nom" onClick={(e) => e.stopPropagation()}
         onPaste={(e) => { const img = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/')); if (img) { e.preventDefault(); upload(img); } }}>
         <h2>Postular un modelo</h2>
         <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
         <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos el nombre (y el creador si el link lo trae).'}</small></label>
-        <label className="mf"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
-        <label className="mf"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Nombre del creador" /><small className="stlv-hint">Se completa solo si el sitio lo permite; si no, escribilo a mano.</small></label>
+        <label className="mf stlv-half"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
+        <label className="mf stlv-half"><span>Creador / diseñador</span><input value={f.creator} maxLength={80} onChange={(e) => set('creator', e.target.value)} placeholder="Nombre del creador" /><small className="stlv-hint">Se completa solo si el sitio lo permite; si no, escribilo a mano.</small></label>
         <div className="mf"><span className="req">Imagen del modelo *</span>
           <p className="stlv-howto">En la página del modelo (Cults, Thangs, Patreon o la que sea) hacé <b>clic derecho sobre la imagen → «Copiar imagen»</b>, volvé a esta página y apretá <b>Ctrl + V</b> para pegarla. También podés subirla desde tu compu.</p>
           <div className="stlv-up">
@@ -175,8 +175,8 @@ function NominateForm({ userId, onCancel, onSave }) {
             
           </div>
         </div>
-        <label className="mf"><span>Reel o TikTok donde se vea el modelo (opcional)</span><input value={f.ref_url} onChange={(e) => set('ref_url', e.target.value)} placeholder="https://www.instagram.com/reel/…" /></label>
-        <label className="mf"><span>¿Por qué lo querés? (opcional, pero recomendado)</span><textarea rows={2} maxLength={400} value={f.note} onChange={(e) => set('note', e.target.value)} /></label>
+        <label className="mf stlv-half"><span>Reel o TikTok donde se vea el modelo (opcional)</span><input value={f.ref_url} onChange={(e) => set('ref_url', e.target.value)} placeholder="https://www.instagram.com/reel/…" /></label>
+        <label className="mf stlv-half"><span>¿Por qué lo querés? (opcional, pero recomendado)</span><textarea rows={2} maxLength={400} value={f.note} onChange={(e) => set('note', e.target.value)} /></label>
         {err && <p className="stlv-err">{err}</p>}
         <div className="modal-actions"><button type="button" className="btn text" onClick={onCancel}>Cancelar</button>
           <button type="button" className="btn primary" disabled={busy || !ok} onClick={save}>Postular</button></div>
