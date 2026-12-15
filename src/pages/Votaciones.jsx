@@ -108,6 +108,7 @@ export default function Votaciones() {
                     return <button type="button" className="btn club stlv-vote" onClick={() => toggle(n, false)}>✓ Votaste · quitar voto</button>;
                   })()}
                   {(isAdmin || (n.user_id === user.id && round.status === 'postulacion')) && <div className="stlv-admin">
+                    {isAdmin && <button type="button" className="cm-link" onClick={() => setForm(n)}>Editar</button>}
                     {isAdmin && <button type="button" className="cm-link" onClick={() => api.setNomination(n.id, { winner: !n.winner }).then(loadData).catch((e) => setError(e.message))}>{n.winner ? 'Quitar ganador' : 'Marcar ganador'}</button>}
                     {isAdmin && <button type="button" className="cm-link" onClick={() => api.setNomination(n.id, { hidden: !n.hidden }).then(loadData).catch((e) => setError(e.message))}>{n.hidden ? 'Mostrar' : 'Ocultar'}</button>}
                     <button type="button" className="cm-link danger" onClick={() => setDel(n)}>Borrar</button>
@@ -117,8 +118,11 @@ export default function Votaciones() {
             ))}</div>}
         </>}
 
-      {form && <NominateForm userId={user.id} onCancel={() => setForm(false)}
-        onSave={async (f) => { await api.nominate(rid, f); setForm(false); notify?.('ok', '¡Modelo postulado!'); loadData(); }} />}
+      {form && <NominateForm userId={user.id} initial={form === true ? null : form} onCancel={() => setForm(false)}
+        onSave={async (f) => {
+          if (form === true) await api.nominate(rid, f); else await api.editNomination(form.id, f);
+          setForm(false); notify?.('ok', form === true ? '¡Modelo postulado!' : 'Cambios guardados'); loadData();
+        }} />}
       {voters && <VotersModal n={voters} onClose={() => setVoters(null)} />}
       {roundEdit && <RoundForm initial={roundEdit} onCancel={() => setRoundEdit(null)} onSaved={() => { setRoundEdit(null); loadRounds(); loadData(); }} />}
       <Confirm open={!!del} danger title="¿Borrar esta postulación?" text={del?.title} yes="Borrar"
@@ -131,8 +135,8 @@ function Step({ n, on, done, title, when }) {
   return <div className={'stlv-step' + (on ? ' on' : '') + (done ? ' done' : '')}><span>{done ? '✓' : n}</span><div><b>{title}</b>{when && <small>{when}</small>}</div></div>;
 }
 
-function NominateForm({ userId, onCancel, onSave }) {
-  const [f, setF] = useState({ title: '', model_url: '', image_url: '', ref_url: '', note: '', creator: '' });
+function NominateForm({ userId, initial, onCancel, onSave }) {
+  const [f, setF] = useState(() => { const b = { title: '', model_url: '', image_url: '', ref_url: '', note: '', creator: '' }; if (!initial) return b; for (const k of Object.keys(b)) b[k] = initial[k] || ''; return b; });
   const [reading, setReading] = useState(false);
   const [lastUrl, setLastUrl] = useState('');
   async function readLink() {
@@ -162,7 +166,7 @@ function NominateForm({ userId, onCancel, onSave }) {
     <div className="modal-back" onClick={onCancel}>
       <div className="modal stlv-form stlv-nom" onClick={(e) => e.stopPropagation()}
         onPaste={(e) => { const img = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/')); if (img) { e.preventDefault(); upload(img); } }}>
-        <h2>Postular un modelo</h2>
+        <h2>{initial ? 'Editar postulación' : 'Postular un modelo'}</h2>
         <p className="stlv-req-note">Los campos en <b>rosa con asterisco (*)</b> son obligatorios.</p>
         <label className="mf"><span className="req">Link de Cults, Patreon, Thangs o similar *</span><input value={f.model_url} onChange={(e) => set('model_url', e.target.value)} onBlur={readLink} onPaste={() => setTimeout(() => document.activeElement?.blur(), 50)} placeholder="https://cults3d.com/…" /><small className="stlv-hint">{reading ? 'Leyendo el link…' : 'Pegalo y completamos el nombre (y el creador si el link lo trae).'}</small></label>
         <label className="mf stlv-half"><span className="req">Nombre del modelo *</span><input value={f.title} maxLength={120} onChange={(e) => set('title', e.target.value)} placeholder="Ej.: Dragón articulado" /></label>
@@ -179,7 +183,7 @@ function NominateForm({ userId, onCancel, onSave }) {
         <label className="mf stlv-half"><span>¿Por qué lo querés? (opcional, pero recomendado)</span><textarea rows={2} maxLength={400} value={f.note} onChange={(e) => set('note', e.target.value)} /></label>
         {err && <p className="stlv-err">{err}</p>}
         <div className="modal-actions"><button type="button" className="btn text" onClick={onCancel}>Cancelar</button>
-          <button type="button" className="btn primary" disabled={busy || !ok} onClick={save}>Postular</button></div>
+          <button type="button" className="btn primary" disabled={busy || !ok} onClick={save}>{initial ? 'Guardar cambios' : 'Postular'}</button></div>
       </div>
     </div>
   );

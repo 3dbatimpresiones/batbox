@@ -71,3 +71,5 @@
   .stlv-nom > * { grid-column: 1 / -1; }
   .stlv-nom > .stlv-half { grid-column: auto; }
 }
+.stlv-img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; flex: none; }
+.stlv-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

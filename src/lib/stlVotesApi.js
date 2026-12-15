@@ -152,3 +152,10 @@ export function stageInfo(r) {
   };
   return { now: 'Votación cerrada', next: '' };
 }
+
+// Solo admins (RLS): corregir una postulación.
+export async function editNomination(id, f) {
+  const row = { title: f.title.trim(), model_url: url(f.model_url), image_url: f.image_url, ref_url: url(f.ref_url), note: f.note?.trim() || null, creator: f.creator?.trim() || null };
+  const { data, error } = await sb.from('bb_stl_nominations').update(row).eq('id', id).select('id'); err(error);
+  if (!data?.length) throw new Error('No se pudo guardar (solo administradores).');
+}
