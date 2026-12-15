@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import GameOff from '../components/GameOff.jsx';
 import { createPortal } from 'react-dom';
 import '../styles/batcard.css';
 import portada from '../assets/batcard-portada.webp';
@@ -215,6 +216,7 @@ export default function Batcard() {
 
   return (
     <div className={`bc-root crt-${set.crt}${reduced ? ' reduced' : ''}${set.flashes ? '' : ' noflash'}${screen === 'juego' ? ' bc-full' : ''}${profile.cosmetics?.marco ? ' ' + REWARDS[profile.cosmetics.marco]?.cls : ''}`}>
+      <GameOff id="batcard" />
       <div className="bc-stage">
         <Plasma still={set.motion === 'reducido'} mood={screen === 'juego' ? mood : 'normal'} />
         <TrollVideo visible={screen === 'juego'} onPlayingChange={setTrollPlaying} />

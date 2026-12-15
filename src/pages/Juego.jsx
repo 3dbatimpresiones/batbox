@@ -6,6 +6,7 @@ import { Avatar, BatcardLiveLine, ChallengeCard, Emblem, LiveLine, RankRows, num
 import { Options, SearchInput } from '../components/ui.jsx';
 import { farmLevel } from '../data/rewards.js';
 import { GAMES } from '../data/games.js';
+import { isOff, useGameFlags } from '../lib/gameFlags.js';
 import fcLogo from '../assets/filacolor-logo.png';
 
 // =====================================================================
@@ -21,6 +22,7 @@ const GAME_TABS = {
 
 export default function Juego({ query }) {
   const live = useLive();
+  const { flags } = useGameFlags();
   const game = GAME_TABS[query.juego] ? query.juego : 'tycoon';
   const TABS = GAME_TABS[game];
   const tab = TABS.some(([k]) => k === query.ver) ? query.ver : TABS[0][0];
@@ -37,8 +39,8 @@ export default function Juego({ query }) {
       </header>
       <section className="gm-grid">
         {GAMES.map((g) => (
-          <article key={g.id} className={`gm-card${game === g.id ? ' on' : ''}`}>
-            <a className="gm-media" href={g.href}><img src={g.img} alt={g.imgAlt} />{g.isNew && <span className="gm-new">NUEVO</span>}</a>
+          <article key={g.id} className={`gm-card${game === g.id ? ' on' : ''}${isOff(flags, g.id) ? ' off' : ''}`}>
+            <a className="gm-media" href={isOff(flags, g.id) ? undefined : g.href}><img src={g.img} alt={g.imgAlt} />{isOff(flags, g.id) ? <span className="gm-off">Desactivado temporalmente</span> : g.isNew && <span className="gm-new">NUEVO</span>}</a>
             <div className="gm-body">
               <small className="gm-tag">{g.tag}</small>
               <h2>{g.name}</h2>
@@ -46,7 +48,9 @@ export default function Juego({ query }) {
               {g.live && <LiveLine live={live} />}
               {g.id === 'batcard' && <BatcardLiveLine live={live} />}
               <div className="gm-cta">
-                <a className="btn primary" href={g.href}><Icon name="gamepad" size={18} /> Jugar gratis</a>
+                {isOff(flags, g.id)
+                  ? <span className="btn primary" aria-disabled="true" title={flags[g.id]?.message || ''}><Icon name="clock" size={18} /> Desactivado temporalmente</span>
+                  : <a className="btn primary" href={g.href}><Icon name="gamepad" size={18} /> Jugar gratis</a>}
                 <button className="btn ghost" onClick={() => pick(g.id)} aria-pressed={game === g.id}><Icon name="book" size={15} /> Ver detalles</button>
               </div>
             </div>

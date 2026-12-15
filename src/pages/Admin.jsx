@@ -10,6 +10,7 @@ import AdminActivity from './AdminActivity.jsx';
 import AdminSubs from './AdminSubs.jsx';
 import AdminGroup from './AdminGroup.jsx';
 import AdminTycoon from './AdminTycoon.jsx';
+import AdminJuegos from './AdminJuegos.jsx';
 import AdminFeedback from './AdminFeedback.jsx';
 import AdminCommunity from './AdminCommunity.jsx';
 import AdminBatswatch from './AdminBatswatch.jsx';
@@ -100,7 +101,7 @@ function MigrationNotice() {
 function Dashboard({ initialTab }) {
   const { isAdmin } = useAuth();
   // Miembros y Actividad muestran datos personales: solo admins (los editores no).
-  const [tab, setTab] = useState(!isAdmin && ['members', 'subs', 'group', 'activity', 'feedback', 'partners', 'library3d', 'rifas'].includes(initialTab) ? 'content' : initialTab);
+  const [tab, setTab] = useState(!isAdmin && ['members', 'subs', 'group', 'activity', 'feedback', 'partners', 'library3d', 'rifas', 'juegos'].includes(initialTab) ? 'content' : initialTab);
   const { socials } = useContent();
   return (
     <div>
@@ -110,7 +111,7 @@ function Dashboard({ initialTab }) {
         {[
           ['Contenido', [['content', 'Contenidos'], ['wiki', 'WikiBAT'], ['comments', 'Comentarios'], ['servicio', 'Catálogo clientes', 1], ['featured', 'Destacada', 1], ['socials', 'Redes']]],
           ['Personas', [['members', 'Miembros', 1], ['subs', 'Suscripciones', 1], ['group', 'WhatsApp', 1], ['activity', 'Actividad', 1], ['feedback', 'Sugerencias', 1]]],
-          ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1], ['partners', 'Patrocinadores', 1]]],
+          ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['juegos', 'Juegos on/off', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1], ['partners', 'Patrocinadores', 1]]],
         ].map(([g, items]) => {
           const vis = items.filter(([, , adm]) => !adm || isAdmin);
           return vis.length > 0 && (
@@ -133,6 +134,7 @@ function Dashboard({ initialTab }) {
       {tab === 'partners' && isAdmin && <AdminPartners />}
       {tab === 'library3d' && isAdmin && <AdminBiblioteca />}
       {tab === 'rifas' && isAdmin && <AdminRifas />}
+      {tab === 'juegos' && isAdmin && <AdminJuegos />}
       {tab === 'tycoon' && <AdminTycoon />}
       {tab === 'subs' && isAdmin && <AdminSubs />}
       {tab === 'group' && isAdmin && <AdminGroup />}

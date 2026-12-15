@@ -253,3 +253,17 @@
 .gm-pick button img { width: 64px; height: 40px; object-fit: cover; border-radius: 10px; }
 .gm-pick button:hover { border-color: rgba(93,218,219,.5); color: #fff; }
 .gm-pick button.on { background: var(--cyan); color: #0b1030; border-color: var(--cyan); }
+
+/* Interruptor de juegos (GameOff + tarjetas apagadas) */
+.game-off { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 20px; background: rgba(5, 8, 16, .78); backdrop-filter: blur(8px); }
+.game-off-card { max-width: 420px; text-align: center; padding: 28px 24px; border-radius: 18px; background: #0f1524; border: 1px solid rgba(93, 218, 219, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); font-family: Outfit, system-ui, sans-serif; color: #e8eef7; }
+.game-off-ico { font-size: 40px; line-height: 1; margin-bottom: 10px; }
+.game-off-card h2 { margin: 0 0 8px; font-size: 22px; }
+.game-off-card p { margin: 0 0 18px; color: #a9b4c6; }
+.game-off-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.gm-card.off .gm-media img { filter: grayscale(1) brightness(.6); }
+.gm-off { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: #3a1d24; color: #ffb3c0; font-size: 12px; font-weight: 600; }
+.gm-media { position: relative; }
+.admin-games { display: grid; gap: 12px; }
+.admin-game { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.admin-game input[type=text] { grid-column: 1 / -1; }
