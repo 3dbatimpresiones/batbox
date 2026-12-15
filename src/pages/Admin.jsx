@@ -111,7 +111,8 @@ function Dashboard({ initialTab }) {
         {[
           ['Contenido', [['content', 'Contenidos'], ['wiki', 'WikiBAT'], ['comments', 'Comentarios'], ['servicio', 'Catálogo clientes', 1], ['featured', 'Destacada', 1], ['socials', 'Redes']]],
           ['Personas', [['members', 'Miembros', 1], ['subs', 'Suscripciones', 1], ['group', 'WhatsApp', 1], ['activity', 'Actividad', 1], ['feedback', 'Sugerencias', 1]]],
-          ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['juegos', 'Juegos on/off', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1], ['partners', 'Patrocinadores', 1]]],
+          ['Comunidad y herramientas', [['community', 'Comunidad'], ['batswatch', 'BATSWATCH'], ['library3d', 'Biblioteca 3D', 1], ['partners', 'Patrocinadores', 1]]],
+          ['Juegos y rifas', [['juegos', 'Juegos on/off', 1], ['tycoon', 'Maker Tycoon'], ['rifas', 'Rifas', 1]]],
         ].map(([g, items]) => {
           const vis = items.filter(([, , adm]) => !adm || isAdmin);
           return vis.length > 0 && (
