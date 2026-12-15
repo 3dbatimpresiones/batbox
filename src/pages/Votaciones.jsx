@@ -80,7 +80,7 @@ export default function Votaciones() {
                 : <span className="stlv-muted">El período de postulación terminó.</span>}
             </div>}
             {round.status === 'votacion' && <div className="stlv-cta">
-              <p>Cada miembro tiene <b>solo {round.winners} voto(s)</b>. Un voto por modelo: tus votos tienen que ir a modelos distintos. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los resultados se ven al cerrar.</p>
+              <p>Cada miembro tiene <b>solo {round.winners} voto(s)</b>. Un voto por modelo: tus votos tienen que ir a modelos distintos. Usaste {used} de {round.winners}. Podés cambiar tu voto mientras la votación esté abierta. Los votos se ven en vivo: ¡fijate cómo viene cada modelo!</p>
               <span className="stlv-muted">{data?.voters || 0} maker(s) votaron hasta ahora.</span>
             </div>}
           </section>

@@ -30,7 +30,7 @@ export default function StlVotesHome() {
           <a key={n.id} className={'stlh-card' + (n.winner ? ' win' : '')} href="#/votaciones">
             <img src={n.image_url} alt={n.title} loading="lazy" />
             {n.winner && <span className="stlv-badge">🏆 Ganador</span>}
-            <span className="stlh-t">{n.title}{n.creator && <small>{n.creator}</small>}</span>
+            <span className="stlh-t">{n.title}{n.creator && <small>{n.creator}</small>}{n.votes != null && <em className="stlh-v">{n.votes} voto{n.votes === 1 ? '' : 's'}</em>}</span>
           </a>
         ))}</div>
       </> : <p className="stlv-muted">Todavía no hay modelos postulados. ¡Sé el primero!</p>}

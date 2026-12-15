@@ -73,3 +73,4 @@
 }
 .stlv-img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; flex: none; }
 .stlv-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stlh-v { margin-top: 4px; font-style: normal; color: var(--cyan); font-weight: 800; font-size: 13px; }
