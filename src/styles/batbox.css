@@ -1092,3 +1092,4 @@
 .af-warn b { display: block; color: #facc15; font-size: 15px; margin-bottom: 4px; }
 .af-warn p { margin: 4px 0 0; } .af-warn strong { color: #fff; }
 .af-warn-sub { font-weight: 700; color: #fde68a; }
+.af-warn-btn { margin-top: 12px; width: 100%; justify-content: center; background: #facc15; color: #1a1a1a; font-weight: 800; border: 0; }
