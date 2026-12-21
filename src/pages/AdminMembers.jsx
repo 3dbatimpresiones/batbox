@@ -142,6 +142,7 @@ export default function AdminMembers() {
 
   return (
     <div className="members">
+      <GmailMismatch onLinked={load} notify={notify} />
       <section className="card team-card">
         <div className="team-head">
           <div>
@@ -353,5 +354,34 @@ function MemberDetail({ m, busy, canManageRoles, onClose, onRole, onAction, onSa
         <div className="modal-actions"><button className="btn ghost" onClick={onClose}>Cerrar</button></div>
       </div>
     </div>
+  );
+}
+
+// Miembros que entran con otro Gmail (migración 114): ficha aprobada sin vincular + cuenta de Google con su nombre.
+function GmailMismatch({ onLinked, notify }) {
+  const [rows, setRows] = useState([]);
+  const [busy, setBusy] = useState('');
+  const load = useCallback(() => sb.rpc('bb_admin_gmail_mismatch').then(({ data }) => setRows(data || [])), []);
+  useEffect(() => { load(); }, [load]);
+  if (!rows.length) return null;
+  const link = async (r) => {
+    setBusy(r.member_id + r.user_id);
+    const { error } = await sb.rpc('bb_admin_link_gmail', { p_member: r.member_id, p_user: r.user_id });
+    setBusy('');
+    if (error) { notify('error', error.message); return; }
+    notify('ok', `${r.member_name} ya puede entrar con ${r.user_email}`);
+    load(); onLinked?.();
+  };
+  return (
+    <section className="card gm-alert">
+      <h3>⚠️ Miembros que entran con otro Gmail</h3>
+      <p>Tienen la membresía activa, pero entran a la web con un Gmail distinto al de su ficha, así que no los deja pasar. Revisá que sea la misma persona y pasá la ficha a su Gmail real.</p>
+      {rows.map((r) => (
+        <div key={r.member_id + r.user_id} className="gm-row">
+          <div><b>{r.member_name}</b><small>Ficha: {r.member_email}</small><small>Entra con: <strong>{r.user_email}</strong>{r.user_name && ` (${r.user_name})`}</small></div>
+          <button type="button" className="btn primary small" disabled={!!busy} onClick={() => link(r)}>{busy === r.member_id + r.user_id ? <span className="spinner xs" /> : 'Pasar ficha a este Gmail'}</button>
+        </div>
+      ))}
+    </section>
   );
 }

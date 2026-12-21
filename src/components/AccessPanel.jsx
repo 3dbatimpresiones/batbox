@@ -165,9 +165,14 @@ export default function AccessPanel({ intro, benefitsLink = true, full = false }
     return (
       <Gate icon="crown" tone="pink" title="Solicitud de acceso al Makers Club" wide
         text="Ya ingresaste: seguí con el paso 2. No hace falta mandar nada más por otro lado.">
+        <div className="af-warn">
+          <b>⚠️ ¿Ya sos del Makers Club?</b>
+          <p>Entraste con <strong>{email}</strong> y ese Gmail no figura en el Makers Club.</p>
+          <p>Si ya pagaste o ya eras miembro, seguramente te registraste con <strong>otro Gmail</strong>. Cerrá sesión y entrá con ese: vas a tener acceso a todo al instante.</p>
+          <button type="button" className="btn af-warn-btn" onClick={signOut}>Cerrar sesión y entrar con otro Gmail</button>
+        </div>
         <AccessForm mode="new" />
         <FreeHint />
-        <button className="btn text wide" onClick={signOut}>Usar otra cuenta de Google</button>
       </Gate>
     );
   }

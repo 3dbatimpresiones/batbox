@@ -1098,3 +1098,8 @@
 .af-warn p { margin: 12px 0 0; }
 .af-warn .af-warn-sub { margin-top: 4px; }
 .af-warn-btn { margin-top: 18px; }
+.gm-alert { margin-bottom: 18px; border: 2px solid #facc15; background: rgba(250,204,21,.08); }
+.gm-alert h3 { margin: 0 0 6px; color: #facc15; } .gm-alert > p { margin: 0 0 12px; color: #fef3c7; }
+.gm-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.gm-row div { display: flex; flex-direction: column; } .gm-row small { color: #cbd5e1; } .gm-row strong { color: #fff; }
+.gate .af-warn { margin: 0 0 18px; text-align: left; }
