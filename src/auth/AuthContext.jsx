@@ -35,13 +35,13 @@ function deriveAccess({ loading, session, member, error }) {
 // Sirve para ver cada estado de la interfaz sin iniciar sesión. No toca Supabase.
 const SIM = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('simular') : null;
 function simulatedState(kind) {
-  const session = { user: { id: 'sim', email: 'maker@ejemplo.com', user_metadata: { full_name: 'Maker Ejemplo' } } };
+  const session = { user: { id: 'sim', email: 'maker.ejemplo@gmail.com', user_metadata: { full_name: 'Maker Ejemplo' } } };
   if (kind === 'guest') return { loading: false, session: null, member: null, error: null };
   if (kind === 'none') return { loading: false, session, member: null, error: null };
   // prueba gratis activa (quedan 9 días) / terminada
   if (kind === 'trial') {
     const end = new Date(Date.now() + 9 * 864e5).toISOString();
-    return { loading: false, session, error: null, member: { email: 'maker@ejemplo.com', status: 'approved', role: 'user', subscription_expires_at: end, is_trial: true, trial_ends_at: end } };
+    return { loading: false, session, error: null, member: { email: 'maker.ejemplo@gmail.com', status: 'approved', role: 'user', subscription_expires_at: end, is_trial: true, trial_ends_at: end } };
   }
   if (kind === 'trialended') {
     return { loading: false, session, member: null, error: null, trial: { active: false, ends_at: new Date(Date.now() - 864e5).toISOString() } };
@@ -53,7 +53,7 @@ function simulatedState(kind) {
   const status = ['admin', 'editor', 'member'].includes(kind) ? 'approved' : kind;
   return {
     loading: false, session, error: null,
-    member: { email: 'maker@ejemplo.com', first_name: 'Maker', status, role: kind === 'admin' || kind === 'editor' ? kind : 'user', subscription_expires_at: null },
+    member: { email: 'maker.ejemplo@gmail.com', first_name: 'Maker', status, role: kind === 'admin' || kind === 'editor' ? kind : 'user', subscription_expires_at: null },
   };
 }
 
