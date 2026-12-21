@@ -133,10 +133,11 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
         </div>
       )}
 
-      {error && <p className="af-msg err"><Icon name="alert" size={15} /> {error}</p>}
+      {error && !/asociado a otra cuenta/i.test(error) && <p className="af-msg err"><Icon name="alert" size={15} /> {error}</p>}
       {/asociado a otra cuenta/i.test(error) && (
         <div className="af-warn">
-          <b>⚠️ Revisá con qué cuenta de Gmail entraste</b>
+          <b>⚠️ Ese número de operación ya está asociado a otra cuenta</b>
+          <p className="af-warn-sub">Casi siempre pasa por entrar con otro Gmail: revisá con cuál entraste.</p>
           <p>Estás conectado como <strong>{user?.email}</strong>. Tenés que entrar con el <strong>mismo Gmail</strong> que usaste la primera vez que te registraste en la web y te uniste al Makers Club.</p>
           <p>Si no es ese, cerrá sesión (arriba a la derecha) y volvé a entrar con el otro Gmail. Si el correo es el correcto, escribinos.</p>
         </div>
