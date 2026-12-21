@@ -1093,3 +1093,8 @@
 .af-warn p { margin: 4px 0 0; } .af-warn strong { color: #fff; }
 .af-warn-sub { font-weight: 700; color: #fde68a; }
 .af-warn-btn { margin-top: 12px; width: 100%; justify-content: center; background: #facc15; color: #1a1a1a; font-weight: 800; border: 0; }
+.af-warn { padding: 18px 20px; line-height: 1.6; }
+.af-warn b { margin-bottom: 8px; }
+.af-warn p { margin: 12px 0 0; }
+.af-warn .af-warn-sub { margin-top: 4px; }
+.af-warn-btn { margin-top: 18px; }
