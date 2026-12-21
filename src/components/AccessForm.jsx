@@ -139,7 +139,8 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
           <b>⚠️ Ese número de operación ya está asociado a otra cuenta</b>
           <p className="af-warn-sub">Casi siempre pasa por entrar con otro Gmail: revisá con cuál entraste.</p>
           <p>Estás conectado como <strong>{user?.email}</strong>. Tenés que entrar con el <strong>mismo Gmail</strong> que usaste la primera vez que te registraste en la web y te uniste al Makers Club.</p>
-          <p>Si no es ese, cerrá sesión (arriba a la derecha) y volvé a entrar con el otro Gmail. Si el correo es el correcto, escribinos.</p>
+          <p>Si no es ese, cerrá sesión (arriba a la derecha) y volvé a entrar con el otro Gmail.</p>
+          <p>Cuando entres con el Gmail correcto, vas a poder acceder a todo el contenido del Makers Club y no vas a volver a ver este mensaje.</p>
         </div>
       )}
       <button className="btn primary wide" disabled={busy}>
