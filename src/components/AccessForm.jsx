@@ -49,6 +49,7 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
     if (!f.first_name.trim() || !f.last_name.trim()) { setError('Completá tu nombre y apellido.'); return; }
     if (f.phone.replace(/\D/g, '').length < 6) { setError('Completá tu celular (con característica).'); return; }
     if (f.operation && !/\d{6,}/.test(f.operation.replace(/\D/g, ''))) { setError('El número de operación son solo números (ej. 98765432101).'); return; }
+    if (simulated && f.operation.replace(/\D/g, '') === '111111') { setError('Ese número de operación ya está asociado a otra cuenta. Escribinos si es un error.'); return; } // solo dev: vista previa del aviso
     if (simulated) { notify('ok', 'Simulación: datos enviados'); return; }
     setBusy(true); setError('');
     try {
@@ -133,6 +134,13 @@ export default function AccessForm({ mode = 'new', me: given, onSaved }) {
       )}
 
       {error && <p className="af-msg err"><Icon name="alert" size={15} /> {error}</p>}
+      {/asociado a otra cuenta/i.test(error) && (
+        <div className="af-warn">
+          <b>⚠️ Revisá con qué cuenta de Google entraste</b>
+          <p>Estás conectado como <strong>{user?.email}</strong>. Tenés que entrar con el <strong>mismo correo de Google</strong> que usaste la primera vez que te registraste en la web y te uniste al Makers Club.</p>
+          <p>Si no es ese, cerrá sesión (arriba a la derecha) y volvé a entrar con el otro correo. Si el correo es el correcto, escribinos.</p>
+        </div>
+      )}
       <button className="btn primary wide" disabled={busy}>
         {busy ? 'Enviando…' : edit ? 'Guardar mis datos' : f.operation.trim() ? 'Activar mi acceso' : mode === 'new' ? 'Enviar solicitud' : 'Guardar'}
       </button>
