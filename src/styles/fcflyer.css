@@ -21,3 +21,8 @@
 .fcf-btn.hot { background: linear-gradient(90deg, #ff6a00, #ffa200); border-color: transparent; color: #1a1a1a; }
 .fcf-btn:hover { filter: brightness(1.12); }
 .fcf-note { text-align: center; font-size: .8rem; opacity: .7; margin: 10px 0 2px; }
+.fcf-menu { position: relative; }
+.fcf-pop { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 260px; border-radius: 14px; background: #1d1f3a; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.fcf-pop a { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #fff; background: rgba(255,255,255,.06); }
+.fcf-pop a:hover { background: linear-gradient(90deg, #ff6a00, #ffa200); color: #1a1a1a; }
+.fcf-pop span { font-size: 13px; opacity: .8; }

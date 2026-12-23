@@ -7,8 +7,8 @@ import '../styles/fcflyer.css';
 const B = import.meta.env.BASE_URL + 'filacolor/';
 const P = 'https://filacolor.com.ar/producto/';
 const SLIDES = [
-  ['00-lubricoso-grasa', P + 'el-lubricoso-grasa-husillos/', 'NUEVO: El Lubricoso Grasa, litio y PTFE para husillos'],
   ['01-lubricoso', P + 'el-lubricoso/', 'NUEVO: El Lubricoso, lubricante para ejes y guías lineales'],
+  ['00-lubricoso-grasa', P + 'el-lubricoso-grasa-husillos/', 'NUEVO: El Lubricoso Grasa, litio y PTFE para husillos'],
   ['02-bambu-pla-lite', P + 'filamento-bambu-lab-pla-lite-con-carrete/', 'Bambu Lab PLA Lite'],
   ['03-flashforge-pla', P + 'flashforge-filamento-pla/', 'Flashforge PLA'],
   ['04-elegoo-pla', P + 'elegoo-pla/', 'Elegoo PLA'],
@@ -23,6 +23,7 @@ const SLIDES = [
 export default function FilacolorFlyer() {
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
+  const [menu, setMenu] = useState(false);
   const n = SLIDES.length;
   const go = (d) => setI((x) => (x + d + n) % n);
   useEffect(() => {
@@ -49,8 +50,15 @@ export default function FilacolorFlyer() {
       </div>
       <div className="fcf-dots">{SLIDES.map(([f], k) => <button key={f} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Banner ' + (k + 1)} />)}</div>
       <div className="fcf-ctas">
-        <a className="fcf-btn hot" href={P + 'el-lubricoso/'} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={16} /> Nuevo: El Lubricoso</a>
-        <a className="fcf-btn hot" href={P + 'el-lubricoso-grasa-husillos/'} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={16} /> Nuevo: El Lubricoso Grasa</a>
+        <div className="fcf-menu">
+          <button className="fcf-btn hot" onClick={() => setMenu((m) => !m)} aria-expanded={menu}><Icon name="sparkles" size={16} /> Nuevo: El Lubricoso</button>
+          {menu && (
+            <div className="fcf-pop">
+              <a href={P + 'el-lubricoso/'} target="_blank" rel="noopener noreferrer"><b>El Lubricoso Lápiz</b><span>Aceite para ejes y guías lineales</span></a>
+              <a href={P + 'el-lubricoso-grasa-husillos/'} target="_blank" rel="noopener noreferrer"><b>El Lubricoso Grasa</b><span>Litio y PTFE para husillos</span></a>
+            </div>
+          )}
+        </div>
         <a className="fcf-btn" href="https://filacolor.com.ar/categoria-producto/filamentos/" target="_blank" rel="noopener noreferrer"><Icon name="box" size={16} /> Ofertas en filamentos</a>
       </div>
       <p className="fcf-note">Descuentos pagando en efectivo · Envíos a todo el país. Precios y stock en filacolor.com.ar.</p>
