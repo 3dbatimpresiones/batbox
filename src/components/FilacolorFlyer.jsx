@@ -7,6 +7,7 @@ import '../styles/fcflyer.css';
 const B = import.meta.env.BASE_URL + 'filacolor/';
 const P = 'https://filacolor.com.ar/producto/';
 const SLIDES = [
+  ['00-lubricoso-grasa', P + 'el-lubricoso-grasa-husillos/', 'NUEVO: El Lubricoso Grasa, litio y PTFE para husillos'],
   ['01-lubricoso', P + 'el-lubricoso/', 'NUEVO: El Lubricoso, lubricante para ejes y guías lineales'],
   ['02-bambu-pla-lite', P + 'filamento-bambu-lab-pla-lite-con-carrete/', 'Bambu Lab PLA Lite'],
   ['03-flashforge-pla', P + 'flashforge-filamento-pla/', 'Flashforge PLA'],
@@ -49,6 +50,7 @@ export default function FilacolorFlyer() {
       <div className="fcf-dots">{SLIDES.map(([f], k) => <button key={f} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Banner ' + (k + 1)} />)}</div>
       <div className="fcf-ctas">
         <a className="fcf-btn hot" href={P + 'el-lubricoso/'} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={16} /> Nuevo: El Lubricoso</a>
+        <a className="fcf-btn hot" href={P + 'el-lubricoso-grasa-husillos/'} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={16} /> Nuevo: El Lubricoso Grasa</a>
         <a className="fcf-btn" href="https://filacolor.com.ar/categoria-producto/filamentos/" target="_blank" rel="noopener noreferrer"><Icon name="box" size={16} /> Ofertas en filamentos</a>
       </div>
       <p className="fcf-note">Descuentos pagando en efectivo · Envíos a todo el país. Precios y stock en filacolor.com.ar.</p>
