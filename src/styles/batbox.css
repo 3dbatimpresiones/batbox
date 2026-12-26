@@ -1031,30 +1031,27 @@
   .quick-item { padding: 8px 10px; gap: 6px; font-size: 12.5px; white-space: nowrap; }
 }
 .sobremi-host { display: block; margin: -8px -4px 0; }
-/* Menú con la pestaña "Sobre mí": más compacto en pantallas medianas para que entre todo en una línea */
-@media (min-width: 1281px) and (max-width: 1560px) {
-  .top-nav { gap: 1px; padding: 3px; }
-  .nav-link { padding: 7px 7px; font-size: 13px; gap: 4px; }
-  .bb-top-in { gap: 10px; }
-}
-@media (min-width: 1281px) and (max-width: 1400px) {
-  .nav-link { padding: 7px 5px; font-size: 12.5px; }
-  .brand-name small, .brand-sub { display: none; }
-}
-/* La portada dentro de "Sobre mí" usa el fondo de BATBOX */
-.sobremi-host { background: none; }
-@media (min-width: 1281px) and (max-width: 1600px) { .brand-by { display: none; } }
-@media (min-width: 1561px) and (max-width: 1720px) {
+/* Menú de escritorio: con "Galería" visible para todos hacen falta más escalones para que entre en una línea.
+   Medido sin sesión (el caso más ancho): si se suma una pestaña, volver a medir de 1281 a 1920 px. */
+@media (min-width: 1281px) and (max-width: 1860px) {
   .top-nav { gap: 1px; padding: 3px; }
   .nav-link { padding: 7px 8px; font-size: 13.5px; gap: 4px; }
   .bb-top-in { gap: 10px; }
   .brand-by { display: none; }
 }
-@media (min-width: 1281px) and (max-width: 1345px) {
+@media (min-width: 1281px) and (max-width: 1640px) { .nav-link { padding: 7px 7px; font-size: 13px; } }
+@media (min-width: 1281px) and (max-width: 1575px) {
+  .nav-link { padding: 7px 5px; font-size: 12.5px; }
+  .brand-name small, .brand-sub { display: none; }
+}
+@media (min-width: 1281px) and (max-width: 1485px) {
   .nav-link { padding: 6px 4px; font-size: 12px; gap: 3px; }
   .nav-link svg { display: none; }
   .bb-top-in { gap: 8px; }
 }
+@media (min-width: 1281px) and (max-width: 1365px) { .bb-top-in { padding-left: 14px; padding-right: 14px; } .top-nav { gap: 0; } .nav-link { padding: 6px 3px; } .bb-top .mt-live-chip { display: none; } }
+/* La portada dentro de "Sobre mí" usa el fondo de BATBOX */
+.sobremi-host { background: none; }
 
 /* Solicitud pendiente: aviso junto al usuario, PayPal y grupo en la pantalla de espera */
 .acct-pending { font-size: 11px; font-weight: 800; color: #422006; background: #fbbf24; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
