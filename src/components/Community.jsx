@@ -83,12 +83,14 @@ export function ReportModal({ type, id, onClose, onDone }) {
 // ---------------------------------------------------------------- Comentarios
 function CommentItem({ c, authors, canMod, onReply, onDelete, onReport, isReply }) {
   const a = authors[c.user_id];
+  const { isMember } = useAuth();
+  const profile = isMember ? '#/batfeed/perfil/' + c.user_id : undefined;
   return (
     <li className={'cm-comment' + (isReply ? ' reply' : '')}>
-      <a href={'#/batfeed/perfil/' + c.user_id} className="cm-c-av"><Avatar author={a} size={30} uid={c.user_id} /></a>
+      <a href={profile} className="cm-c-av"><Avatar author={a} size={30} uid={c.user_id} /></a>
       <div className="cm-c-body">
         <div className="cm-c-head">
-          <a href={'#/batfeed/perfil/' + c.user_id} className="cm-name"><Nm uid={c.user_id}>{a?.name || 'Maker'}</Nm></a>
+          <a href={profile} className="cm-name"><Nm uid={c.user_id}>{a?.name || 'Maker'}</Nm></a>
           <span className="cm-date">{api.timeAgo(c.created_at)}</span>
         </div>
         <p>{c.body}</p>
@@ -104,6 +106,7 @@ function CommentItem({ c, authors, canMod, onReply, onDelete, onReport, isReply 
 }
 
 export function CommentsPanel({ postId, onCount, canMod }) {
+  const { user, signIn } = useAuth();
   const [data, setData] = useState({ items: [], authors: {} });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -142,23 +145,23 @@ export function CommentsPanel({ postId, onCount, canMod }) {
             <li key={c.id} className="cm-thread">
               <ul>
                 <CommentItem c={c} authors={data.authors} canMod={canMod}
-                  onReply={(x) => { setReplyTo(x); inputRef.current?.focus(); }} onDelete={remove} onReport={(x) => setReport(x)} />
+                  onReply={(x) => { if (!user) { signIn(); return; } setReplyTo(x); inputRef.current?.focus(); }} onDelete={remove} onReport={(x) => (user ? setReport(x) : signIn())} />
                 {replies(c.id).map((r) => (
-                  <CommentItem key={r.id} c={r} authors={data.authors} canMod={canMod} isReply onReply={() => {}} onDelete={remove} onReport={(x) => setReport(x)} />
+                  <CommentItem key={r.id} c={r} authors={data.authors} canMod={canMod} isReply onReply={() => {}} onDelete={remove} onReport={(x) => (user ? setReport(x) : signIn())} />
                 ))}
               </ul>
             </li>
           ))}
         </ul>}
       {error && <div className="feedback-error">{error}</div>}
-      <form className="cm-cform" onSubmit={send}>
+      {!user ? <button type="button" className="btn ghost" onClick={() => signIn()}><Icon name="login" size={16} /> Ingresar para comentar</button> : <form className="cm-cform" onSubmit={send}>
         {replyTo && <div className="cm-replying">Respondiendo a <b>{data.authors[replyTo.user_id]?.name || 'Maker'}</b>
           <button type="button" className="cm-link" onClick={() => setReplyTo(null)}>cancelar</button></div>}
         <div className="pink-input">
           <input ref={inputRef} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Escribí un comentario…" aria-label="Escribir un comentario" />
         </div>
         <button type="submit" className="btn primary" disabled={busy || !text.trim()} aria-label="Enviar comentario"><Icon name="send" size={16} /></button>
-      </form>
+      </form>}
       {report && <ReportModal type="comment" id={report.id} onClose={() => setReport(null)} />}
     </div>
   );

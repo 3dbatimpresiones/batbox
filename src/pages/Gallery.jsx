@@ -12,7 +12,8 @@ import { Nm } from '../components/Featured.jsx';
 import { Confirm, Empty, Options, PageHead, SearchInput } from '../components/ui.jsx';
 
 // =====================================================================
-// GALERÍA MAKER (#/galeria) — portfolio y descubrimiento de creaciones. Solo Makers Club.
+// GALERÍA MAKER (#/galeria) — portfolio y descubrimiento de creaciones. Abierta a todos:
+// ver es libre; publicar, reaccionar, comentar y descargar pide iniciar sesión (migración 115).
 //   #/galeria                 → destacados + galería con filtros
 //   #/galeria/p/<id>          → proyecto (fotos, datos técnicos, archivos, comentarios)
 //   #/galeria/nuevo           → publicar        #/galeria/editar/<id> → editar
@@ -25,7 +26,8 @@ const STATES = [{ value: '', label: 'Todos' }, { value: 'done', label: 'Terminad
 
 function Home({ cats, userId }) {
   const { canEdit } = useAuth();
-  const [tab, setTab] = useState('all');
+  const [tabSel, setTab] = useState('all');
+  const tab = userId ? tabSel : 'all';
   const [sort, setSort] = useState('recent');
   const [state, setState] = useState('');
   const [category, setCategory] = useState('');
@@ -36,7 +38,7 @@ function Home({ cats, userId }) {
   const filters = { q, category, sort, state, saved: tab === 'saved', drafts: tab === 'drafts', author: tab === 'mine' ? userId : null };
   return (
     <>
-      <Options value={tab} onChange={setTab} options={canEdit ? [...TABS, { value: 'hidden', label: 'Ocultas' }] : TABS} />
+      {userId && <Options value={tab} onChange={setTab} options={canEdit ? [...TABS, { value: 'hidden', label: 'Ocultas' }] : TABS} />}
       {tab === 'hidden' && canEdit ? (
         <>
           <p className="cm-date">Publicaciones ocultas por moderación. Solo las ven los admins. Restituí la que quieras volver a mostrar.</p>
@@ -66,15 +68,17 @@ function Home({ cats, userId }) {
 }
 
 function Reactions({ p, onChange }) {
+  const { user, signIn } = useAuth();
   const [picker, setPicker] = useState(false);
   const [error, setError] = useState('');
   const react = async (kind) => {
     setPicker(false);
+    if (!user) { signIn(); return; }
     const had = p.my_reaction; const next = had === kind ? null : kind;
     try { await api.setReaction(p.id, had, kind); onChange({ my_reaction: next, reaction_count: Math.max(0, p.reaction_count + (next ? 1 : 0) - (had ? 1 : 0)) }); }
     catch (e) { setError(e.message); }
   };
-  const save = async () => { try { await api.setSaved(p.id, !p.saved); onChange({ saved: !p.saved }); } catch (e) { setError(e.message); } };
+  const save = async () => { if (!user) { signIn(); return; } try { await api.setSaved(p.id, !p.saved); onChange({ saved: !p.saved }); } catch (e) { setError(e.message); } };
   const cur = api.REACTIONS.find((r) => r.kind === p.my_reaction);
   return (
     <div className="cm-actions">
@@ -92,7 +96,7 @@ function Reactions({ p, onChange }) {
 }
 
 function Detail({ id }) {
-  const { canEdit, isAdmin } = useAuth();
+  const { canEdit, isAdmin, isMember, user, signIn } = useAuth();
   const [d, setD] = useState(undefined);
   const [error, setError] = useState('');
   const [zoom, setZoom] = useState(null);
@@ -104,9 +108,11 @@ function Detail({ id }) {
   if (d === undefined) return <div className="empty"><div className="spinner" /></div>;
   if (!d) return <><a className="cm-back" href="#/galeria"><Icon name="arrowLeft" size={16} /> Galería</a><Empty icon="alert" title="Este proyecto no está disponible" text={error || 'Puede que se haya borrado o esté en revisión.'} /></>;
   const p = d.project; const author = d.authors[p.user_id];
+  const profile = isMember ? '#/batfeed/perfil/' + p.user_id : undefined; // los perfiles siguen siendo del Makers Club
   const patch = (x) => setD((cur) => ({ ...cur, project: { ...cur.project, ...x } }));
   const run = async (fn) => { try { await fn(); await load(); } catch (e) { setError(e.message); } };
   const download = async (f) => {
+    if (!user) { signIn(); return; }
     setDl(f.id); setError('');
     try { const url = await api.downloadGalleryFile(f.id); const a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); await load(); }
     catch (e) { setError(e.message); } finally { setDl(''); }
@@ -124,8 +130,8 @@ function Detail({ id }) {
           <span className={'chip ' + (p.state === 'wip' ? 'sample' : 'ok')}>{p.state === 'wip' ? 'En desarrollo' : 'Terminado'}</span>
         </div>
         <h1 className="fo-title">{p.title}</h1>
-        <div className="cm-post-head"><a href={'#/batfeed/perfil/' + p.user_id}><Avatar author={author} size={36} uid={p.user_id} /></a>
-          <div className="cm-p-who"><a href={'#/batfeed/perfil/' + p.user_id} className="cm-name"><Nm uid={p.user_id}>{author?.name || 'Maker'}</Nm></a>
+        <div className="cm-post-head"><a href={profile}><Avatar author={author} size={36} uid={p.user_id} /></a>
+          <div className="cm-p-who"><a href={profile} className="cm-name"><Nm uid={p.user_id}>{author?.name || 'Maker'}</Nm></a>
             <span className="cm-date">{api.timeAgo(p.created_at)}{p.edited_at ? ' · editado' : ''}</span></div></div>
         {p.media.length > 0 && <div className={'ga-photos n' + Math.min(p.media.length, 4)}>{p.media.map((m, k) => { const u = api.imageUrl(m.path); return (
           <button type="button" key={m.path} onClick={() => setZoom(k)} aria-label="Ampliar foto"><img src={u} alt="" loading="lazy" decoding="async" /></button>); })}</div>}
@@ -145,7 +151,7 @@ function Detail({ id }) {
         <div className="fo-actions">
           {p.mine && <a className="cm-link" href={'#/galeria/editar/' + p.id}>Editar</a>}
           {p.mine && <button type="button" className="cm-link danger" onClick={() => setDel(true)}>Eliminar</button>}
-          {!p.mine && p.status === 'published' && <button type="button" className="cm-link" onClick={() => setReport(true)}>Reportar</button>}
+          {!p.mine && p.status === 'published' && <button type="button" className="cm-link" onClick={() => (user ? setReport(true) : signIn())}>Reportar</button>}
           {isAdmin && p.status === 'published' && <button type="button" className="cm-link" onClick={() => run(() => api.galleryFeature({ id: p.id, pick: !p.pick }))}>{p.pick ? 'Quitar de Selección 3DBAT' : 'Agregar a Selección 3DBAT'}</button>}
           {isAdmin && p.status === 'published' && <button type="button" className="cm-link" onClick={() => run(() => api.galleryFeature({ id: p.id, week: !p.week_pick }))}>{p.week_pick ? 'Quitar proyecto de la semana' : 'Elegir como proyecto de la semana'}</button>}
           {canEdit && !p.mine && p.status === 'published' && <button type="button" className="cm-link danger" onClick={() => run(async () => { await api.modPostSet({ id: p.id, status: 'hidden' }); navigate('/galeria'); })}>Ocultar (mod)</button>}
@@ -289,19 +295,30 @@ export default function Gallery({ route }) {
   const [cats, setCats] = useState(null);
   const [error, setError] = useState('');
   const [sub, arg] = [route.parts[1], route.parts[2]];
-  const enabled = isMember && !!flags?.batgallery;
+  const enabled = !!flags?.batgallery;
   useEffect(() => { if (enabled) api.galleryCategories().then(setCats).catch((e) => setError(e.missing ? 'La Galería Maker todavía no está instalada en la base (falta la migración 049).' : e.message)); }, [enabled]);
-  const gate = gateView({ access, isMember, enabled, flagsLoaded: flags !== null, signIn, to: '/galeria', icon: 'image',
+  const gate = gateView({ access, isMember, open: true, enabled, flagsLoaded: flags !== null, signIn, to: '/galeria', icon: 'image',
     title: 'GALERÍA MAKER', text: 'Mostrá lo que creaste con impresión 3D, CNC, láser y electrónica, y descubrí proyectos de otros makers.' });
   if (gate) return gate;
   if (error) return <div className="cm-page"><div className="gate card gate-wide"><p>{error}</p></div></div>;
+  if ((sub === 'nuevo' || sub === 'editar') && !user) return (
+    <div className="cm-page ga-page">
+      <a className="cm-back" href="#/galeria"><Icon name="arrowLeft" size={16} /> Galería</a>
+      <div className="gate card gate-wide">
+        <div className="big-ico tone-pink"><Icon name="image" size={26} /></div>
+        <h2>Ingresá para publicar tu proyecto</h2>
+        <p>Es gratis: solo necesitás tu cuenta de Google.</p>
+        <button type="button" className="btn primary" onClick={() => signIn()}><Icon name="login" size={16} /> Ingresar con Google</button>
+      </div>
+    </div>
+  );
   if (!cats) return <div className="empty"><div className="spinner" /></div>;
   return (
     <div className="cm-page ga-page">
       <PageHead icon="image" label="Comunidad" title="GALERÍA MAKER" text="Tus creaciones, tu portfolio y el lugar para descubrir proyectos de la comunidad.">
         {sub !== 'nuevo' && sub !== 'editar' && <a className="btn primary" href="#/galeria/nuevo"><Icon name="sparkles" size={16} /> Publicar proyecto</a>}
       </PageHead>
-      {sub === 'nuevo' ? <Editor key="new" cats={cats} /> : sub === 'editar' ? <Editor key={arg} id={arg} cats={cats} /> : sub === 'p' ? <Detail id={arg} /> : <Home cats={cats} userId={user.id} />}
+      {sub === 'nuevo' ? <Editor key="new" cats={cats} /> : sub === 'editar' ? <Editor key={arg} id={arg} cats={cats} /> : sub === 'p' ? <Detail id={arg} /> : <Home cats={cats} userId={user?.id || null} />}
     </div>
   );
 }

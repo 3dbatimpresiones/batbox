@@ -4,9 +4,10 @@ import { Empty, PageHead } from './ui.jsx';
 
 // Pantalla previa común de los módulos de comunidad: sin sesión, sin membresía o módulo apagado.
 // Devuelve null cuando se puede mostrar el módulo.
-export function gateView({ access, isMember, enabled, flagsLoaded, signIn, to, icon, title, text }) {
+// `open`: módulo abierto a todos (no pide membresía).
+export function gateView({ access, isMember, open, enabled, flagsLoaded, signIn, to, icon, title, text }) {
   if (access === 'loading' || !flagsLoaded) return <div className="empty"><div className="spinner" /></div>;
-  if (!isMember) {
+  if (!open && !isMember) {
     return (
       <div className="cm-page">
         <PageHead icon={icon} label="Comunidad" title={title} text={text} />
